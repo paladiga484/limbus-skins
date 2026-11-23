@@ -5,6 +5,7 @@ Each built skin is a folder that mirrors the cache layout
 manifest. Helper skins all edit the one static-data bundle, so they build together
 into a single "helpers" folder.
 """
+import glob
 import json
 import re
 import os
@@ -16,7 +17,7 @@ from . import art, audit, bundle, cards, covers, game, helpers, lortext, ownbody
 FORMS = ".forms"  # built/<skin>.forms: another body a skin turns into, swapped in apart from it
 CARD = ".card"    # built/<skin>.card: the identity's card pictures, when they aren't in its body's file
 COVER = ".cover"  # built/<ally>.cover: an identity of our own's own card pictures (covers.py), not swapped in
-FORMAT = 37      # bump when built skins change shape: older builds are rebuilt on apply
+FORMAT = 40      # bump when built skins change shape: older builds are rebuilt on apply
 
 
 def catalog():
@@ -32,6 +33,16 @@ def catalog():
     skins = with_own_kits(with_allies(skins))
     check_copies(skins)
     return skins
+
+
+def broken_setting():
+    """The broken pass's numbers (helpers.BROKEN), from skins.json "broken": absent or true: on as
+    they are; false: off (None); a dict: those numbers changed."""
+    with resources.files("limbus_skins").joinpath("data/skins.json").open(encoding="utf-8") as f:
+        want = json.load(f).get("broken", True)
+    if want is False:
+        return None
+    return dict(helpers.BROKEN, **want) if isinstance(want, dict) else dict(helpers.BROKEN)
 
 
 def character(skins, key):
@@ -255,6 +266,24 @@ def intro_cards(s, out):
     return lines
 
 
+def skill_sounds(s, out):
+    """A fight's enemies' own sounds (the kits' "sounds": {move: Lobotomy Corporation clip name}),
+    read from the player's own Lobotomy Corporation install into out/story/. Returns the
+    manifest's [{"skill", "file"}]; none at all without the game installed."""
+    from . import lobcorp
+    wanted = s.get("_sounds") or {}
+    got = lobcorp.sounds(set(wanted.values()))
+    lines = []
+    for sid, clip in sorted(wanted.items()):
+        if clip in got:
+            name = f"sound-{sid}.wav"
+            os.makedirs(os.path.join(out, "story"), exist_ok=True)
+            with open(os.path.join(out, "story", name), "wb") as f:
+                f.write(got[clip])
+            lines.append({"skill": sid, "file": name})
+    return lines
+
+
 def page_frames(s, out):
     """A fight's enemies' Ruina pages (the kits' "pages": data/art/pages/<art>.png), each written
     into out/story/ as the frames of its burning - or the line it says ("says": a speech bubble). Returns the manifest's [{"skill", "frames", "stem"}]."""
@@ -307,9 +336,51 @@ def _write(out_dir, cache, stock_path, raw):
 BODY = ".body"
 
 
+def mods_dir(data_dir):
+    """Where the player keeps cache mods, one folder each with files/<bundle>/<version>/__data
+    (as limbus-ps's mods.sh imports them): LIMBUS_SKINS_MODS, else <data dir>/mods."""
+    return os.environ.get("LIMBUS_SKINS_MODS") or os.path.join(data_dir, "mods")
+
+
+def mod_body(s, data_dir, built_root, log=print):
+    """Build identity s's own body from a cache mod the player has ("mod": {"folder", "body"}):
+    the mod's file holding `body` (the appearance it was made for), under the identity's own
+    appearance name - beside the game's body, which stays as the game has it. Nothing of the
+    mod is shipped: it is read from the player's own mods folder. Returns the name."""
+    m = s["mod"]
+    files = sorted(glob.glob(os.path.join(mods_dir(data_dir), m["folder"], "files", "*", "*", "__data")))
+    if not files:
+        raise OSError(f"the mod {m['folder']} isn't in {mods_dir(data_dir)}")
+    UnityPy = game.unitypy()
+    name = ownbody.appearance_name(s["identity"], s.get("name") or s["key"])
+    out = os.path.join(built_root, s["key"] + BODY)
+    why = []
+    for path in files:                                  # the mod's file that holds that body
+        raw = UnityPy.load(path).file.save(packer="none")
+        try:
+            bundle = ownbody.own(raw, m["body"], name)
+        except ownbody.OwnBodyError as e:
+            why.append(str(e))
+            continue
+        shutil.rmtree(out, ignore_errors=True)
+        os.makedirs(out)
+        with open(os.path.join(out, name + ".bundle"), "wb") as f:
+            f.write(bundle)
+        man = {"format": FORMAT, "kind": "body", "skins": [s["key"]], "notes": [f"from the mod {m['folder']}"],
+               "bodies": [{"appearance": name, "file": name + ".bundle", "fallback": m["body"]}]}
+        with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as f:
+            json.dump(man, f, indent=1)
+        log(f"  ok   {s['key']}: its own body {name}, from the mod {m['folder']}")
+        return name
+    raise ownbody.OwnBodyError(f"{m['body']} not in the mod {m['folder']}: " + "; ".join(why))
+
+
 def own_body(s, skins, game_dir, cache, data_dir, built_root, log=print):
     """Build identity s's own body (built/<key>.body): its character's Library of Ruina drawings
-    on its base's body, under its own appearance name (ownbody). Returns that name."""
+    on its base's body, under its own appearance name (ownbody), or a cache mod's body (mod_body).
+    Returns that name."""
+    if s.get("mod"):
+        return mod_body(s, data_dir, built_root, log)
     src = skins[character(skins, s["key"])] if not s.get("lor") else s
     if not src.get("lor"):
         raise ValueError("a body of its own is drawn from Library of Ruina poses; its character has none")
@@ -630,6 +701,8 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                     s.setdefault("_pages", {})[ident["attributeList"][int(n_) - 1]["skillId"]] = (art_, sin_)
                 for n_, words_ in (kit_.get("says") or {}).items():   # or what it says as it attacks
                     s.setdefault("_says", {})[ident["attributeList"][int(n_) - 1]["skillId"]] = words_
+                for n_, clip_ in (kit_.get("sounds") or {}).items():  # and its own sound (from the player's LobCorp)
+                    s.setdefault("_sounds", {})[ident["attributeList"][int(n_) - 1]["skillId"]] = clip_
         for i_ in [k_ for k_ in new_skills if k_ // 100 not in clones and k_ not in fight_skills]:
             skill_swaps.pop(i_, None)                   # an identity refused: none of its skills
             record_edits.get("skill", {}).pop(i_, None)
@@ -642,8 +715,10 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                 attrs_ = [{"skillId": a["skillId"]} for a in helpers.lit(h_.get("attributeList"))]
                 record_edits.setdefault("skin", {}).setdefault(i_, {})["skillDataList"] = helpers.skin_skills(
                     attrs_, helpers.lit(h_.get("defenseSkillIDList")), {**skills, **skill_swaps})
+            broken_ = broken_setting()
             raw, done, _ = helpers.rewrite_static(static_path, swaps, skill_swaps, clones, passives, stats, folders,
-                                                  record_edits, {i_: m_ for i_, m_ in skill_maps.items() if i_ in clones})
+                                                  record_edits, {i_: m_ for i_, m_ in skill_maps.items() if i_ in clones},
+                                                  broken=broken_)
             os.makedirs(out)
             rel = _write(out, cache, static_path, raw)
             with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as f:
@@ -659,7 +734,9 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                                                **name_entry(s, s["key"], s.get("folder") or s["base"], text, ours=True),
                                                **({"unlock": s["unlock"]} if s.get("unlock") else {}))
                                           for s in want_ids if s["key"] not in bad],
-                           "deaths": {k: v for k, v in sorted(deaths.items()) if k not in bad}}, f, indent=1)
+                           "deaths": {k: v for k, v in sorted(deaths.items()) if k not in bad},
+                           # the broken pass: how many identities and own skills it made overwhelming
+                           "broken": list(helpers.broken_count) if broken_ else None}, f, indent=1)
             for s in want + want_ids:
                 if s["key"] not in bad:
                     ok = s["identity"] in done
@@ -796,6 +873,9 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
             entrances = intro_cards(s, out)
             if entrances:
                 notes.append(f"intros: {len(entrances)} boss entrance card(s)")
+            heard = skill_sounds(s, out)
+            if heard:
+                notes.append(f"sounds: {len(heard)} skills with their own sound")
             burning = page_frames(s, out)
             if burning:
                 notes.append(f"pages: {len(burning)} skills show their Ruina page, burning")
@@ -805,6 +885,7 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                                **({"story": story} if story else {}),
                                **({"pages": burning} if burning else {}),
                                **({"intros": entrances} if entrances else {}),
+                               **({"sounds": heard} if heard else {}),
                                **({"enemy_names": s["enemy_names"]} if s.get("enemy_names") else {})), f, indent=1)
             results[key] = (True, "; ".join([msg] + notes))
         except (repaint.RepaintError, RuntimeError, KeyError, OSError, ValueError) as e:

@@ -171,6 +171,15 @@ def _shipped_dir(prefab):
     return resources.files("limbus_skins").joinpath("data", "lor", prefab)
 
 
+def mod_poses_dir(folder):
+    """A cache mod's own poses ("bundle": "mod", "prefab": its folder): <mods>/<folder>/poses, as
+    limbus-ps's tools/carra2poses.py pulls them out of a mod made for an older build. The
+    player's own folder (LIMBUS_SKINS_MODS, else <data dir>/mods) - never shipped."""
+    import pathlib
+    mods = os.environ.get("LIMBUS_SKINS_MODS") or os.path.join(paths.home_dirs()[1], "mods")
+    return pathlib.Path(mods, folder, "poses")
+
+
 def ship(bundle, prefab, head, folder, motions=None):
     """Write a source's poses (from the Library of Ruina install here) into folder - the copy
     shipped_poses() reads: a PNG per motion and poses.json (where each was cut from, its pivot).
@@ -194,7 +203,7 @@ def shipped_poses(bundle, prefab, head):
     """poses()' answer from the copy shipped with limbus-skins, or None when there's none for
     this source (or it was cut with another bundle, prefab or head)."""
     from PIL import Image
-    folder = _shipped_dir(prefab)
+    folder = mod_poses_dir(prefab) if bundle == "mod" else _shipped_dir(prefab)
     try:
         index = json.loads(folder.joinpath("poses.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -239,6 +248,9 @@ def source_table(spec, height=2.6):
             bundle, prefab = sources[name]
             head = spec.get("head") if name == "" else None
             got = shipped_poses(bundle, prefab, head)          # shipped with limbus-skins
+            if got is None and bundle == "mod":
+                raise LorError(f"no poses in {mod_poses_dir(prefab)} - pull them out of the mod first "
+                               "(limbus-ps tools/carra2poses.py)")
             if got is None:
                 got = poses(bundle_path(bundle), prefab, head=head)
             if "Default" not in got:

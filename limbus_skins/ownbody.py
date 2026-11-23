@@ -71,9 +71,13 @@ def own(raw, donor, appearance):
     # a prefab drawn by a skeleton lists its mesh under its own path too: the prefab is the GameObject
     mine = [(k, v) for k, v in named if getattr(by_id.get(v["asset"]["m_PathID"]), "type", None) is not None
             and by_id[v["asset"]["m_PathID"]].type.name == "GameObject"]
+    # a bundle may list one prefab twice under its path (the Little Sinner mods do): one object
+    mine = list({v["asset"]["m_PathID"]: (k, v) for k, v in mine}.values())
     if len(mine) != 1:
         raise OwnBodyError(f"{donor}: {len(mine)} prefabs of that name in its bundle")
-    t["m_Container"] = [(asset_path(appearance), mine[0][1])] + [(asset_path(appearance), v) for _, v in named if v is not mine[0][1]]
+    root_id = mine[0][1]["asset"]["m_PathID"]
+    t["m_Container"] = [(asset_path(appearance), mine[0][1])] + [(asset_path(appearance), v) for _, v in named
+                                                                  if v["asset"]["m_PathID"] != root_id]
     t["m_Name"] = appearance.lower() + ".bundle"
     if "m_AssetBundleName" in t:
         t["m_AssetBundleName"] = t["m_Name"]
@@ -129,8 +133,8 @@ def check(bundle, appearance, donor_cab=None):
     t = ab.read_typetree() if ab is not None else {"m_Container": []}
     keys = [k for k, _ in t["m_Container"]]
     by_id = {o.path_id: o for o in env.objects}
-    roots = [by_id[v["asset"]["m_PathID"]] for _, v in t["m_Container"]
-             if v["asset"]["m_PathID"] in by_id and by_id[v["asset"]["m_PathID"]].type.name == "GameObject"]
+    roots = list({v["asset"]["m_PathID"]: by_id[v["asset"]["m_PathID"]] for _, v in t["m_Container"]
+                  if v["asset"]["m_PathID"] in by_id and by_id[v["asset"]["m_PathID"]].type.name == "GameObject"}.values())
     if not keys or set(keys) != {asset_path(appearance)}:
         found.append(f"it offers {sorted(set(keys)) or 'nothing'}, not just {asset_path(appearance)}")
     elif len(roots) != 1:

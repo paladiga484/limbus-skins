@@ -368,6 +368,80 @@ def edit_stats(rec, stats):
         put("defCorrection", lambda old: stats["def"])
 
 
+# "Broken": friend's own identities made overwhelming (2026-11-23, "all the ids need to be super
+# broken"). Every identity a build makes or changes, while its skin is on: triple HP and growth,
+# Speed 9-10 at every uptie, one stagger threshold at 1% HP; every skill that is its own (written
+# by this build, never a stock skill another identity also uses) +5 base power and +3 on every
+# adding coin. skins.json "broken": false turns it off; a dict there changes these numbers.
+BROKEN = {"hp": 3, "speed": [9, 10], "stagger": [1], "power": 5, "coin": 3}
+broken_count = [0, 0]   # (identities, skills) the last rewrite_static broke, for the build's log
+
+
+def _put(rec, key, change):
+    """rec[key] changed in the record's own encoding (some fields are Python-literal strings)."""
+    old = rec.get(key)
+    new = change(lit(old) if isinstance(old, str) else copy.deepcopy(old))
+    rec[key] = str(new) if isinstance(old, str) else new
+
+
+def break_identity(rec, b=BROKEN):
+    """One identity record made broken, in place."""
+    if rec.get("hp") is not None:
+        _put(rec, "hp", lambda hp: dict(hp, defaultStat=min(9999, int(round(hp.get("defaultStat", 0) * b["hp"]))),
+                                        incrementByLevel=round(hp.get("incrementByLevel", 0) * b["hp"], 2)))
+    lo, hi = b["speed"]
+    for key, v in (("minSpeedList", lo), ("maxSpeedList", hi)):
+        if rec.get(key) is not None:
+            _put(rec, key, lambda old, v=v: [v] * max(1, len(old or [])))
+    if rec.get("breakSection") is not None:
+        _put(rec, "breakSection", lambda bs: dict(bs or {}, sectionList=list(b["stagger"])))
+
+
+def break_skill(rec, b=BROKEN):
+    """One skill record made broken, in place: every level that sets base power gets +power, every
+    adding coin +coin (a multiplying coin is left: x3 would be absurd, x1 pointless)."""
+    def levels(data):
+        for lvl in data or []:
+            if "defaultValue" in lvl:
+                lvl["defaultValue"] = int(lvl["defaultValue"]) + b["power"]
+            for coin in lvl.get("coinList") or []:
+                if "scale" in coin and coin.get("operatorType", "ADD") == "ADD":
+                    coin["scale"] = coin["scale"] + b["coin"]
+        return data
+    _put(rec, "skillData", levels)
+
+
+def skill_refs(rec):
+    """Every skill id an identity or skin record deals: its attributes, defense skills, skin list."""
+    out = [a.get("skillId") for a in lit(rec.get("attributeList"))]
+    out += list(lit(rec.get("defenseSkillIDList")))
+    out += [a.get("skillId") for a in lit(rec.get("skillDataList"))]
+    return {i for i in out if isinstance(i, int)}
+
+
+def break_records(lists, ids, ours, b=BROKEN):
+    """lists = {"personality": [...], "skin": [...], "skill": [...]} (records, changed in place);
+    ids: the identities to break; ours: the skill ids this build wrote. Returns (identities, skills)
+    broken: only skills both ours and dealt by one of those identities (a fight's enemy skills are
+    ours too, and stay as they are)."""
+    key = {"personality": "id", "skin": IDENTITY_KEYS["skin"]}
+    used, broke = set(), set()
+    for kind in ("personality", "skin"):
+        for rec in lists.get(kind, []):
+            rid = rec.get(key[kind], rec.get("id"))
+            if rid in ids:
+                used |= skill_refs(rec)
+                if kind == "personality":
+                    break_identity(rec, b)
+                    broke.add(rid)
+    skills = set()
+    for rec in lists.get("skill", []):
+        if rec.get("id") in used and rec.get("id") in ours:
+            break_skill(rec, b)
+            skills.add(rec["id"])
+    return sorted(broke), sorted(skills)
+
+
 # Identities of our own: a new id cloned from an existing identity, in every table the client
 # keys by identity (the record, its skin, passives, voice, card thumbnail, art offsets).
 IDENTITY_KEYS = {"personality": "id", "skin": "skinId", "personality-passive": "personalityID",
@@ -544,7 +618,7 @@ def set_fields(record, fields):
 
 
 def rewrite_static(static_path, swaps, skill_swaps=None, clones=None, passive_swaps=None, stat_edits=None,
-                   folders=None, record_edits=None, skill_maps=None):
+                   folders=None, record_edits=None, skill_maps=None, broken=None):
     """Rewrite identity records (and skill records) in the static-data bundle.
     swaps = {identity id: helper record}; skill_swaps = {skill id: new record};
     clones = {new identity id: base id}: cloned after the swaps, so a clone wears the base's, and
@@ -557,7 +631,9 @@ def rewrite_static(static_path, swaps, skill_swaps=None, clones=None, passive_sw
     base id makes the record a new one, a copy of that one (new_records); a new skill named in
     skill_swaps is that record instead;
     skill_maps = {new identity id: {base skill id: its own skill id}}: its skin record names its
-    own skills (clone_record).
+    own skills (clone_record);
+    broken = BROKEN-shaped numbers (or None: off): every identity changed here, and its own skills,
+    made overwhelming (break_records), after everything else.
     Returns (bundle bytes, [identity ids changed], [skill ids changed])."""
     UnityPy = unitypy()
     env = UnityPy.load(static_path)
@@ -568,6 +644,8 @@ def rewrite_static(static_path, swaps, skill_swaps=None, clones=None, passive_sw
     record_edits = record_edits or {}
     done, done_skills = set(), set()
     added = set()                                   # (table, new id): the records "=clone" made
+    pending, loaded = {}, []                        # tables to write back; tables the broken pass reads
+    broken_count[:] = [0, 0]
 
     def edit(kind, doc, i, x):
         """Apply this record's edits in place; True when anything changed."""
@@ -624,8 +702,9 @@ def rewrite_static(static_path, swaps, skill_swaps=None, clones=None, passive_sw
         kind = path.split("/static-data/")[1].split("/")[0] if "/static-data/" in path else ""
         is_pers = kind == "personality"
         cloned = bool(clones) and (kind in IDENTITY_KEYS or kind.startswith("illust-pivots-"))
+        keep = bool(broken) and kind in ("personality", "skin", "skill")   # the broken pass reads these
         if not (is_pers or cloned or (skill_swaps and kind == "skill") or kind in record_edits
-                or (passive_swaps and kind == "personality-passive")):
+                or (passive_swaps and kind == "personality-passive") or keep):
             continue
         doc = _text(obj)
         hit = False
@@ -648,10 +727,25 @@ def rewrite_static(static_path, swaps, skill_swaps=None, clones=None, passive_sw
                 done.update(n for n in clones if is_pers and any(r.get("id") == n for r in grown))
                 for i in range(old, len(grown)):    # a clone's own edits, on top of the base's
                     edit(kind, doc, i, grown[i])
+        if keep:
+            loaded.append((kind, obj, doc))
         if hit:
-            ta = obj.read()
-            ta.m_Script = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
-            ta.save()
+            pending[id(obj)] = (obj, doc)
+    if broken:
+        lists = {}
+        for kind, obj, doc in loaded:
+            lists.setdefault(kind, []).extend(doc.get("list", []))
+        ours = set(skill_swaps) | {i for k, i in added if k == "skill"}
+        ids, skills = break_records(lists, set(done) | set(clones), ours, broken)
+        for kind, obj, doc in loaded:
+            mine = {"personality": set(ids), "skill": set(skills)}.get(kind, set())
+            if any(r.get("id") in mine for r in doc.get("list", [])):
+                pending[id(obj)] = (obj, doc)
+        broken_count[:] = [len(ids), len(skills)]
+    for obj, doc in pending.values():                # each changed table written once, at the end
+        ta = obj.read()
+        ta.m_Script = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
+        ta.save()
     for kind, recs in sorted(record_edits.items()):
         for new, fields in sorted((k, v) for k, v in recs.items() if k != EVERY):
             if CLONE in fields and (kind, new) not in added:

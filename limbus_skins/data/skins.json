@@ -5987,6 +5987,361 @@
     "hp": 50
    },
    "cover": "Donquixote_real"
+  },
+  "little-sinner-yi-sang": {
+   "identity": 10150,
+   "base": 10101,
+   "becomes": "Yi Sang as an identity of its own (Yi Sang's slot): the mod's body, 10101's kit",
+   "tested": false,
+   "title": "Little Sinner - Yi Sang (mod: LittleSinner set, ProjectLuna method)",
+   "name": "Yi Sang",
+   "game_title": "Little Sinner",
+   "own_body": true,
+   "mod": {
+    "folder": "LittleSinner_YiSang_10101",
+    "body": "10101_YiSang_BaseAppearance"
+   },
+   "credit": "LittleSinner set, ProjectLuna method"
+  },
+  "little-sinner-faust": {
+   "identity": 10250,
+   "base": 10201,
+   "becomes": "Faust as an identity of its own (Faust's slot): the mod's body, 10201's kit",
+   "tested": false,
+   "title": "Little Sinner - Faust (mod: LittleSinner set, ProjectLuna method)",
+   "name": "Faust",
+   "game_title": "Little Sinner",
+   "own_body": true,
+   "mod": {
+    "folder": "LittleSinner_Faust_10201",
+    "body": "10201_Faust_BaseAppearance"
+   },
+   "credit": "LittleSinner set, ProjectLuna method"
+  },
+  "little-sinner-don-quixote": {
+   "identity": 10350,
+   "base": 10301,
+   "becomes": "Don Quixote as an identity of its own (Don Quixote's slot): the mod's body, 10301's kit",
+   "tested": false,
+   "title": "Little Sinner - Don Quixote (mod: LittleSinner set, ProjectLuna method)",
+   "name": "Don Quixote",
+   "game_title": "Little Sinner",
+   "own_body": true,
+   "mod": {
+    "folder": "LittleSinner_DonQuixote_10301",
+    "body": "10301_Donquixote_BaseAppearance"
+   },
+   "credit": "LittleSinner set, ProjectLuna method"
+  },
+  "little-sinner-ryoshu": {
+   "identity": 10450,
+   "base": 10401,
+   "becomes": "Ryōshū as an identity of its own (Ryōshū's slot): the mod's body, 10401's kit",
+   "tested": false,
+   "title": "Little Sinner - Ryōshū (mod: LittleSinner set, ProjectLuna method)",
+   "name": "Ryōshū",
+   "game_title": "Little Sinner",
+   "own_body": true,
+   "mod": {
+    "folder": "Little_Sinner_Ryoshu",
+    "body": "10401_Ryoshu_BaseAppearance"
+   },
+   "credit": "LittleSinner set, ProjectLuna method"
+  },
+  "little-sinner-meursault": {
+   "identity": 10550,
+   "base": 10501,
+   "becomes": "Meursault as an identity of its own (Meursault's slot): the mod's body, 10501's kit",
+   "tested": false,
+   "title": "Little Sinner - Meursault (mod: LittleSinner set, ProjectLuna method)",
+   "name": "Meursault",
+   "game_title": "Little Sinner",
+   "own_body": true,
+   "mod": {
+    "folder": "LittleSinner_Meursault_10501",
+    "body": "10501_Meursault_BaseAppearance"
+   },
+   "credit": "LittleSinner set, ProjectLuna method"
+  },
+  "little-sinner-hong-lu": {
+   "identity": 10650,
+   "base": 10601,
+   "becomes": "Hong Lu as an identity of its own (Hong Lu's slot): the mod's body, 10601's kit",
+   "tested": false,
+   "title": "Little Sinner - Hong Lu (mod: LittleSinner set, ProjectLuna method)",
+   "name": "Hong Lu",
+   "game_title": "Little Sinner",
+   "own_body": true,
+   "mod": {
+    "folder": "LittleSinner_Honglu_10601",
+    "body": "10601_Honglu_BaseAppearance"
+   },
+   "credit": "LittleSinner set, ProjectLuna method"
+  },
+  "little-sinner-heathcliff": {
+   "identity": 10750,
+   "base": 10701,
+   "becomes": "Heathcliff as an identity of its own (Heathcliff's slot): the mod's body, 10701's kit",
+   "tested": false,
+   "title": "Little Sinner - Heathcliff (mod: LittleSinner set, ProjectLuna method)",
+   "name": "Heathcliff",
+   "game_title": "Little Sinner",
+   "own_body": true,
+   "mod": {
+    "folder": "Little_Sinner_Heathcliff",
+    "body": "10701_Heathclif_BaseAppearance"
+   },
+   "credit": "LittleSinner set, ProjectLuna method"
+  },
+  "little-sinner-ishmael": {
+   "identity": 10850,
+   "base": 10801,
+   "becomes": "Ishmael as an identity of its own (Ishmael's slot): the mod's body, 10801's kit",
+   "tested": false,
+   "title": "Little Sinner - Ishmael (mod: LittleSinner set, ProjectLuna method)",
+   "name": "Ishmael",
+   "game_title": "Little Sinner",
+   "own_body": true,
+   "mod": {
+    "folder": "LittleSinner_Ishmael_10801",
+    "body": "10801_Ishmael_BaseAppearance"
+   },
+   "credit": "LittleSinner set, ProjectLuna method"
+  },
+  "little-sinner-rodion": {
+   "identity": 10950,
+   "base": 10901,
+   "becomes": "Rodion as an identity of its own (Rodion's slot): the mod's body, 10901's kit",
+   "tested": false,
+   "title": "Little Sinner - Rodion (mod: LittleSinner set, ProjectLuna method)",
+   "name": "Rodion",
+   "game_title": "Little Sinner",
+   "own_body": true,
+   "mod": {
+    "folder": "LittleSinner_Rodion_10901",
+    "body": "10901_Rodion_BaseAppearance"
+   },
+   "credit": "LittleSinner set, ProjectLuna method"
+  },
+  "little-sinner-sinclair": {
+   "identity": 11050,
+   "base": 11001,
+   "becomes": "Sinclair as an identity of its own (Sinclair's slot): the mod's body, 11001's kit",
+   "tested": false,
+   "title": "Little Sinner - Sinclair (mod: LittleSinner set, ProjectLuna method)",
+   "name": "Sinclair",
+   "game_title": "Little Sinner",
+   "own_body": true,
+   "mod": {
+    "folder": "LittleSinner_Sinclair_11001",
+    "body": "11001_Sinclair_BaseAppearance"
+   },
+   "credit": "LittleSinner set, ProjectLuna method"
+  },
+  "little-sinner-gregor": {
+   "identity": 11250,
+   "base": 11201,
+   "becomes": "Gregor as an identity of its own (Gregor's slot): the mod's body, 11201's kit",
+   "tested": false,
+   "title": "Little Sinner - Gregor (mod: LittleSinner set, ProjectLuna method)",
+   "name": "Gregor",
+   "game_title": "Little Sinner",
+   "own_body": true,
+   "mod": {
+    "folder": "LittleSinner_Gregor_11201",
+    "body": "11201_Gregor_BaseAppearance"
+   },
+   "credit": "LittleSinner set, ProjectLuna method"
+  },
+  "faust-bari": {
+   "identity": 10251,
+   "base": 10213,
+   "becomes": "Faust as an identity of its own (Faust's slot): the mod's body, 10213's kit",
+   "tested": false,
+   "title": "Bari - Faust (mod: Faust Bari 280)",
+   "name": "Faust",
+   "game_title": "Bari",
+   "own_body": true,
+   "mod": {
+    "folder": "Faust_Bari",
+    "body": "10213_Faust_Shi_EastAppearance"
+   },
+   "credit": "Faust Bari 280"
+  },
+  "verrrrity": {
+   "identity": 11150,
+   "base": 11113,
+   "becomes": "Outis as an identity of its own (Outis's slot): the mod's body, 11113's kit",
+   "tested": false,
+   "title": "Verrrrity - Outis (mod: Verrrrity 199)",
+   "name": "Outis",
+   "game_title": "Verrrrity",
+   "own_body": true,
+   "mod": {
+    "folder": "Verrrrity",
+    "body": "11113_Outis_Tcorp_ThirdAppearance"
+   },
+   "credit": "Verrrrity 199"
+  },
+  "nursefather-kira": {
+   "identity": 11151,
+   "base": 11115,
+   "becomes": "Kira as an identity of its own (Outis's slot): the mod's body, 11115's kit",
+   "tested": false,
+   "title": "Middle NurseFather - Outis (mod: Middle NurseFather Kira mod 179)",
+   "name": "Kira",
+   "game_title": "Middle NurseFather",
+   "own_body": true,
+   "mod": {
+    "folder": "Middle_NurseFather_Kira",
+    "body": "11115_Outis_Middle_FatherAppearance"
+   },
+   "credit": "Middle NurseFather Kira mod 179"
+  },
+  "nursefather-lucio": {
+   "identity": 10951,
+   "base": 10916,
+   "becomes": "Lucio as an identity of its own (Rodion's slot): the mod's body, 10916's kit",
+   "tested": false,
+   "title": "Thumb NurseFather - Rodion (mod: Thumb NurseFather Lucio Skin MOD 219)",
+   "name": "Lucio",
+   "game_title": "Thumb NurseFather",
+   "own_body": true,
+   "mod": {
+    "folder": "Thumb_NurseFather_Lucio",
+    "body": "10916_Rodion_Thumb_FatherAppearance"
+   },
+   "credit": "Thumb NurseFather Lucio Skin MOD 219"
+  },
+  "knight-of-despair-rodion": {
+   "identity": 10952,
+   "base": 10913,
+   "becomes": "Rodion as an identity of its own (Rodion's slot): the mod's body, 10913's kit",
+   "tested": false,
+   "title": "Knight of Despair - Rodion (mod: mod 159 (7fa199...))",
+   "name": "Rodion",
+   "game_title": "Knight of Despair",
+   "own_body": true,
+   "mod": {
+    "folder": "Rodion_Knight_of_Despair",
+    "body": "10913_Rodion_KnightOfDespairAppearance"
+   },
+   "credit": "mod 159 (7fa199...)"
+  },
+  "ricardo-id": {
+   "identity": 10760,
+   "of": 10701,
+   "becomes": "Ricardo as an identity of their own: the boss's own body and whole kit",
+   "source": "8099_MiddleFinger_RicardoAppearance",
+   "unit": 8099,
+   "folder": 10701,
+   "title": "Ricardo, Middle Finger - the boss, an identity of their own - Heathcliff",
+   "tested": false,
+   "name": "Ricardo",
+   "game_title": "Middle Finger"
+  },
+  "bari-id": {
+   "identity": 10260,
+   "of": 10201,
+   "becomes": "Bari as an identity of their own: the boss's own body and whole kit",
+   "source": "8389_Theatre_BariAppearance",
+   "unit": 8389,
+   "folder": 10201,
+   "title": "Bari, Knight of the White Moon - the boss, an identity of their own - Faust",
+   "tested": false,
+   "name": "Bari",
+   "game_title": "Knight of the White Moon"
+  },
+  "dongrang-id": {
+   "identity": 10160,
+   "of": 10101,
+   "becomes": "Dongrang as an identity of their own: the boss's own body and whole kit",
+   "source": "8049_DongLang_1pAppearance",
+   "unit": 8049,
+   "folder": 10101,
+   "title": "Dongrang, Who Denies All - the boss, an identity of their own - Yi Sang",
+   "tested": false,
+   "name": "Dongrang",
+   "game_title": "Who Denies All"
+  },
+  "bari-salsu": {
+   "identity": 11051,
+   "base": 11002,
+   "becomes": "Bari as an identity of her own (Sinclair's slot): the mod's body, Blade Lineage Salsu's kit",
+   "tested": false,
+   "title": "Bari, Blade Lineage Salsu - Sinclair (mod: Bari As Blade Lineage Salsu Sinclair 236)",
+   "name": "Bari",
+   "game_title": "Blade Lineage Salsu",
+   "own_body": true,
+   "mod": {
+    "folder": "Bari_Salsu",
+    "body": "11002_Sinclair_SwordGroupAppearance"
+   },
+   "credit": "Bari As Blade Lineage Salsu Sinclair 236"
+  },
+  "bari-ishmael": {
+   "identity": 10851,
+   "base": 10810,
+   "tested": false,
+   "name": "Ishmael",
+   "game_title": "Bari",
+   "title": "Bari - Ishmael (mod: Bari Mod Main 43)",
+   "becomes": "Bari as an identity of her own (Ishmael's slot): the mod's drawn frames as her body, Zwei Ishmael's kit",
+   "own_body": true,
+   "lor": {
+    "bundle": "mod",
+    "prefab": "Bari_Ishmael",
+    "faces": "right",
+    "map": {
+     "idle": [
+      "idle"
+     ],
+     "move": [
+      "move"
+     ],
+     "gud": [
+      "gud"
+     ],
+     "miss": [
+      "miss"
+     ],
+     "dmg": [
+      "dmg"
+     ],
+     "dead": [
+      "dmg"
+     ],
+     "S1": [
+      "skill1_3",
+      "skill1_5,6"
+     ],
+     "S2": [
+      "skill2_1",
+      "skill2_3",
+      "skill2_4",
+      "skill2_6",
+      "skill2_8",
+      "skill2_9"
+     ],
+     "S3": [
+      "skill4_1",
+      "skill4_2,3",
+      "skill5_2",
+      "skill5_3,4",
+      "skill_25"
+     ]
+    },
+    "smear": [
+     "move",
+     "S1",
+     "S2",
+     "S3"
+    ],
+    "motion": false,
+    "idle_time": 2.4,
+    "stands": 5.0
+   },
+   "credit": "Bari Mod Main 43"
   }
  },
  "kits": {
@@ -6311,9 +6666,7 @@
         "allyPositionID": 252
        }
       ],
-      "stageScriptList": [
-       "Refill"
-      ],
+      "stageScriptList": [],
       "participantInfo": {
        "min": 1,
        "max": 7
@@ -6438,7 +6791,6 @@
         "Judgement6"
        ]
       },
-      "boss": true,
       "sins": {
        "S1": "INDIGO",
        "S2": "AZURE",
@@ -6495,7 +6847,6 @@
        "S3"
       ],
       "idle_time": 2.4,
-      "boss": true,
       "sins": {
        "S1": "SCARLET",
        "S2": "INDIGO",
@@ -6546,7 +6897,6 @@
         "SpecialAtk_S1"
        ]
       },
-      "boss": true,
       "sins": {
        "S1": "VIOLET",
        "S2": "SCARLET",
@@ -6610,7 +6960,6 @@
        "center": 0.55,
        "height": 2.4
       },
-      "boss": true,
       "sins": {
        "S1": "SCARLET",
        "S2": "CRIMSON",
@@ -6740,11 +7089,6 @@
       "3": {
        "name": "A Thousand Eyes"
       }
-     },
-     "pages": {
-      "1": "Bigbird_Lamp",
-      "2": "BigBird_Eyebird",
-      "3": "Bigbird_Eye"
      }
     },
     "98802": {
@@ -6838,12 +7182,6 @@
       "4": {
        "name": "The Bird's Wrath"
       }
-     },
-     "pages": {
-      "1": "SmallBird_Beak",
-      "2": "SmallBird_Punishment",
-      "3": "Smallbird_SubAtk",
-      "4": "SmallBird_Punishment"
      }
     },
     "98803": {
@@ -6986,15 +7324,6 @@
       "8": {
        "name": "The Scales Tip"
       }
-     },
-     "pages": {
-      "1": "LongBird_Scale",
-      "2": "LongBird_Scale",
-      "3": "LongBird_Sin",
-      "4": "LongBird_Sin",
-      "5": "LongBird_Sin",
-      "6": "LongBird_Judgement",
-      "8": "LongBird_Sin"
      }
     },
     "98804": {
@@ -7094,23 +7423,7 @@
       "4": {
        "name": "The Apocalypse"
       }
-     },
-     "pages": {
-      "1": "ApocalypseBird_SmallPeak",
-      "2": "ApocalypseBird_Atk",
-      "3": "ApocalypseBird_EGO_Laser",
-      "4": "ApocalypseBird_Apocalypse"
      }
-    }
-   },
-   "intros": {
-    "98804": {
-     "bundle": "char/char_115.pres",
-     "prefab": "Ego_ApocalypseBird",
-     "pose": "Default",
-     "name": "Apocalypse Bird",
-     "line": "The forest falls silent. The beast has come.",
-     "sin": "CRIMSON"
     }
    }
   },
@@ -7299,10 +7612,10 @@
        "name": "Goodbye"
       }
      },
-     "says": {
-      "1": "Hello?",
-      "2": "Hello?",
-      "3": "I love you?"
+     "sounds": {
+      "1": "NullThing_ver1_Meet",
+      "2": "NullThing_ver1_Hit01",
+      "3": "NullThing_ver1_Meet"
      }
     },
     "98806": {
@@ -7397,11 +7710,11 @@
        "name": "I Love You"
       }
      },
-     "says": {
-      "1": "Hello?",
-      "2": "Hello?",
-      "3": "I love you?",
-      "4": "I love you?"
+     "sounds": {
+      "1": "Nullthing_Attack1",
+      "2": "Nullthing_Skill2_Hook",
+      "3": "Nullthing_Skill1_casting",
+      "4": "Nullthing_Attack2"
      }
     }
    },
@@ -7776,6 +8089,12 @@
       "2": "WhiteNight_Confess",
       "3": "WhiteNight_Bless",
       "4": "WhiteNight_EGO"
+     },
+     "sounds": {
+      "1": "WhiteNight_Atk",
+      "2": "WhiteNight_Atk",
+      "3": "WhiteNight_Shout",
+      "4": "WhiteNight_Atk"
      }
     },
     "98808": {
@@ -7850,6 +8169,11 @@
       "1": "WhiteNight_Sub_Spear",
       "2": "WhiteNight_Sub_Wand",
       "3": "WhiteNight_Apostle"
+     },
+     "sounds": {
+      "1": "Apostle_Spear_Dash",
+      "2": "Apostle_Wand_Start",
+      "3": "Apostle_Scythe"
      }
     }
    },

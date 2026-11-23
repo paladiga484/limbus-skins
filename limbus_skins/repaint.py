@@ -858,7 +858,8 @@ def repaint(target, locate, source=None, clips=None, mapping=None, head=None, mi
     to carry the stock CRC. aura: see aura.py.
     mirror: turn the source's drawings round. None decides it: a Library of Ruina source
     (they face left) is turned exactly when the body holds drawings that face right
-    (drawn_mirrored); another identity's drawings are turned, as they always were.
+    (drawn_mirrored) - one whose "lor" says "faces": "right" (a Limbus mod's own frames) exactly
+    when it doesn't; another identity's drawings are turned, as they always were.
     A Ruina source's "stands"/"scale" also move the body's UI points ("anchors": {"center",
     "height"} says where; else they move in proportion)."""
     notes = []
@@ -887,7 +888,11 @@ def repaint(target, locate, source=None, clips=None, mapping=None, head=None, mi
                            "round the new drawings - pick another identity")
     stands = standing_height(tenv, tobjs)                # before its sprites are redrawn
     if mirror is None:
-        mirror = not drawn_mirrored(tenv, tobjs) if lor is not None else True
+        if lor is not None:                              # Ruina draws facing left; a Limbus mod's
+            facing_right = lor.get("faces") == "right"   # frames ("faces": "right") already face right
+            mirror = drawn_mirrored(tenv, tobjs) == facing_right
+        else:
+            mirror = True
     if lor is not None:
         from . import lor as lormod
         try:

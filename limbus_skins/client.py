@@ -211,6 +211,19 @@ def fight_intros(data_dir, live):
     return out
 
 
+def fight_sounds(data_dir, live):
+    """[(skill id, file name, path)] for the skill sounds of the fights in live."""
+    out = []
+    for folder, m in _fights(data_dir, live):
+        for e in m.get("sounds") if isinstance(m.get("sounds"), list) else []:
+            sid, name = (e.get("skill"), e.get("file")) if isinstance(e, dict) else (None, None)
+            if isinstance(sid, int) and 0 < sid < 10 ** 9 and isinstance(name, str) and re.fullmatch(r"sound-\d{1,9}\.wav", name):
+                path = os.path.join(folder, "story", name)
+                if os.path.isfile(path):
+                    out.append((sid, name, path))
+    return out
+
+
 def enemy_names(data_dir, live):
     """{enemy id: name} for the enemies of their own the fights in live add."""
     out = {}
@@ -480,10 +493,12 @@ def configure(folder, data_dir, on=True):
     _replace(os.path.join(folder, "story.txt"), "".join(f"{w}\t{u}\tstory\\{n}\n" for w, u, n, _ in story))
     burning = fight_pages(data_dir, live) if on else []
     _replace(os.path.join(folder, "cards.txt"), "".join(f"{i}\t{n}\tstory\\{st}\n" for i, n, st, _ in burning))
+    heard = fight_sounds(data_dir, live) if on else []
+    _replace(os.path.join(folder, "sounds.txt"), "".join(f"{i}\tstory\\{n}\n" for i, n, _ in heard))
     entrances = fight_intros(data_dir, live) if on else []
     _replace(os.path.join(folder, "intros.txt"), "".join(f"{u}\tstory\\{n}\n" for u, n, _ in entrances))
     _sync(os.path.join(folder, "story"), dict({n: p for _, _, n, p in story}, **{k: v for *_, f in burning for k, v in f.items()},
-                                              **{n: p for _, n, p in entrances}))
+                                              **{n: p for _, n, p in entrances}, **{n: p for _, n, p in heard}))
     _replace(os.path.join(folder, "enemies.txt"),
              "".join(f"{i}\t{n}\n" for i, n in sorted((enemy_names(data_dir, live) if on else {}).items())))
     bodies = own_bodies(data_dir, live) if on else []

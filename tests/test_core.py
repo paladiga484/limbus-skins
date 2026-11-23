@@ -1203,6 +1203,54 @@ class BossSkills(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 self.h.edit_stats(dict(rec), bad)
 
+    def test_broken_identity_triple_hp_fast_and_hard_to_stagger_in_its_own_encoding(self):
+        rec = {"id": 10799, "hp": "{'defaultStat': 72, 'incrementByLevel': 2.48}",
+               "minSpeedList": "[4, 4, 4, 4]", "maxSpeedList": [6, 7, 8, 8],
+               "breakSection": "{'sectionList': [65, 35, 15]}"}
+        self.h.break_identity(rec)
+        self.assertEqual(self.h.lit(rec["hp"]), {"defaultStat": 216, "incrementByLevel": 7.44})
+        self.assertIsInstance(rec["hp"], str)                 # kept in the record's own encoding
+        self.assertEqual(rec["minSpeedList"], "[9, 9, 9, 9]")
+        self.assertEqual(rec["maxSpeedList"], [10, 10, 10, 10])
+        self.assertEqual(self.h.lit(rec["breakSection"]), {"sectionList": [1]})
+        big = {"hp": {"defaultStat": 5000, "incrementByLevel": 1}}
+        self.h.break_identity(big)
+        self.assertEqual(big["hp"]["defaultStat"], 9999)       # the game's ceiling
+
+    def test_broken_skill_more_base_power_and_every_adding_coin(self):
+        rec = {"id": 1079901, "skillData": [
+            {"gaksungLevel": 1, "defaultValue": 4, "coinList": [{"operatorType": "ADD", "scale": 7},
+                                                                {"operatorType": "MUL", "scale": 2}, {"scale": -2}]},
+            {"gaksungLevel": 2, "coinList": [{"operatorType": "ADD", "scale": 8}]},
+            {"gaksungLevel": 3, "defaultValue": 6}]}
+        self.h.break_skill(rec)
+        lv = rec["skillData"]
+        self.assertEqual([lv[0]["defaultValue"], lv[2]["defaultValue"]], [9, 11])
+        self.assertNotIn("defaultValue", lv[1])                 # a level that doesn't set it inherits it
+        self.assertEqual([c["scale"] for c in lv[0]["coinList"]], [10, 2, 1])
+        self.assertEqual(lv[1]["coinList"][0]["scale"], 11)
+        enc = {"skillData": str([{"defaultValue": 1, "coinList": []}])}
+        self.h.break_skill(enc)
+        self.assertEqual(self.h.lit(enc["skillData"])[0]["defaultValue"], 6)
+
+    def test_broken_records_only_our_identities_and_only_skills_both_ours_and_theirs(self):
+        lists = {"personality": [{"id": 10799, "hp": {"defaultStat": 10, "incrementByLevel": 1},
+                                  "attributeList": "[{'skillId': 1079901}, {'skillId': 1010101}]",
+                                  "defenseSkillIDList": [1079904]},
+                                 {"id": 10101, "hp": {"defaultStat": 10, "incrementByLevel": 1},
+                                  "attributeList": [{"skillId": 1010101}]}],
+                 "skin": [{"skinId": 10799, "skillDataList": [{"skillId": 1079902}]}],
+                 "skill": [{"id": i, "skillData": [{"defaultValue": 1}]}
+                           for i in (1079901, 1079902, 1079904, 1010101, 9880101)]}
+        ids, skills = self.h.break_records(lists, {10799}, {1079901, 1079902, 1079904, 9880101})
+        self.assertEqual(ids, [10799])
+        self.assertEqual(skills, [1079901, 1079902, 1079904])   # a fight's enemy skill: ours, not theirs
+        power = {r["id"]: r["skillData"][0]["defaultValue"] for r in lists["skill"]}
+        self.assertEqual(power[1010101], 1)                     # a stock skill (Yi Sang's too) untouched
+        self.assertEqual(power[9880101], 1)
+        self.assertEqual(lists["personality"][1]["hp"]["defaultStat"], 10)
+        self.assertEqual(lists["personality"][0]["hp"]["defaultStat"], 30)
+
     def test_moved_coins_keep_the_hosts_animation_cues(self):
         self.skills[2]["skillData"][0]["coinList"] = [{"scale": 1, "actionIndex": 1, "color": "x", "grade": 2},
                                                       {"scale": 1, "actionIndex": 2}, {"scale": 1}]
@@ -1445,8 +1493,9 @@ class FakeGame:
         ids = {i: {"appearance": r.get("appearance", f"{i}_X")} for i, r in pers.items()}
         bodies = bodies or {}
 
-        def rewrite(path, swaps, skill_swaps=None, clones=None, *a):
-            self.written = {"swaps": swaps, "clones": dict(clones or {}), "skills": dict(skill_swaps or {})}
+        def rewrite(path, swaps, skill_swaps=None, clones=None, *a, broken=None):
+            self.written = {"swaps": swaps, "clones": dict(clones or {}), "skills": dict(skill_swaps or {}),
+                            "broken": broken}
             return b"raw", sorted(set(swaps) | set(clones or {})), []
         self.patches = [
             mock.patch.object(build, "catalog", return_value=build.with_allies(skins)),
@@ -1898,7 +1947,7 @@ class SkinPfps(unittest.TestCase):
         own.assert_not_called()
         self.assertEqual(results["rep"], (False, "audit: wrong"))
         self.assertIn("hel", out)
-        self.assertEqual(build.FORMAT, 37)                             # 37: Nothing There speaks, no entrance cards for it or WhiteNight; 36: boss entrances, boss hits, cards in colour, map changes; 35: shorter burning pages, bosses at their bodies' size; 34: Ruina bodies move like Limbus (motion.py); 33: a fight carries its enemies' burning pages; 32: identities with skills of their own; 31: a fight carries its story and its enemies of its own; 28: the shared build records bodies with no death of their own
+        self.assertEqual(build.FORMAT, 40)                             # 40: own identities made broken; 39: fight enemies' own sounds; 38: Twilight back to its working setup; 37: Nothing There speaks, no entrance cards for it or WhiteNight; 36: boss entrances, boss hits, cards in colour, map changes; 35: shorter burning pages, bosses at their bodies' size; 34: Ruina bodies move like Limbus (motion.py); 33: a fight carries its enemies' burning pages; 32: identities with skills of their own; 31: a fight carries its story and its enemies of its own; 28: the shared build records bodies with no death of their own
         # 29: identities of our own moved off ids two of them shared (10593, 10894, 10796), and the
         # builds word each named identity for the client patch (title, and the folder's own text)
         # 30: an identity with art of its own takes its pfp from that art, not the sinner's body it wears
