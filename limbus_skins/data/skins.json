@@ -95,7 +95,8 @@
     930,
     150,
     380
-   ]
+   ],
+   "card_mod": "hohenheim"
   },
   "pwie": {
    "identity": 11016,
@@ -2830,7 +2831,8 @@
    "cover_face": [
     440,
     490
-   ]
+   ],
+   "card_mod": "Playable_Dulcinea__Unity_6000"
   },
   "ahab-gasharpoon-id": {
    "identity": 10899,

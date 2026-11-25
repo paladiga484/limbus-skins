@@ -1803,6 +1803,23 @@ class Covers(unittest.TestCase):
         r, g, b = covers.pictures(art, {"": Image.new("RGB", (192, 108))}, face=(150, 45))["_profile"].getpixel((128, 128))
         self.assertFalse(r > 200 and g < 60, "without a point of its own the pfp frames on the card's")
 
+    def test_a_mods_own_card_and_only_what_it_drew(self):
+        # friend, 11-25: "set the id cards for verity and the rest of the mods ... the ones come shipped
+        # with the mods" - but a mod whose bundle carries the game's card unchanged adds nothing
+        from PIL import Image
+        from limbus_skins import covers
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(covers.mod_cards(d), {})                          # no bundles: no card
+        stock = {"": Image.new("RGB", (192, 108), (10, 20, 30)), "_profile": Image.new("RGB", (26, 26), (40, 40, 40))}
+        mod = {"_of": 11113, "": Image.new("RGB", (192, 108), (10, 20, 30)),      # the stock card, as it was
+               "_profile": Image.new("RGB", (26, 26), (200, 0, 0)),             # a pfp drawn anew
+               "_info": Image.new("RGB", (54, 83), (0, 200, 0))}                # none in stock to compare: kept
+        self.assertEqual(sorted(covers.changed(mod, stock)), ["_info", "_profile"])
+        from limbus_skins.build import catalog
+        sk = catalog()
+        self.assertEqual((sk["dulcinea-id"]["card_mod"], sk["hohenheim-id"]["card_mod"]),
+                         ("Playable_Dulcinea__Unity_6000", "hohenheim"))
+
     def test_any_identity_can_have_a_pfp_picture(self):
         # friend, 11-25: pictures for Vergilius, Roland, Bari and Netzach - the player's own (art/pfps),
         # never shipped; a skin whose picture isn't on this machine keeps the rest of its card

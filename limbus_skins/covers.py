@@ -108,6 +108,52 @@ def pictures(art, stock, face=None, zoom=1.0, pfp=None, bg=None, pfp_face=None, 
     return out
 
 
+def mod_cards(mod_folder):
+    """{suffix: picture} - the ID card a downloaded mod ships for the identity it was drawn over
+    (textures "<id>_normal", "_normal_info", "_normal_profile", "_normal_profile_support_personality"
+    in its bundles), the identity with the fullest set; {} when it ships none."""
+    import glob
+    import re
+    from . import game
+    found = {}
+    for data in sorted(glob.glob(os.path.join(mod_folder, "files", "*", "*", "__data"))):
+        try:
+            env = game.unitypy().load(data)
+        except Exception:                       # a mod's file is data from elsewhere: unreadable is no card
+            continue
+        for o in env.objects:
+            if o.type.name != "Texture2D":
+                continue
+            try:
+                t = o.read()
+                m = re.fullmatch(r"(\d{5})_normal(|_info|_profile|_profile_support_personality)", t.m_Name)
+                if m:
+                    found.setdefault(m.group(1), {})[m.group(2)] = t.image.convert("RGB")
+            except Exception:
+                continue
+    if not found:
+        return {}
+    ident, pics = max(found.items(), key=lambda kv: len(kv[1]))
+    return dict(pics, _of=int(ident))
+
+
+def changed(pics, stock, tolerance=1.0):
+    """The pictures among pics that aren't the stock ones (a mod whose bundle carries the game's own
+    card unchanged adds nothing: its identity keeps what it has)."""
+    from PIL import ImageChops, ImageStat
+    out = {}
+    for suffix, im in pics.items():
+        if suffix.startswith("_of"):
+            continue
+        st = stock.get(suffix)
+        if st is not None:
+            diff = ImageStat.Stat(ImageChops.difference(im.convert("RGB").resize(st.size), st.convert("RGB"))).mean
+            if sum(diff) / 3 < tolerance:
+                continue
+        out[suffix] = im
+    return out
+
+
 def pfp_picture(data_dir, name, box=None):
     """A skin's "pfp": <data dir>/art/pfps/<name>.png (the player's own), else the one shipped in
     data/art/pfps/, cut down to box [x, y, size] (a square in its pixels; else its middle).

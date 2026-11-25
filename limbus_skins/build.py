@@ -132,7 +132,7 @@ def with_allies(skins):
         a = {"key": k, "kind": "identity", "identity": s["ally"], "of": s["identity"], "folder": s["identity"],
              "becomes": f"{s.get('becomes') or key} - as an identity of its own", "tested": False}
         a.update({f: s[f] for f in ("source", "helper", "script", "cover", "cover_face", "cover_zoom", "game_title",
-                                    "pfp", "pfp_box") if f in s})
+                                    "pfp", "pfp_box", "card_mod") if f in s})
         unit, unlock = s.get("ally_unit", s.get("unit")), s.get("ally_unlock", s.get("unlock"))
         if unit is not None:
             a["unit"] = unit
@@ -1097,7 +1097,8 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
     # from the body it wears standing idle in a fight (that frame for everything when it has no portrait)
     if static:
         wanted = [k for k in keys if skins[k]["kind"] == "identity" and (skins[k].get("cover") or skins[k].get("cover_art")
-                  or skins[k].get("source") or skins[k].get("helper") or skins[k].get("lor") or skins[k].get("pfp"))
+                  or skins[k].get("source") or skins[k].get("helper") or skins[k].get("lor") or skins[k].get("pfp")
+                  or skins[k].get("card_mod") or (skins[k].get("mod") or {}).get("folder"))
                   and results.get(k, (False,))[0]]
         for k in keys:
             if k not in wanted:
@@ -1135,11 +1136,44 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                     got = lormod.shipped_poses(s["lor"]["bundle"], s["lor"]["prefab"], s["lor"].get("head")) or {}
                     portrait, idle = got.get("Default", (None,))[0], None
                     s = dict(s, cover="Ruina pose")
+                card_mod = None if s.get("cover_art") else (s.get("card_mod") or (s.get("mod") or {}).get("folder"))
+                shipped = covers.mod_cards(os.path.join(mods_dir(data_dir), card_mod)) if card_mod else {}
+                if shipped:                             # only what the mod drew: the game's own card isn't news
+                    shipped = covers.changed(shipped, covers.stock_pictures(game_dir, cache, shipped["_of"]))
                 if s.get("pfp"):                        # a pfp picture of its own, over whatever else it has
                     try:                                # (the player's own: none here is no reason to lose the rest)
                         pfp_art = covers.pfp_picture(data_dir, s["pfp"], s.get("pfp_box"))
                     except covers.CoverError as e:
                         log(f"  cover {k}: {e}")
+                overlay = {}
+                if shipped and set(shipped) != set(covers.SIZES):
+                    overlay, shipped = shipped, {}      # only some drawn anew: over what it would show anyway
+                if shipped:                             # the ID card its mod came with (friend, 11-25)
+                    from PIL import Image
+                    stock = covers.stock_pictures(game_dir, cache, s.get("folder") or s["base"])
+                    if pfp_art is not None:
+                        shipped = dict(shipped, _profile=pfp_art.convert("RGB"))
+                    shutil.rmtree(out, ignore_errors=True)
+                    os.makedirs(os.path.join(out, "pics"))
+                    files = []
+                    for suffix, im in sorted(shipped.items()):
+                        size = stock[suffix].size if stock.get(suffix) is not None else im.size
+                        files.append(covers.file_name(s["identity"], suffix))
+                        with open(os.path.join(out, "pics", files[-1]), "wb") as f:
+                            f.write(covers.dxt1_file(im.convert("RGB").resize(size, Image.LANCZOS)))
+                    made = f"mod {card_mod}" + (f" + pfp {s['pfp']}" if pfp_art is not None and s.get("pfp") else "")
+                    with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as f:
+                        json.dump({"format": FORMAT, "kind": "cover", "skins": [k], "identity": s["identity"],
+                                   "from": made, "files": files}, f, indent=1)
+                    note = f"cover: {made} ({len(files)} pictures)"
+                    ok, msg = results[k]
+                    results[k] = (ok, f"{msg}; {note}")
+                    log(f"  cover {k}: {note}")
+                    continue
+                if card_mod and portrait is None and idle is None and pfp_art is None and not overlay and not (
+                        s.get("cover") or s.get("lor") or s.get("source") or s.get("helper")):
+                    shutil.rmtree(out, ignore_errors=True)  # a mod with no card of its own: its folder's, as before
+                    continue
                 if portrait is None and idle is None and pfp_art is not None and not (
                         s.get("cover") or s.get("cover_art") or s.get("lor")):
                     # only its pfp: the other card pictures stay its folder's (the client patch
@@ -1167,14 +1201,21 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                 os.makedirs(os.path.join(out, "pics"))
                 files = []
                 art, face = (portrait, face) if portrait is not None else (idle, covers.sprite_face(idle))
-                for suffix, im in covers.pictures(art, stock, face, float(zoom if zoom is not None else 1.0) if portrait is not None else 1.0,
-                                                  pfp=idle, bg=bg if portrait is not None else None,
-                                                  pfp_face=pfp_face if portrait is not None else None,
-                                                  theme=theme_of(s), pfp_art=pfp_art).items():
+                pics_ = covers.pictures(art, stock, face, float(zoom if zoom is not None else 1.0) if portrait is not None else 1.0,
+                                        pfp=idle, bg=bg if portrait is not None else None,
+                                        pfp_face=pfp_face if portrait is not None else None,
+                                        theme=theme_of(s), pfp_art=pfp_art)
+                for suffix_, im_ in overlay.items():    # what its mod drew anew (a pfp of its own still wins)
+                    if suffix_ == "_profile" and pfp_art is not None:
+                        continue
+                    from PIL import Image
+                    pics_[suffix_] = im_.convert("RGB").resize(pics_[suffix_].size, Image.LANCZOS)
+                for suffix, im in pics_.items():
                     files.append(covers.file_name(s["identity"], suffix))
                     with open(os.path.join(out, "pics", files[-1]), "wb") as f:
                         f.write(covers.dxt1_file(im))
                 made = ([f"art {s['cover_art']}"] if s.get("cover_art") else [f"story {s['cover']}"]) if portrait is not None else []
+                made += [f"mod {card_mod} ({', '.join(x or 'card' for x in sorted(overlay))})"] if overlay else []
                 made += [f"idle {body_of[k]}"] if idle is not None else []
                 with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as f:
                     json.dump({"format": FORMAT, "kind": "cover", "skins": [k], "identity": s["identity"],
