@@ -13,6 +13,7 @@ This changes skills, so it is a gameplay change: private servers only.
 """
 import copy
 import json
+import re
 
 from .game import _text, lit, unitypy
 
@@ -95,7 +96,7 @@ def _motion(rec):
 DECK = {1: 3, 2: 2, 3: 1}    # copies of a skill in the deck by its tier, as an identity's S1-S3 are
 
 
-def boss_moveset(identity, unit, skills, motions):
+def boss_moveset(identity, unit, skills, motions, pick=None):
     """A boss form: the identity wears the boss's own body (kind "boss") and fights with the boss's
     whole moveset - every attack it has, one per move, in the deck as an identity's own skills are
     (tier 1 three times, tier 2 twice, tier 3 once) - and its defense: its defense skill, else a
@@ -105,7 +106,8 @@ def boss_moveset(identity, unit, skills, motions):
     the game's own. Returns (attributeList, defenseSkillIDList). ValueError when the body can't
     carry the identity: nothing to attack or defend with that it can play, hidden skills of the
     identity's it can't play, or a battle script of the identity's own (it would drive a body the
-    identity no longer has)."""
+    identity no longer has). pick: just these of the boss's attacks, each dealt by its tier (a boss
+    whose every attack plays one motion and picks its weapon itself: Index Father, Roland's body)."""
     if identity.get("unitScriptID"):
         raise ValueError(f"identity {identity['id']} has its own battle script ({identity['unitScriptID']}), "
                          "which would drive a body it no longer has - pick an identity without one")
@@ -116,16 +118,23 @@ def boss_moveset(identity, unit, skills, motions):
     playable = [skills[i] for i in listed if i in skills and skills[i].get("skillData")
                 and skills[i]["skillData"][0].get("defType", "ATTACK") == "ATTACK" and not story_only(skills[i])
                 and _motion(skills[i]) in motions]
-    attrs, moves = [], set()
-    for s in playable:
-        if _motion(s) not in moves:                 # a move it plays already: once is its moveset
-            moves.add(_motion(s))
-            attrs.append({"skillId": s["id"], "number": DECK.get(s.get("skillTier", 1), 1)})
-    tiers = {skills[a["skillId"]].get("skillTier", 1) for a in attrs}
-    for s in playable:                              # a boss that plays all its tiers with one move (Rien)
-        if s.get("skillTier", 1) not in tiers:      # still deals each tier: its first skill of that tier
-            tiers.add(s.get("skillTier", 1))
-            attrs.append({"skillId": s["id"], "number": DECK.get(s.get("skillTier", 1), 1)})
+    if pick:                                        # the attacks the skin names, in its order
+        missing = [i for i in pick if i not in {x["id"] for x in playable}]
+        if missing:
+            raise ValueError(f"unit {unit['id']} can't deal {missing} on this body (not its attacks, story-only, "
+                             "or a motion the body lacks)")
+        attrs = [{"skillId": i, "number": DECK.get(skills[i].get("skillTier", 1), 1)} for i in pick]
+    else:
+        attrs, moves = [], set()
+        for s in playable:
+            if _motion(s) not in moves:             # a move it plays already: once is its moveset
+                moves.add(_motion(s))
+                attrs.append({"skillId": s["id"], "number": DECK.get(s.get("skillTier", 1), 1)})
+        tiers = {skills[a["skillId"]].get("skillTier", 1) for a in attrs}
+        for s in playable:                          # a boss that plays all its tiers with one move (Rien)
+            if s.get("skillTier", 1) not in tiers:  # still deals each tier: its first skill of that tier
+                tiers.add(s.get("skillTier", 1))
+                attrs.append({"skillId": s["id"], "number": DECK.get(s.get("skillTier", 1), 1)})
     if not attrs:
         raise ValueError(f"unit {unit['id']} has no attack its body can play")
     theirs = [skills.get(i) for i in list(lit(unit.get("defenseSkillIDList"))) + listed]
@@ -241,7 +250,13 @@ def move_skills(identity, skills, moves, base=None):
     n is "1", "2"... or "defense" (its first defense skill; a guard keeps its defType). Motions
     and the uptie shell stay the identity's; every uptie plays the same skill. The coin count
     stays the identity's own: each coin is a hit in its animation, and a different count stalls
-    it (ValueError)."""
+    it (ValueError) - unless the move names its "motion", one its body was made for coin by coin
+    (ownbody.fit_kit's timelines): then any count, coin n on that motion's timeline n. "super": true
+    (or a list of coins) makes coins unbreakable, as the game's own super coins.
+    "becomes": {"skill": m, "buff": keyword, "stack": k} - before a turn, with k or more of that
+    buff on the unit, the card in hand turns into skill m (the game's own
+    ChangeSkillOnBeforeTurnViaBuffCheck: a chain of skills, each one step on). "clears": [keyword...]
+    - those buffs are gone when the skill ends (ForceToDestroyBuffOnEndSkill: the chain starts over)."""
     mine = [a["skillId"] for a in lit(identity.get("attributeList"))]
     guard = list(lit(identity.get("defenseSkillIDList")))
     out = {}
@@ -260,20 +275,44 @@ def move_skills(identity, skills, moves, base=None):
             raise ValueError(f"skill {n}: every effect needs a buffKeyword")
         if not all(isinstance(k, int) and 1 <= k <= len(coins) for h in hits for k in _on(h, len(coins))):
             raise ValueError(f"skill {n}: onHit coins must be among 1-{len(coins)}")
+        becomes = m.get("becomes")
+        if becomes is not None:
+            to = str(becomes.get("skill", ""))
+            if not (to.isdigit() and 1 <= int(to) <= len(mine)) or to == n or not becomes.get("buff") \
+                    or not 0 <= int(becomes.get("stack", 1)) <= 99:
+                raise ValueError(f"skill {n}: becomes needs a skill of its own (1-{len(mine)}, not itself), a buff and a stack")
+        if not all(isinstance(k, str) and k for k in m.get("clears") or []):
+            raise ValueError(f"skill {n}: clears is a list of buff keywords")
         rec = _record(guard[0] if n == "defense" else mine[int(n) - 1], skills, base)
         shell = rec["skillData"][0]
         own = len(shell.get("coinList") or [])
-        if own and len(coins) != own:
+        if own and len(coins) != own and not m.get("motion"):
             raise ValueError(f"skill {n}: {len(coins)} coins, but its animation has {own} - keep {own}")
+        if m.get("motion"):                         # a motion of the body's own making: coin n plays its timeline n
+            if not re.fullmatch(r"S\d{1,2}|Default|Special[123]", m["motion"]):
+                raise ValueError(f"skill {n}: motion {m['motion']!r} isn't one of a body's")
+            shell["skillMotion"] = m["motion"]
         for k in ("attributeType", "atkType"):
             if k in m:
                 shell[k] = m[k]
         shell["defaultValue"] = int(m.get("defaultValue", shell.get("defaultValue", 3)))
         shell["abilityScriptList"] = [_buff(u, "GiveBuffOnUse", "Self") for u in uses]
-        cues = _coin_cues(rec, len(coins))          # which hit of the animation each coin plays
+        if becomes is not None:                     # the next skill of its chain
+            shell["abilityScriptList"].append({"scriptName": "ChangeSkillOnBeforeTurnViaBuffCheck",
+                                               "value": mine[int(becomes["skill"]) - 1],
+                                               "buffData": {"buffKeyword": becomes["buff"], "buffOwner": "Self",
+                                                            "stack": int(becomes.get("stack", 1)), "turn": 0}})
+        for kw in m.get("clears") or []:            # its chains start over
+            shell["abilityScriptList"].append({"scriptName": "ForceToDestroyBuffOnEndSkill",
+                                               "buffData": {"buffKeyword": kw, "target": "Self"}})
+        cues = ([{"actionIndex": k} for k in range(1, len(coins) + 1)] if m.get("motion")
+                else _coin_cues(rec, len(coins)))   # which hit of the animation each coin plays
+        unbreakable = set(_on({"coins": m["super"]} if isinstance(m.get("super"), list) else {}, len(coins))
+                          if m.get("super") else [])
         shell["coinList"] = [dict(cues[k - 1], operatorType="ADD", scale=c,
-                                  abilityScriptList=[_buff(h, "GiveBuffOnSucceedAttack", "Target")
-                                                     for h in hits if k in _on(h, len(coins))])
+                                  **({"grade": 2, "color": "GREY"} if k in unbreakable else {}),
+                                  abilityScriptList=([{"scriptName": "SuperCoin"}] if k in unbreakable else [])
+                                  + [_buff(h, "GiveBuffOnSucceedAttack", "Target") for h in hits if k in _on(h, len(coins))])
                              for k, c in enumerate(coins, 1)]
         shell["gaksungLevel"] = 1
         rec["skillData"] = [shell]
@@ -297,7 +336,8 @@ def describe_move(m):
     text shows them - on use in the skill's description, on hit on each coin."""
     n = len(m.get("coins") or [])
     hits = _effects(m.get("onHit"))
-    return ("\n".join(_line("WhenUse", u, "Self") for u in _effects(m.get("onUse"))),
+    after = [f"[AfterAttack] Lose all [{kw}]" for kw in m.get("clears") or []]
+    return ("\n".join([_line("WhenUse", u, "Self") for u in _effects(m.get("onUse"))] + after),
             ["\n".join(_line("OnSucceedAttack", h, "Target") for h in hits if k in _on(h, n)) for k in range(1, n + 1)])
 
 
@@ -306,7 +346,8 @@ def skill_texts(identity, skills, texts, moves=None):
     SkillTextPatch shows for skill n ("1", "2"... or "defense", as in move_skills) instead of the
     game's own text. A moved skill's desc and coin lines describe its move (describe_move) unless
     the skin's text gives them; a text's "note" goes before the move's own lines. desc, flavor and every coin line the skill has are always there
-    ("" blanks the old line, which would describe the old skill); a name not given keeps the old one."""
+    ("" blanks the old line, which would describe the old skill); a name not given keeps the old one.
+    A text with "keep" (and no move) keeps the game's desc and coin lines unless it writes its own."""
     mine = [a["skillId"] for a in lit(identity.get("attributeList"))]
     guard = list(lit(identity.get("defenseSkillIDList")))
     moves = moves or {}
@@ -323,6 +364,10 @@ def skill_texts(identity, skills, texts, moves=None):
         lines = list(t["coins"]) if "coins" in t else lines
         if len(lines) > have:
             raise ValueError(f"skill {n}: {len(lines)} coin lines, but it has {have} coins")
+        if t.get("keep") and n not in moves:       # a new name and flavour; what it does in the game's own words
+            out[sid] = {**({"name": t["name"]} if t.get("name") else {}), "flavor": t.get("flavor", ""),
+                        **({"desc": t["desc"]} if "desc" in t else {}), **({"coins": lines} if "coins" in t else {})}
+            continue
         out[sid] = {**({"name": t["name"]} if t.get("name") else {}),
                     "desc": t.get("desc", desc), "flavor": t.get("flavor", ""), "coins": lines + [""] * (have - len(lines))}
     return out
@@ -390,9 +435,9 @@ def break_identity(rec, b=BROKEN):
         _put(rec, "hp", lambda hp: dict(hp, defaultStat=min(9999, int(round(hp.get("defaultStat", 0) * b["hp"]))),
                                         incrementByLevel=round(hp.get("incrementByLevel", 0) * b["hp"], 2)))
     lo, hi = b["speed"]
-    for key, v in (("minSpeedList", lo), ("maxSpeedList", hi)):
+    for key, v in (("minSpeedList", lo), ("maxSpeedList", hi)):   # never slower than a kit's own Speed
         if rec.get(key) is not None:
-            _put(rec, key, lambda old, v=v: [v] * max(1, len(old or [])))
+            _put(rec, key, lambda old, v=v: [max([v] + [int(x) for x in old or []])] * max(1, len(old or [])))
     if rec.get("breakSection") is not None:
         _put(rec, "breakSection", lambda bs: dict(bs or {}, sectionList=list(b["stagger"])))
 
@@ -484,6 +529,68 @@ def own_skill_ids(base_rec, new, have):
     return out
 
 
+def remap_pattern(pattern, ids):
+    """An enemy's patternList (the skill it reaches for, slot by slot, turn by turn) with every skill
+    id named in it moved to ids[id] - its own copies - and ValueError for any it doesn't have: a
+    unit reaching for a skill it lacks stalls its turn (Twilight's birds froze the fight on it).
+    -1 (an empty slot) stays. The pattern keeps its own encoding (a Python-literal string or not)."""
+    rows = lit(pattern)
+    if not rows:
+        return pattern
+    out = copy.deepcopy(rows)
+    for p in out:
+        for sl in p.get("slotList", []):
+            for par in sl.get("skillParentList", []):
+                for c in par.get("skillChildList", []):
+                    sid = c.get("skillID")
+                    if sid is None or sid == -1:
+                        continue
+                    if sid not in ids:
+                        raise ValueError(f"its pattern reaches for skill {sid}, which it doesn't have")
+                    c["skillID"] = ids[sid]
+    return str(out) if isinstance(pattern, str) else out
+
+
+def extra_skills(skin, own_rec, have):
+    """[(n, the own skill it starts as a copy of, its new id)] for a skin's moves past its own
+    record's skills ("4", "5"... after three): skills of its own beyond its base's, numbered
+    <identity><20 + n>. A move's "copy": "<m>" names the skill it copies (default "1"). ValueError
+    for a gap in the numbers, a copy of nothing, or an id the game has."""
+    attrs = [a["skillId"] for a in lit(own_rec.get("attributeList"))]
+    nums = sorted(int(n) for n in (skin.get("moves") or {}) if str(n).isdigit() and int(n) > len(attrs))
+    if nums and nums != list(range(len(attrs) + 1, len(attrs) + 1 + len(nums))):
+        raise ValueError(f"skills past its own {len(attrs)} must be numbered on from {len(attrs) + 1}: {nums}")
+    if len(attrs) + len(nums) > 79:
+        raise ValueError("too many skills of its own")
+    out = []
+    for n in nums:
+        src = str((skin["moves"][str(n)] or {}).get("copy", "1"))
+        if not (src.isdigit() and 1 <= int(src) <= len(attrs)):
+            raise ValueError(f"skill {n}: copy names one of its first {len(attrs)} skills")
+        new = skin["identity"] * 100 + 20 + n
+        if new in have:
+            raise ValueError(f"skill {n}: id {new} is taken")
+        out.append((n, attrs[int(src) - 1], new))
+    return out
+
+
+def deal(own_rec, moves):
+    """A move's "dealt": n - that many of the skill in the identity's deck (the game's attributeList
+    "number": 3, 2, 1 for S1-S3, 0 for a skill only a card turning brings), in place. A deck of
+    one of each, as many as the unit has slots, puts every one of them in its hand every turn."""
+    attrs = lit(own_rec.get("attributeList"))
+    for n, m in moves.items():
+        if not (str(n).isdigit() and "dealt" in (m or {})):
+            continue
+        k = int(n)
+        if not 1 <= k <= len(attrs) or not isinstance(m["dealt"], int) or not 0 <= m["dealt"] <= 9:
+            raise ValueError(f"skill {n}: dealt is 0-9 copies of one of its skills")
+        attrs[k - 1]["number"] = m["dealt"]
+    if attrs and not any(a.get("number", 1) for a in attrs):
+        raise ValueError("its deck holds no skill at all")
+    own_rec["attributeList"] = attrs
+
+
 def own_skill(rec, new, own_text=False):
     """Skill record `rec` as skill `new`, a copy: it shows the old skill's icon, and - unless it
     has words of its own - the old skill's text (the game's own "iconID" and "textID")."""
@@ -512,6 +619,10 @@ def clone_record(kind, rec, base, new, folder=None, skill_ids=None):
         if rec.get(key) != base:
             return None
         out = dict(copy.deepcopy(rec), **{key: new})
+        if kind == "personality" and new // 100 != base // 100 and "characterId" in out:
+            # an identity of one sinner's kit in another's slot: the game files an identity under
+            # its record's sinner, the one its number names (<1 + sinner, 2 digits><nn>)
+            out["characterId"] = new // 100 - 100
         if kind == "skin" and skill_ids and out.get("skillDataList"):     # which motion each skill plays: its own skills'
             moved = [dict(d, skillId=skill_ids.get(d.get("skillId"), d.get("skillId"))) for d in lit(out["skillDataList"])]
             out["skillDataList"] = str(moved) if isinstance(out["skillDataList"], str) else moved
@@ -569,6 +680,7 @@ def swap_passives(rec, battle, support):
 
 
 CLONE = "=clone"     # in a record's edits: this id is new, a copy of that record with the edits on it
+DROP = "=drop"       # a field's value in a record's edits: the field removed
 EVERY = "*"          # in a table's edits: these fields on every record of it that has them
 
 
@@ -597,9 +709,12 @@ def set_fields(record, fields):
     """record's fields set from fields, keeping each one's own encoding (some are stored as
     Python-literal strings); "+passives": [ids] joins the unit's passiveSet.passiveIdList;
     "a.b": value sets b inside the record's a, the rest of a as it is (ValueError when the record
-    has no such a to set it in)."""
+    has no such a to set it in); a field set to DROP is removed."""
     for k, v in fields.items():
         if k == CLONE:
+            continue
+        if v == DROP:                               # the field taken out (a copy without its base's battle script)
+            record.pop(k, None)
             continue
         if "." in k:
             head, tail = k.split(".", 1)
@@ -618,7 +733,7 @@ def set_fields(record, fields):
 
 
 def rewrite_static(static_path, swaps, skill_swaps=None, clones=None, passive_swaps=None, stat_edits=None,
-                   folders=None, record_edits=None, skill_maps=None, broken=None):
+                   folders=None, record_edits=None, skill_maps=None, broken=None, spare=()):
     """Rewrite identity records (and skill records) in the static-data bundle.
     swaps = {identity id: helper record}; skill_swaps = {skill id: new record};
     clones = {new identity id: base id}: cloned after the swaps, so a clone wears the base's, and
@@ -633,7 +748,8 @@ def rewrite_static(static_path, swaps, skill_swaps=None, clones=None, passive_sw
     skill_maps = {new identity id: {base skill id: its own skill id}}: its skin record names its
     own skills (clone_record);
     broken = BROKEN-shaped numbers (or None: off): every identity changed here, and its own skills,
-    made overwhelming (break_records), after everything else.
+    made overwhelming (break_records), after everything else - but the identities in spare (a skin
+    that says "broken": false: as its mod made it).
     Returns (bundle bytes, [identity ids changed], [skill ids changed])."""
     UnityPy = unitypy()
     env = UnityPy.load(static_path)
@@ -736,7 +852,7 @@ def rewrite_static(static_path, swaps, skill_swaps=None, clones=None, passive_sw
         for kind, obj, doc in loaded:
             lists.setdefault(kind, []).extend(doc.get("list", []))
         ours = set(skill_swaps) | {i for k, i in added if k == "skill"}
-        ids, skills = break_records(lists, set(done) | set(clones), ours, broken)
+        ids, skills = break_records(lists, (set(done) | set(clones)) - set(spare), ours, broken)
         for kind, obj, doc in loaded:
             mine = {"personality": set(ids), "skill": set(skills)}.get(kind, set())
             if any(r.get("id") in mine for r in doc.get("list", [])):

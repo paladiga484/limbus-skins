@@ -219,6 +219,13 @@ def split_launch(args):
     return "--yes" in args, [x for x in args if x != "--yes"]
 
 
+def mod_folder(skin):
+    """The mods/ folder an identity is built from (its "mod": {"folder"}), else None: a mod
+    with an identity of its own needn't be loaded over its sinner's body any more."""
+    m = skin.get("mod")
+    return m.get("folder") if skin.get("kind") == "identity" and isinstance(m, dict) else None
+
+
 def _need_build(keys, skins, data_dir, cache, boss=()):
     """Enabled skins with no build, or built for an older game version."""
     from .build import FORMAT, boss_form, shares_static
@@ -353,7 +360,8 @@ def main(argv=None):
             print(json.dumps([{"key": k, "sinner": SINNERS.get(skins[k]["identity"] // 100 % 100, "?"),
                                "identity": skins[k]["identity"], "kind": skins[k]["kind"],
                                "becomes": skins[k]["becomes"], "on": k in on,
-                               "tested": bool(skins[k].get("tested")), "boss": k in boss}
+                               "tested": bool(skins[k].get("tested")), "boss": k in boss,
+                               "mod": mod_folder(skins[k])}
                               for k in sorted(keys, key=lambda k: (skins[k]["identity"], k))], ensure_ascii=False, separators=(",", ":")))
             return 0
         if args and args[0] == "on":

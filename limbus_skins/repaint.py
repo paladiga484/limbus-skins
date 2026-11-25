@@ -60,6 +60,73 @@ def bundle_assets(env):
     return out
 
 
+# What draws a body's effects rather than the body: its particle systems' renderers (and trails and
+# lines), anything at all under its effect pivot or an FX_ object (a donor's slash trails are skinned
+# meshes, its marks sprites), and the effect layers of its moves (the frames named _e, _e1...). A
+# redrawn character keeping its donor's sparks, smoke and clock hands looks like the donor again
+# (friend, 11-24: "the t corp effects ... ruins the whole thing"; 11-25, Nothing There on Sinclair:
+# "bugged with faulty effect" - his N Corp trails and brand still drawn). The body's own sprite and
+# skeleton, and the blood every unit shares, are never touched.
+EFFECT_RENDERERS = ("ParticleSystemRenderer", "TrailRenderer", "LineRenderer")
+RENDERERS = EFFECT_RENDERERS + ("SpriteRenderer", "MeshRenderer", "SkinnedMeshRenderer")
+
+
+def _effect_node(name):
+    return "EffectPivot" in name or name.startswith("FX_")
+
+
+def strip_effects(env, target):
+    """Turn off every effect renderer among the target body's own objects (none another body in
+    the file loads), and blank the effect frames its moves show, in place. The skill timelines
+    still switch the effects on; nothing draws."""
+    from . import share
+    objs = {o.path_id: o for o in env.objects}
+    mine = prefab_objects(env, target, forms=True)[0] - share.foreign(env, target)
+    trs, names = _hierarchy(env, mine)
+    parent = {c["m_PathID"]: i for i, t in trs.items() for c in t["m_Children"]}
+    under_fx = set()                                # GameObjects at or below an effect node
+    for i, t in trs.items():
+        j = i
+        while j in trs:
+            if _effect_node(names[j]):
+                under_fx.add(t["m_GameObject"]["m_PathID"])
+                break
+            j = parent.get(j)
+    off = 0
+    for pid in sorted(mine):
+        o = objs.get(pid)
+        if o is None or o.type.name not in RENDERERS:
+            continue
+        t = o.read_typetree()
+        if o.type.name not in EFFECT_RENDERERS and t["m_GameObject"]["m_PathID"] not in under_fx:
+            continue
+        if t.get("m_Enabled"):
+            t["m_Enabled"] = 0
+            o.save_typetree(t)
+            off += 1
+    blanked = 0
+    for pid in sorted(mine):
+        o = objs.get(pid)
+        if o is None or o.type.name != "AnimationClip":
+            continue
+        t = o.read_typetree()
+        pm = t.get("m_ClipBindingConstant", {}).get("pptrCurveMapping", [])
+        hit = False
+        for k, p in enumerate(pm):
+            sp = objs.get(p.get("m_PathID")) if p.get("m_FileID") == 0 else None
+            if sp is None or sp.type.name != "Sprite":
+                continue
+            n = sp.read_typetree()["m_Name"]
+            kind = kind_of(n)[0]
+            if (kind and kind.startswith("S") and kind.endswith("e")) or (kind is None and fx_like(n)):
+                pm[k] = {"m_FileID": 0, "m_PathID": 0}   # that layer shows nothing
+                blanked += 1
+                hit = True
+        if hit:
+            o.save_typetree(t)
+    return f"{off} effect(s) of its donor turned off, {blanked} effect frame(s) blanked"
+
+
 def prefab_objects(env, appearance, forms=False):
     """(ids of every object the body loads, [root ids]). With forms, the identity's other
     bodies in the bundle count too (e.g. "10215_..._CastOffAppearance")."""
@@ -146,7 +213,7 @@ def kind_of(sprite_name):
     n = sprite_name.lower()
     m = re.match(r"^skill(\d+)_(\d+)", n)
     if m:
-        fx = "e" if re.search(r"_e(\b|_|$)|_eff", n) else ""
+        fx = "e" if re.search(r"_e\d*(\b|_|$)|_eff", n) else ""     # _e, _e1, _e2: an effect layer's
         return "S" + m.group(1) + fx, int(m.group(2))
     for k in KINDS:
         if n == k or n.startswith(k):
@@ -172,7 +239,7 @@ def split_body(sprites):
 
 def fx_like(name):
     n = name.lower()
-    return n.isdigit() or n.startswith(("fx", "eff")) or "_eff" in n or n.endswith("_e")
+    return n.isdigit() or n.startswith(("fx", "eff")) or "_eff" in n or re.search(r"_e\d*$", n) is not None
 
 
 def motion_word(clip_name):
@@ -850,7 +917,7 @@ def _load_source(source, locate, clips, mapping, dash, notes):
 
 
 def repaint(target, locate, source=None, clips=None, mapping=None, head=None, mirror=None, dash=None, forms=None,
-            lor=None, aura=None):
+            lor=None, aura=None, effects=True):
     """Repaint body `target` (from `source`'s drawings, or its own with a `head` recipe).
     forms = {another body of the identity: {"source", "clips", "map"}} draws that body
     (e.g. Wild Hunt mounted) from its own source. locate(body name) -> path of the cached
@@ -1185,6 +1252,8 @@ def repaint(target, locate, source=None, clips=None, mapping=None, head=None, mi
             at.setdefault("height", round(tall * 4.4 / 4.1, 2))
         notes.append(set_anchors(tenv, tobjs, at.get("center"), at.get("height"),
                                  scale=lormod.stands(lor, stands) / stands if stands else 1.0))
+    if not effects:
+        notes.append(strip_effects(tenv, target))
     scale_note = "" if scale == 1 else f" (scaled {scale:.2f} to fit)"
     notes.insert(0, f"{len(plan)} frames from {len(rendered)} drawings{scale_note}")
     return tenv.file.save(packer="none"), notes

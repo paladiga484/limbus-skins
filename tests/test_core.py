@@ -329,7 +329,10 @@ class OneCopy(unittest.TestCase):
             ahab = next(r for r in rows if r["key"] == "ahab")
             self.assertTrue(ahab["on"])
             self.assertEqual(sum(r["on"] for r in rows), 1)
-            self.assertEqual(set(ahab), {"key", "sinner", "identity", "kind", "becomes", "on", "tested", "boss"})
+            self.assertEqual(set(ahab), {"key", "sinner", "identity", "kind", "becomes", "on", "tested", "boss", "mod"})
+            self.assertIsNone(ahab["mod"])
+            # a mod that is an identity of its own now: patchlc stops offering it over its sinner's body
+            self.assertEqual(next(r for r in rows if r["key"] == "nursefather-kira")["mod"], "Middle_NurseFather_Kira")
             self.assertTrue(all(isinstance(r["sinner"], str) and r["sinner"] for r in rows))
 
 
@@ -602,6 +605,18 @@ class Repaint(unittest.TestCase):
         self.assertEqual(repaint.kind_of("skill5_4_e")[0], "S5e")
         self.assertEqual(repaint.kind_of("gud_b")[0], "gud")
         self.assertIsNone(repaint.kind_of("pin_a_1")[0])
+        # numbered effect layers are effects too (Sinclair's skill3_11_e1 took Nothing There's body)
+        self.assertEqual(repaint.kind_of("skill3_11_e1")[0], "S3e")
+        self.assertEqual(repaint.kind_of("skill1_10_e2")[0], "S1e")
+        self.assertEqual(repaint.kind_of("skill2_11,13")[0], "S2")
+        self.assertTrue(repaint.fx_like("skill_1_e2") and not repaint.fx_like("skill1_11~13"))
+
+    def test_nothing_there_has_the_twilight_song(self):
+        # friend, 11-25: "put the song i gave for you for the bird fight for the nothing there fight too"
+        from limbus_skins.build import catalog
+        f = catalog()
+        nt, tw = f["nothing-there"]["music"], f["twilight"]["music"]
+        self.assertEqual((nt["dungeon"], nt["file"], nt["second"]), (16, tw["file"], tw["second"]))
 
     def test_pack_uses_each_pages_size(self):
         placed = repaint.pack([(1000, 900), (1000, 900), (500, 500)], [(2048, 1024), (2048, 2048)])
@@ -1126,6 +1141,92 @@ class BossSkills(unittest.TestCase):
         self.assertIn("coin", str(e.exception))
         self.assertEqual(len(self.h.move_skills(self.ident, self.skills, {"3": {"coins": [9]}})[3]["skillData"][0]["coinList"]), 1)
 
+    def test_a_move_on_a_motion_of_its_bodys_making_takes_any_coin_count(self):
+        # Roland: his body's S3 swings through nine weapons, a timeline a coin - Furioso is nine coins
+        out = self.h.move_skills(self.ident, self.skills, {"3": {"motion": "S3", "coins": [5] * 9, "super": [9]}})
+        d = out[3]["skillData"][0]
+        self.assertEqual(d["skillMotion"], "S3")
+        self.assertEqual([c["actionIndex"] for c in d["coinList"]], list(range(1, 10)))     # coin n, timeline n
+        self.assertEqual([c.get("color") for c in d["coinList"]], [None] * 8 + ["GREY"])     # the last unbreakable
+        self.assertEqual(d["coinList"][8]["abilityScriptList"][0]["scriptName"], "SuperCoin")
+        with self.assertRaises(ValueError):
+            self.h.move_skills(self.ident, self.skills, {"3": {"motion": "S3; drop", "coins": [5, 5]}})
+
+    def test_skills_past_three_and_chains_that_end_in_one(self):
+        # friend, 11-25: Roland with "many many skills not just skills up to 3", "every long chain of
+        # skills will eventually end with furioso" - hidden skills of his own, cards that turn into
+        # the next on a stack count (the game's own ChangeSkillOnBeforeTurnViaBuffCheck)
+        skin = {"identity": 10151, "moves": {"1": {}, "4": {}, "5": {"copy": "2"}}}
+        got = self.h.extra_skills(skin, self.ident, set())
+        self.assertEqual(got, [(4, 1, 1015124), (5, 2, 1015125)])
+        with self.assertRaises(ValueError):                     # a gap in the numbers
+            self.h.extra_skills({"identity": 10151, "moves": {"5": {}}}, self.ident, set())
+        with self.assertRaises(ValueError):                     # an id the game has
+            self.h.extra_skills(skin, self.ident, {1015124})
+        with self.assertRaises(ValueError):                     # a copy of nothing
+            self.h.extra_skills({"identity": 10151, "moves": {"4": {"copy": "9"}}}, self.ident, set())
+        ident = dict(self.ident, attributeList=self.ident["attributeList"] + [{"skillId": 4, "number": 0}])
+        self.skills[4] = dict(self.skills[1], id=4)
+        out = self.h.move_skills(ident, self.skills, {
+            "1": {"coins": [5], "becomes": {"skill": "4", "buff": "StackRienSpecialSkill", "stack": 2},
+                  "onUse": {"buffKeyword": "StackRienSpecialSkill", "stack": 1, "activeRound": 0}},
+            "4": {"coins": [9], "clears": ["StackRienSpecialSkill"]}})
+        s1 = out[1]["skillData"][0]["abilityScriptList"]
+        self.assertEqual([a["scriptName"] for a in s1], ["GiveBuffOnUse", "ChangeSkillOnBeforeTurnViaBuffCheck"])
+        self.assertEqual((s1[1]["value"], s1[1]["buffData"]["buffKeyword"], s1[1]["buffData"]["stack"],
+                          s1[1]["buffData"]["buffOwner"]), (4, "StackRienSpecialSkill", 2, "Self"))
+        s4 = out[4]["skillData"][0]["abilityScriptList"]
+        self.assertEqual(s4, [{"scriptName": "ForceToDestroyBuffOnEndSkill",
+                               "buffData": {"buffKeyword": "StackRienSpecialSkill", "target": "Self"}}])
+        self.assertIn("Lose all [StackRienSpecialSkill]", self.h.describe_move({"coins": [9], "clears": ["StackRienSpecialSkill"]})[0])
+        for bad in ({"skill": "1", "buff": "X", "stack": 1}, {"skill": "7", "buff": "X"}, {"skill": "4", "stack": 1}):
+            with self.assertRaises(ValueError):                 # itself, a skill it lacks, no buff
+                self.h.move_skills(ident, self.skills, {"1": {"coins": [5], "becomes": bad}})
+
+    def test_roland_fills_every_slot_with_a_workshop_and_furioso(self):
+        # friend, 11-25: "start of with the most skills you can have to use in 1 turn each one being a
+        # workshop weapon and the last skill is furiso with wrath res ... lust, gloom, wrath"
+        from limbus_skins.build import catalog
+        s = catalog()["black-silence-elite-redux"]
+        mv = s["moves"]
+        self.assertEqual(sorted(int(n) for n in mv if n.isdigit()), list(range(1, 11)))
+        dealt = sorted(n for n, m in mv.items() if m.get("dealt"))
+        self.assertEqual({mv[n]["dealt"] for n in dealt}, {1})               # one of each: the deck is the hand
+        self.assertIn("10", dealt)                                            # Furioso every turn
+        slots = [b["buff"] for lv in s["record"]["initBuffList"] for b in lv["list"]]
+        self.assertEqual(len(dealt), len(slots) + 1)                          # a slot for every card
+        hidden = {n for n in mv if n.isdigit() and not mv[n].get("dealt")}
+        self.assertEqual(hidden, {m["becomes"]["skill"] for m in mv.values() if m.get("becomes")})   # each reached
+        self.assertEqual(mv["10"]["attributeType"], "CRIMSON")               # Wrath
+        self.assertEqual({m["attributeType"] for n, m in mv.items() if n.isdigit()}, {"SCARLET", "AZURE", "CRIMSON"})
+        self.assertEqual({mv[n]["motion"] for n in map(str, range(1, 10))},
+                         {"S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9"})   # each workshop its own weapon
+        self.assertEqual(len(s["mod"]["icons"]), 11)                          # ten skills and the guard
+
+    def test_a_deck_of_ones(self):
+        rec = {"attributeList": [{"skillId": 1, "number": 3}, {"skillId": 2, "number": 2}, {"skillId": 3, "number": 1},
+                                 {"skillId": 4, "number": 0}]}
+        self.h.deal(rec, {"1": {"dealt": 1}, "2": {"dealt": 1}, "3": {"dealt": 0}, "4": {"dealt": 1}, "defense": {}})
+        self.assertEqual([a["number"] for a in rec["attributeList"]], [1, 1, 0, 1])
+        for bad in ({"5": {"dealt": 1}}, {"1": {"dealt": 10}}, {"1": {"dealt": "1"}}):
+            with self.assertRaises(ValueError):
+                self.h.deal(rec, bad)
+        with self.assertRaises(ValueError):                                   # an empty deck
+            self.h.deal(rec, {"1": {"dealt": 0}, "2": {"dealt": 0}, "4": {"dealt": 0}})
+
+    def test_coin_lines_are_counted_on_the_moved_skill(self):
+        # Roland's Allas..Old Boys: a two-coin skill of Rien's moved to four coins takes four coin lines
+        moves = {"3": {"motion": "S3", "coins": [5] * 4}}
+        moved = self.h.move_skills(self.ident, self.skills, moves)
+        texts = {"3": {"name": "Allas, Wheels, Zelkova, Old Boys", "coins": ["Allas", "Wheels", "Zelkova", "Old Boys"]}}
+        out = self.h.skill_texts(self.ident, {**self.skills, **moved}, texts, moves)
+        self.assertEqual(out[3]["coins"], ["Allas", "Wheels", "Zelkova", "Old Boys"])
+        with self.assertRaises(ValueError):                 # counted on the skill as it was: refused
+            self.h.skill_texts(self.ident, self.skills, texts, moves)
+        import inspect
+        from limbus_skins import build
+        self.assertNotIn("skill_texts(ident, skills, mine", inspect.getsource(build))   # the build counts the moved one
+
     def test_many_effects_on_use_and_on_hit(self):
         self.skills[2]["skillData"][0]["coinList"] = [{"scale": 1}] * 2
         moves = {"2": {"coins": [7, 7], "onUse": [{"buffKeyword": "Agility", "stack": 2, "activeRound": 1},
@@ -1282,6 +1383,12 @@ class BossSkills(unittest.TestCase):
                                   "coins": ["[OnSucceedAttack] Inflict 3 [Laceration]"]})
         self.assertEqual(out[95], {"name": "Counter", "desc": "", "flavor": "Slash 4-8", "coins": ["", ""]})
 
+    def test_a_kept_text_renames_and_leaves_what_the_skill_does_in_the_games_words(self):
+        # Roland on Rien Yi Sang: Ruina's names and flavour, Rien's own descriptions and coin lines
+        texts = {"1": {"name": "Zelkova Workshop", "flavor": "Slash 4-8, Blunt 3-8", "keep": True}}
+        out = self.h.skill_texts(self.ident, self.skills, texts)
+        self.assertEqual(out[1], {"name": "Zelkova Workshop", "flavor": "Slash 4-8, Blunt 3-8"})
+
     def test_passives_replace_every_uptie_level(self):
         rec = {"personalityID": 10410,
                "battlePassiveList": [{"level": 1, "passiveIDList": [1041002]}, {"level": 2, "passiveIDList": [1041002, 1041001]}],
@@ -1344,6 +1451,15 @@ class BossSkills(unittest.TestCase):
         attrs, _ = self.h.boss_moveset(self.ident, unit, self.skills, {"S4", "S9"})
         self.assertEqual(attrs, [{"skillId": 92, "number": 3}, {"skillId": 93, "number": 2},
                                  {"skillId": 91, "number": 1}])               # 94: tier 1 is dealt already
+
+    def test_a_boss_form_deals_the_attacks_its_skin_picks(self):
+        # Roland on Index Father's body: every attack plays S1, the skin names which three it deals
+        unit = {"id": 1348, "attributeList": [{"skillId": i} for i in (95, 92, 94, 93, 91)]}
+        attrs, _ = self.h.boss_moveset(self.ident, unit, self.skills, {"S4", "S9"}, pick=[94, 93, 91])
+        self.assertEqual(attrs, [{"skillId": 94, "number": 3}, {"skillId": 93, "number": 2},
+                                 {"skillId": 91, "number": 1}])
+        with self.assertRaises(ValueError):                                    # not one of its attacks
+            self.h.boss_moveset(self.ident, unit, self.skills, {"S4", "S9"}, pick=[94, 7])
 
     def test_dice_coins(self):
         from limbus_skins.lortext import dice_coins as dc
@@ -1421,6 +1537,12 @@ class Identities(unittest.TestCase):
         self.assertEqual(base["id"], 10710)                                  # the base stays as it was
         self.assertIsNone(self.h.clone_record("personality", {"id": 10701}, 10710, 10799))
 
+    def test_a_clone_in_another_sinners_slot_is_that_sinners(self):
+        base = {"id": 10512, "characterId": 5, "appearance": "10512_X"}
+        rec = self.h.clone_record("personality", base, 10512, 10151)
+        self.assertEqual((rec["id"], rec["characterId"]), (10151, 1))       # Meursault's kit, Yi Sang's slot
+        self.assertEqual(self.h.clone_record("personality", dict(base, id=11201, characterId=12), 11201, 11250)["characterId"], 12)
+
     def test_clones_follow_every_table_keyed_by_the_identity(self):
         c = self.h.clone_record
         self.assertEqual(c("skin", {"skinId": 10710, "rank": 1}, 10710, 10799)["skinId"], 10799)
@@ -1448,11 +1570,14 @@ class Identities(unittest.TestCase):
     def test_an_ally_is_a_boss_form_on_a_new_id(self):
         from limbus_skins.build import boss_form, catalog
         skins = catalog()
-        for key, new, base, unit in (("dulcinea-id", 10999, 10917, 8381), ("distorted-kim-id", 10599, 10508, 8153)):
+        # friend, 11-25: "ahab gassharpoon ... not base ahab the effloresced ego" - her awakened boss body
+        for key, new, base, unit in (("dulcinea-id", 10999, 10917, 8381), ("distorted-kim-id", 10599, 10508, 8153),
+                                     ("ahab-gasharpoon-id", 10899, 10808, 8106)):
             s = skins[key]
             self.assertTrue(boss_form(key, s), key)
             self.assertEqual((s["kind"], s["identity"], s["base"], s["unit"]), ("identity", new, base, unit))
         self.assertFalse(boss_form("vergilius-id", skins["vergilius-id"]))      # wears its base's body
+        self.assertEqual(skins["ahab-gasharpoon-id"]["source"], "8106_Ahab_AwakenAppearance")   # not base Ahab's 8105
 
     def test_new_identity_refuses_taken_or_missing_ids(self):
         self.h.check_new_ids({10710, 10410}, {10799: 10710, 10499: 10410})
@@ -1677,6 +1802,53 @@ class Covers(unittest.TestCase):
         self.assertTrue(r > 200 and g < 60, (r, g, b))
         r, g, b = covers.pictures(art, {"": Image.new("RGB", (192, 108))}, face=(150, 45))["_profile"].getpixel((128, 128))
         self.assertFalse(r > 200 and g < 60, "without a point of its own the pfp frames on the card's")
+
+    def test_any_identity_can_have_a_pfp_picture(self):
+        # friend, 11-25: pictures for Vergilius, Roland, Bari and Netzach - the player's own (art/pfps),
+        # never shipped; a skin whose picture isn't on this machine keeps the rest of its card
+        from PIL import Image
+        from limbus_skins import covers
+        with tempfile.TemporaryDirectory() as data:
+            os.makedirs(os.path.join(data, "art", "pfps"))
+            pic = Image.new("RGBA", (300, 500), (0, 0, 255, 255))
+            pic.paste((255, 0, 0, 255), (50, 40, 250, 240))
+            pic.save(os.path.join(data, "art", "pfps", "vergilius.png"))
+            got = covers.pfp_picture(data, "vergilius", [50, 40, 200])
+            self.assertEqual((got.size, got.getpixel((5, 5))), ((200, 200), (255, 0, 0, 255)))
+            self.assertEqual(covers.pfp_picture(data, "vergilius").size, (300, 300))     # no box: its middle
+            for bad in ("nobody", "../vergilius", "", None):
+                with self.assertRaises(covers.CoverError):
+                    covers.pfp_picture(data, bad)
+            with self.assertRaises(covers.CoverError):
+                covers.pfp_picture(data, "vergilius", [200, 0, 200])                     # past its edge
+        from limbus_skins.build import catalog
+        sk = catalog()
+        self.assertEqual({k for k in sk if sk[k].get("pfp") == "bari"}, {"bari-id", "bari-ishmael", "bari-salsu", "faust-bari"})
+
+    def test_a_pfp_picture_of_its_own(self):
+        # friend, 11-25: Black Silence Redux's pfp is their own picture - "mostly the head and his face
+        # but the sword should also be a lil there" (card.json profile_box), the cards stay the art's
+        from PIL import Image
+        from limbus_skins import cards, covers
+        with tempfile.TemporaryDirectory() as d:
+            Image.new("RGBA", (300, 900), (240, 240, 240, 255)).save(os.path.join(d, "normal.png"))
+            pic = Image.new("RGBA", (400, 200), (0, 0, 255, 255))
+            pic.paste((255, 0, 0, 255), (100, 20, 220, 140))            # the head, in the box
+            pic.save(os.path.join(d, "profile.png"))
+            with open(os.path.join(d, "card.json"), "w") as f:
+                json.dump({"profile_box": [100, 20, 120]}, f)
+            art = cards.load_art(d)
+            self.assertEqual(art["profile"].size, (120, 120))
+            pics = covers.pictures(art["normal"], {"": Image.new("RGB", (192, 108))}, pfp_art=art["profile"])
+            self.assertEqual(pics["_profile"].size, covers.SIZES["_profile"])
+            self.assertEqual(pics["_profile"].getpixel((5, 5)), (255, 0, 0))    # all head, no blue around it
+            self.assertNotEqual(pics[""].getpixel((96, 54))[2], 255)            # the card isn't the pfp picture
+            with open(os.path.join(d, "card.json"), "w") as f:
+                json.dump({"profile_box": [300, 0, 300]}, f)                  # past its edge
+            with self.assertRaises(cards.CardError):
+                cards.load_art(d)
+            os.remove(os.path.join(d, "card.json"))
+            self.assertEqual(cards.load_art(d)["profile"].size, (200, 200))      # no box: its middle
 
     def test_a_title_background_fills_the_screen_and_a_logo_keeps_its_alpha(self):
         import struct
@@ -1947,7 +2119,7 @@ class SkinPfps(unittest.TestCase):
         own.assert_not_called()
         self.assertEqual(results["rep"], (False, "audit: wrong"))
         self.assertIn("hel", out)
-        self.assertEqual(build.FORMAT, 40)                             # 40: own identities made broken; 39: fight enemies' own sounds; 38: Twilight back to its working setup; 37: Nothing There speaks, no entrance cards for it or WhiteNight; 36: boss entrances, boss hits, cards in colour, map changes; 35: shorter burning pages, bosses at their bodies' size; 34: Ruina bodies move like Limbus (motion.py); 33: a fight carries its enemies' burning pages; 32: identities with skills of their own; 31: a fight carries its story and its enemies of its own; 28: the shared build records bodies with no death of their own
+        self.assertEqual(build.FORMAT, 43)                             # 43: donor effects stripped whole (meshes, marks, numbered effect frames), pfp pictures, skills past three (hidden, chained, dealt), mod icons per skill; 42: enemy patterns on their own skills, fight bodies of their own, a skin spared the broken pass; 41: mod bodies fitted to another kit, mid-fight forms, skill icons, kept texts; 40: own identities made broken; 39: fight enemies' own sounds; 38: Twilight back to its working setup; 37: Nothing There speaks, no entrance cards for it or WhiteNight; 36: boss entrances, boss hits, cards in colour, map changes; 35: shorter burning pages, bosses at their bodies' size; 34: Ruina bodies move like Limbus (motion.py); 33: a fight carries its enemies' burning pages; 32: identities with skills of their own; 31: a fight carries its story and its enemies of its own; 28: the shared build records bodies with no death of their own
         # 29: identities of our own moved off ids two of them shared (10593, 10894, 10796), and the
         # builds word each named identity for the client patch (title, and the folder's own text)
         # 30: an identity with art of its own takes its pfp from that art, not the sinner's body it wears
@@ -2212,6 +2384,15 @@ class NewRecords(unittest.TestCase):
         self.assertEqual(out[0]["passiveSet"], "{'passiveIdList': [2, 817402]}")
         self.assertEqual(out[0]["id"], 98802)
 
+    def test_a_dropped_field_is_taken_out(self):
+        # Roland on Rien Yi Sang: his copy goes without Rien's battle script (no mask, no counter)
+        from limbus_skins import helpers
+        rec = {"id": 10151, "unitScriptID": 10115, "appearance": "10115_X"}
+        helpers.set_fields(rec, {"unitScriptID": helpers.DROP, "appearance": "10151_RolandAppearance"})
+        self.assertEqual(rec, {"id": 10151, "appearance": "10151_RolandAppearance"})
+        helpers.set_fields(rec, {"unitScriptID": helpers.DROP})               # not there: nothing to take
+        self.assertNotIn("unitScriptID", rec)
+
     def test_a_field_inside_a_field_is_set_and_the_rest_of_it_kept(self):
         from limbus_skins import helpers
         rec = {"id": 18, "daysofweek": ["FRI", "SAT", "SUN"], "uiConfig": {"tabLabel": "FRI\nSAT", "title": "mainui_exp_dungeon_18_title"}}
@@ -2272,6 +2453,19 @@ class NewRecords(unittest.TestCase):
             for app, body in (s.get("bodies") or {}).items():          # one body redrawn by one fight
                 others = [x for x, o in fights.items() if x != k and app in (o.get("bodies") or {})]
                 self.assertEqual(others, [], f"{k}: {app}")
+
+    def test_an_enemys_pattern_reaches_for_its_own_copies(self):
+        # Twilight's birds kept their donors' patterns: a turn reached for skills they no longer had
+        from limbus_skins import helpers
+        pat = str([{"slotList": [{"skillParentList": [{"skillChildList": [{"skillID": 9007001, "chance": 1},
+                                                                          {"skillID": -1, "chance": 1}]}]}]}])
+        out = helpers.remap_pattern(pat, {9007001: 9880191})
+        self.assertIsInstance(out, str)                                        # kept as the text it was
+        kids = helpers.lit(out)[0]["slotList"][0]["skillParentList"][0]["skillChildList"]
+        self.assertEqual([c["skillID"] for c in kids], [9880191, -1])          # an empty slot stays empty
+        with self.assertRaises(ValueError):
+            helpers.remap_pattern(pat, {})                                     # a skill it wouldn't have: refused
+        self.assertIsNone(helpers.remap_pattern(None, {}))
 
     def test_a_fights_enemies_get_their_own_skills_and_pages(self):
         # the kits of the fights, built against a stand-in game: own skill ids, the moves' coins, words and pages
@@ -3151,7 +3345,7 @@ class Shipped(unittest.TestCase):
             for key in [k for k, s in self.skins.items()
                         if lortext.uses_dice(s.get("moves")) or lortext.uses_lor(s.get("texts"))]:
                 s = self.skins[key]
-                moves = lortext.resolve_moves(s["moves"], book)
+                moves = lortext.resolve_moves(s.get("moves") or {}, book)
                 self.assertFalse(any("lor_dice" in m for m in moves.values()), key)
                 texts = lortext.resolve(s.get("texts") or {}, book)
                 self.assertTrue(all(t.get("name") for t in texts.values() if t), key)

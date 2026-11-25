@@ -15,6 +15,8 @@ client patch, reads them from its own folder (the one with myosotis.ini, beside 
   covers/        an ally's own card pictures (covers.py), and those skins' pfps:
                  <id>_normal<suffix>.dxt
   title/         the title screen's background and logo, when chosen (title.py)
+  skillicons/    a skill's own icon, from the mod an identity's body is: <skill id>.dxt
+  bufficons/     a buff's own icon, from such a mod: <buff keyword>.dxt
 
 A boss skin (a boss's own body on a sinner) needs the patch itself to be new enough: wears_bosses.
 
@@ -257,6 +259,36 @@ def own_bodies(data_dir, live):
     return out
 
 
+def skill_icons(data_dir, live):
+    """{"<skill id>.dxt": path} of the skill icons of their own (built/<skin>.body's "icons") of
+    the skins in live: the client patch shows each for that skill (its skillicons/)."""
+    out = {}
+    for man in sorted(glob.glob(os.path.join(data_dir, "built", "*.body", "manifest.json"))):
+        m = _json(man)
+        if m.get("kind") != "body" or not set(m.get("skins") or []) & live:
+            continue
+        for f in m.get("icons") or []:
+            path = os.path.join(os.path.dirname(man), "icons", f) if isinstance(f, str) else ""
+            if re.fullmatch(r"[1-9][0-9]{0,8}\.dxt", f or "") and os.path.isfile(path):
+                out[f] = path
+    return out
+
+
+def buff_icons(data_dir, live):
+    """{"<buff keyword>.dxt": path} of the buff icons of their own (built/<skin>.body's "bufficons")
+    of the skins in live: the client patch shows each for that buff (its bufficons/)."""
+    out = {}
+    for man in sorted(glob.glob(os.path.join(data_dir, "built", "*.body", "manifest.json"))):
+        m = _json(man)
+        if m.get("kind") != "body" or not set(m.get("skins") or []) & live:
+            continue
+        for f in m.get("bufficons") or []:
+            path = os.path.join(os.path.dirname(man), "bufficons", f) if isinstance(f, str) else ""
+            if re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}\.dxt", f or "") and os.path.isfile(path):
+                out[f] = path
+    return out
+
+
 def bodies_file(entries):
     """bodies.txt: <appearance> TAB bodies\\<file> TAB <stock appearance to fall back on>."""
     return "".join(f"{a}\tbodies\\{f}\t{fb}\n" for a, f, _, fb in entries)
@@ -363,18 +395,18 @@ def hp_shifts(data_dir, folders):
 
 def body_shifts(data_dir, live):
     """["<from>><to>@<percent>"] for the live identities whose own body becomes another of their
-    own mid-fight (built/<skin>.body's "shift")."""
+    own mid-fight (built/<skin>.body's "shift", or its "shifts": several, by how low its HP is)."""
     out = []
     for man in sorted(glob.glob(os.path.join(data_dir, "built", "*" + ".body", "manifest.json"))):
         m = _json(man)
-        sh = m.get("shift")
-        if m.get("kind") != "body" or not isinstance(sh, dict) or not set(m.get("skins") or []) & live:
+        if m.get("kind") != "body" or not set(m.get("skins") or []) & live:
             continue
         names_ = {b.get("appearance") for b in m.get("bodies") or [] if isinstance(b, dict)}
-        frm, to, hp = sh.get("from"), sh.get("to"), sh.get("hp")
-        if isinstance(frm, str) and isinstance(to, str) and frm != to and {frm, to} <= names_ and BODY_NAME.fullmatch(frm) \
-                and BODY_NAME.fullmatch(to) and isinstance(hp, int) and 1 <= hp <= 99:
-            out.append(f"{frm}>{to}@{hp}")
+        for sh in ([m["shift"]] if isinstance(m.get("shift"), dict) else []) + [x for x in m.get("shifts") or [] if isinstance(x, dict)]:
+            frm, to, hp = sh.get("from"), sh.get("to"), sh.get("hp")
+            if isinstance(frm, str) and isinstance(to, str) and frm != to and {frm, to} <= names_ and BODY_NAME.fullmatch(frm) \
+                    and BODY_NAME.fullmatch(to) and isinstance(hp, int) and 1 <= hp <= 99:
+                out.append(f"{frm}>{to}@{hp}")
     return out
 
 
@@ -504,6 +536,8 @@ def configure(folder, data_dir, on=True):
     bodies = own_bodies(data_dir, live) if on else []
     _replace(os.path.join(folder, "bodies.txt"), bodies_file(bodies))
     _sync(os.path.join(folder, "bodies"), {f: p for _, f, p, _ in bodies})
+    _sync(os.path.join(folder, "skillicons"), skill_icons(data_dir, live) if on else {})
+    _sync(os.path.join(folder, "bufficons"), buff_icons(data_dir, live) if on else {})
     from . import title
     _sync(os.path.join(folder, "title"), title.files(data_dir) if on else {})
     return True

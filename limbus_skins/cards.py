@@ -7,6 +7,8 @@ skins.json "card": "<name>"; the art is the player's own, in <data dir>/art/card
   normal.png    the character: a cut-out on transparency, or a whole picture
   gacksung.png  for the uptie cards (else normal.png)
   bg.png        behind a cut-out (else the identity's own card, blurred and darkened)
+  profile.png   optional: a picture of its own for the profile (the pfp), whole or cut down to
+                card.json's "profile_box": [x, y, size] (a square, in its pixels; else its middle)
   card.json     optional: {"face": [x, y]} in normal.png's pixels, "pfp_face"/"gacksung_pfp_face" where a
                 profile picture frames (else "face"), "gacksung_face" the same for
                 gacksung.png (else: the top of the cut-out), "zoom" / "gacksung_zoom" (below 1
@@ -54,13 +56,29 @@ def load_art(folder):
                 spec = json.load(f)
         except ValueError as e:
             raise CardError(f"{folder}/card.json: {e}")
-    out = {"spec": spec, "bg": None}
-    for k in ("normal", "gacksung", "bg"):
+    out = {"spec": spec, "bg": None, "profile": None}
+    for k in ("normal", "gacksung", "bg", "profile"):
         p = os.path.join(folder, f"{k}.png")
         if os.path.isfile(p):
             out[k] = Image.open(p).convert("RGBA")
     out.setdefault("gacksung", out["normal"])
+    if out["profile"] is not None:
+        out["profile"] = profile_square(out["profile"], spec.get("profile_box"), folder)
     return out
+
+
+def profile_square(img, box, folder=""):
+    """The pfp's square from a picture: box [x, y, size] in its pixels, else its middle."""
+    if box is None:
+        n = min(img.size)
+        box = [(img.width - n) // 2, (img.height - n) // 2, n]
+    try:
+        x, y, n = (int(v) for v in box)
+    except (TypeError, ValueError):
+        raise CardError(f"{folder}/card.json: profile_box is [x, y, size]")
+    if n <= 0 or x < 0 or y < 0 or x + n > img.width or y + n > img.height:
+        raise CardError(f"{folder}/card.json: profile_box {box} isn't inside profile.png ({img.width}x{img.height})")
+    return img.crop((x, y, x + n, y + n))
 
 
 def is_cutout(img):
@@ -222,6 +240,11 @@ def render(role, size, art, stock, bg=None, face=None, x_frac=0.62, zoom=1.0, th
     return finish(canvas, theme) if theme else canvas
 
 
+def _lanczos():
+    from PIL import Image
+    return Image.LANCZOS
+
+
 def apply(env, ident, art):
     """Redraw identity `ident`'s card textures in a loaded bundle (UnityPy env) from art
     (load_art). Returns how many were redrawn; CardError when the bundle has none of them."""
@@ -244,7 +267,10 @@ def apply(env, ident, art):
         if role == "profile":                       # a pfp frames on the face itself, when the art says where
             face = (spec.get("pfp_face") if own else spec.get("gacksung_pfp_face")) or face
         zoom = float(spec.get("zoom", 1.0) if own else spec.get("gacksung_zoom", 1.0))
-        img = render(role, stock.size, art[variant], stock, art.get("bg"), face, float(spec.get("x", 0.62)), zoom)
+        if role == "profile" and art.get("profile") is not None:    # a pfp picture of its own
+            img = art["profile"].convert("RGB").resize(stock.size, _lanczos())
+        else:
+            img = render(role, stock.size, art[variant], stock, art.get("bg"), face, float(spec.get("x", 0.62)), zoom)
         F = UnityPy.enums.TextureFormat
         keep = t.m_TextureFormat in (F.DXT1, F.DXT5, F.RGB24, F.RGBA32)  # the game's own: small, and as it expects
         t.set_image(img if t.m_TextureFormat != F.DXT1 else img.convert("RGB"),

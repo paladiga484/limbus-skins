@@ -17,7 +17,7 @@ from . import art, audit, bundle, cards, covers, game, helpers, lortext, ownbody
 FORMS = ".forms"  # built/<skin>.forms: another body a skin turns into, swapped in apart from it
 CARD = ".card"    # built/<skin>.card: the identity's card pictures, when they aren't in its body's file
 COVER = ".cover"  # built/<ally>.cover: an identity of our own's own card pictures (covers.py), not swapped in
-FORMAT = 40      # bump when built skins change shape: older builds are rebuilt on apply
+FORMAT = 43      # bump when built skins change shape: older builds are rebuilt on apply
 
 
 def catalog():
@@ -131,7 +131,8 @@ def with_allies(skins):
         out[key] = dict(s, dupe_of=s.get("dupe_of") or k)
         a = {"key": k, "kind": "identity", "identity": s["ally"], "of": s["identity"], "folder": s["identity"],
              "becomes": f"{s.get('becomes') or key} - as an identity of its own", "tested": False}
-        a.update({f: s[f] for f in ("source", "helper", "script", "cover", "cover_face", "cover_zoom", "game_title") if f in s})
+        a.update({f: s[f] for f in ("source", "helper", "script", "cover", "cover_face", "cover_zoom", "game_title",
+                                    "pfp", "pfp_box") if f in s})
         unit, unlock = s.get("ally_unit", s.get("unit")), s.get("ally_unlock", s.get("unlock"))
         if unit is not None:
             a["unit"] = unit
@@ -346,33 +347,98 @@ def mod_body(s, data_dir, built_root, log=print):
     """Build identity s's own body from a cache mod the player has ("mod": {"folder", "body"}):
     the mod's file holding `body` (the appearance it was made for), under the identity's own
     appearance name - beside the game's body, which stays as the game has it. Nothing of the
-    mod is shipped: it is read from the player's own mods folder. Returns the name."""
+    mod is shipped: it is read from the player's own mods folder. Returns the name.
+    "fit": ownbody.fit_kit's arguments, for a body playing another kit than its own. "forms":
+    [{"body", "word", "hp", "fit"}] - more of the mod's bodies, each the identity's own too, that it
+    turns into below hp% of its HP (the lowest one passed wins). "fallback": the game's body shown
+    if one of ours won't load."""
     m = s["mod"]
     files = sorted(glob.glob(os.path.join(mods_dir(data_dir), m["folder"], "files", "*", "*", "__data")))
     if not files:
         raise OSError(f"the mod {m['folder']} isn't in {mods_dir(data_dir)}")
     UnityPy = game.unitypy()
-    name = ownbody.appearance_name(s["identity"], s.get("name") or s["key"])
-    out = os.path.join(built_root, s["key"] + BODY)
-    why = []
-    for path in files:                                  # the mod's file that holds that body
-        raw = UnityPy.load(path).file.save(packer="none")
+    where = {}                                          # body name -> the mod's file holding it
+    for path in files:
         try:
-            bundle = ownbody.own(raw, m["body"], name)
-        except ownbody.OwnBodyError as e:
-            why.append(str(e))
-            continue
-        shutil.rmtree(out, ignore_errors=True)
-        os.makedirs(out)
+            for body in repaint.bundle_assets(UnityPy.load(path)):
+                where.setdefault(body.lower(), path)
+        except Exception as e:                          # a file that isn't a bundle
+            log(f"  {s['key']}: {os.path.relpath(path, mods_dir(data_dir))} skipped ({e})")
+    word = s.get("name") or s["key"]
+    wanted = [(m["body"], ownbody.appearance_name(s["identity"], word), m.get("fit"), None)]
+    for f_ in m.get("forms") or []:
+        hp = f_.get("hp")
+        if not isinstance(hp, int) or not 1 <= hp <= 99:
+            raise ValueError(f"forms: {f_.get('body')}: hp must be a percent, 1-99")
+        wanted.append((f_["body"], ownbody.appearance_name(s["identity"], word + " " + f_.get("word", f_["body"])),
+                       f_.get("fit"), hp))
+    out = os.path.join(built_root, s["key"] + BODY)
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out)
+    fallback = m.get("fallback") or s.get("source") or m["body"]
+    bodies_, shifts_, notes = [], [], [f"from the mod {m['folder']}"]
+    for body, name, fit, hp in wanted:
+        path = where.get(body.lower())
+        if path is None:
+            raise ownbody.OwnBodyError(f"{body} isn't in the mod {m['folder']}")
+        raw = ownbody.normalise(UnityPy.load(path).file.save(packer="none"))
+        fit = dict(fit or {})
+        if fit.get("paint"):                            # the mod's own loose drawings, read from its folder
+            from PIL import Image
+            jobs = []
+            for job in (fit["paint"] if isinstance(fit["paint"], list) else [fit["paint"]]):
+                pics = []
+                for rel in job["frames"]:
+                    with Image.open(os.path.join(mods_dir(data_dir), m["folder"], *rel.split("/"))) as img:
+                        pics.append(img.convert("RGBA"))
+                jobs.append(dict(job, frames=pics))
+            fit["paint"] = jobs
+        bundle = ownbody.own(raw, body, name, ownbody.fit_kit(fit.get("states"), fit.get("motions"), fit.get("replace"),
+                                                              fit.get("redraw"), fit.get("timelines"), fit.get("paint"))
+                             if fit else None)
+        del raw
         with open(os.path.join(out, name + ".bundle"), "wb") as f:
             f.write(bundle)
-        man = {"format": FORMAT, "kind": "body", "skins": [s["key"]], "notes": [f"from the mod {m['folder']}"],
-               "bodies": [{"appearance": name, "file": name + ".bundle", "fallback": m["body"]}]}
-        with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as f:
-            json.dump(man, f, indent=1)
-        log(f"  ok   {s['key']}: its own body {name}, from the mod {m['folder']}")
-        return name
-    raise ownbody.OwnBodyError(f"{m['body']} not in the mod {m['folder']}: " + "; ".join(why))
+        bodies_.append({"appearance": name, "file": name + ".bundle", "fallback": fallback})
+        if hp is not None:
+            shifts_.append({"from": bodies_[0]["appearance"], "to": name, "hp": hp})
+            notes.append(f"below {hp}% HP: {name} ({body})")
+    man = {"format": FORMAT, "kind": "body", "skins": [s["key"]], "notes": notes, "bodies": bodies_}
+    if shifts_:
+        man["shifts"] = shifts_
+    if m.get("icons"):                                  # the mod's own skill icons: {"<nn>": its picture}
+        from PIL import Image
+        os.makedirs(os.path.join(out, "icons"))
+        man["icons"] = []
+        for nn, rel in sorted(m["icons"].items()):
+            if not re.fullmatch(r"\d{2}", nn):
+                raise ValueError(f"icons: {nn!r} - a skill's last two digits (its own id is <identity><nn>)")
+            src = os.path.join(mods_dir(data_dir), m["folder"], *rel.split("/"))
+            with Image.open(src) as img:
+                pic = img.convert("RGBA")
+            f_ = f"{s['identity'] * 100 + int(nn)}.dxt"
+            with open(os.path.join(out, "icons", f_), "wb") as f:
+                f.write(covers.dxt5_file(pic))
+            man["icons"].append(f_)
+        notes.append(f"{len(man['icons'])} skill icons of the mod's")
+    if m.get("bufficons"):                              # the mod's buff icons: {"<buff keyword>": its picture}
+        from PIL import Image
+        os.makedirs(os.path.join(out, "bufficons"))
+        man["bufficons"] = []
+        for kw, rel in sorted(m["bufficons"].items()):
+            if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", kw):
+                raise ValueError(f"bufficons: {kw!r} isn't a buff keyword")
+            with Image.open(os.path.join(mods_dir(data_dir), m["folder"], *rel.split("/"))) as img:
+                pic = img.convert("RGBA")
+            with open(os.path.join(out, "bufficons", kw + ".dxt"), "wb") as f:
+                f.write(covers.dxt5_file(pic))
+            man["bufficons"].append(kw + ".dxt")
+        notes.append(f"{len(man['bufficons'])} buff icons of the mod's")
+    with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as f:
+        json.dump(man, f, indent=1)
+    log(f"  ok   {s['key']}: its own body {bodies_[0]['appearance']}, from the mod {m['folder']}"
+        + "".join(f", then {x['to']} below {x['hp']}% HP" for x in shifts_))
+    return bodies_[0]["appearance"]
 
 
 def own_body(s, skins, game_dir, cache, data_dir, built_root, log=print):
@@ -491,6 +557,7 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                     ruina = lortext.Book(lortext.read_tables())     # a page the shipped book lacks
             except (lortext.LorTextError, OSError) as e:
                 log(f"  Library of Ruina's text: {e}")
+        extras_ = {}                                # identity: its skills past its base's (helpers.extra_skills)
         for s in want_ids:
             try:
                 if not s.get("base"):               # an ally: the record it copies is chosen now
@@ -499,13 +566,37 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                 if s.get("own_skills"):             # its own copies of its base's skills
                     ids_ = helpers.own_skill_ids(pers[s["base"]], s["identity"], set(skills) | set(new_skills))
                     skill_maps[s["identity"]] = ids_
+                    own_icons = {f"{s['identity'] * 100 + int(nn)}" for nn in ((s.get("mod") or {}).get("icons") or {})}
                     for old_, new_ in ids_.items():
                         skills[new_] = helpers.own_skill(skills[old_], new_)
+                        if str(new_) in own_icons:      # an icon of its own (the client patch draws it):
+                            skills[new_]["skillData"][0]["iconID"] = new_   # never its base's
                         skill_swaps[new_] = skills[new_]
                         new_skills[new_] = old_
                         record_edits.setdefault("skill", {})[new_] = {helpers.CLONE: old_}
-                    record_edits.setdefault("personality", {}).setdefault(s["identity"], {}).update(
-                        helpers.with_own_skills(pers[s["base"]], ids_))
+                    own_rec = helpers.with_own_skills(pers[s["base"]], ids_)
+                    if s.get("hidden") is False:        # none of its base's hidden skills (a script's specials)
+                        own_rec["attributeList"] = [a for a in own_rec["attributeList"] if a.get("number", 1)]
+                    for nn_, src_, new_ in helpers.extra_skills(s, own_rec, set(skills) | set(new_skills)):
+                        # a skill of its own past its base's: hidden (dealt 0 times), a copy of one of
+                        # its own until its move makes it something else - a card in hand turns into it
+                        skills[new_] = helpers.own_skill(skills[src_], new_)
+                        if str(new_) in own_icons:      # an icon of its own, else the one it copies
+                            skills[new_]["skillData"][0]["iconID"] = new_
+                        skill_swaps[new_] = skills[new_]
+                        new_skills[new_] = new_skills.get(src_, src_)
+                        record_edits.setdefault("skill", {})[new_] = {helpers.CLONE: new_skills[new_]}
+                        own_rec["attributeList"].append({"skillId": new_, "number": 0})
+                        extras_.setdefault(s["identity"], []).append(new_)
+                    helpers.deal(own_rec, s.get("moves") or {})   # how many of each its deck holds
+                    record_edits.setdefault("personality", {}).setdefault(s["identity"], {}).update(own_rec)
+                if s.get("script") is False:            # its base's battle script left behind
+                    record_edits.setdefault("personality", {}).setdefault(s["identity"], {})["unitScriptID"] = helpers.DROP
+                for k_, v_ in (s.get("record") or {}).items():  # fields of its own: its base's tags, buffs, season...
+                    if k_ in ("id", "attributeList", "defenseSkillIDList", "appearance", "characterId"):
+                        raise ValueError(f"record: {k_} is set by the build itself")
+                    record_edits.setdefault("personality", {}).setdefault(s["identity"], {})[k_] = (
+                        helpers.DROP if v_ is None else v_)
                 clones[s["identity"]] = s["base"]
                 if s.get("folder"):                 # the card art it shows: that identity's
                     folders[s["identity"]] = s["folder"]
@@ -568,21 +659,53 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                     ident = dict(pers[s["base"]], id=s["identity"])
                     if s["identity"] in skill_maps:     # what's below is written onto its own skills
                         ident.update(helpers.with_own_skills(ident, skill_maps[s["identity"]]))
+                        own_ = record_edits.get("personality", {}).get(s["identity"], {})
+                        if "attributeList" in own_:         # as written: its base's hidden ones gone, its extras on
+                            ident["attributeList"] = list(own_["attributeList"])
                 else:
                     ident = pers[s["identity"]]
                 base = lambda: {**skill_swaps, **mine_skills}  # noqa: E731 - edits stack on earlier ones
                 if boss_form(s["key"], s, boss):                      # the boss's own body and whole moveset
                     unit = helpers.pick_unit(units[s["source"]], skills, s.get("unit"))
-                    where = located(unit["appearance"])
+                    wears = unit["appearance"]
+                    mine_ = record_edits.get("personality", {}).get(s["identity"], {}).get("appearance")
+                    if s.get("own_body") and mine_:     # its own body, made for that boss's moves (a mod's)
+                        wears, where = mine_, os.path.join(built_root, s["key"] + BODY, mine_ + ".bundle")
+                    else:
+                        where = located(wears)
                     if not where:
-                        raise ValueError(f"{unit['appearance']} is not in the game's cache")
-                    worn = repaint.body_motions(game.unitypy().load(where), unit["appearance"])
-                    no_death(s, unit["appearance"], worn)
-                    attrs, guard = helpers.boss_moveset(ident, unit, skills, worn)
-                    mine_swap = {"appearance": unit["appearance"], "attributeList": attrs,
+                        raise ValueError(f"{wears} is not in the game's cache")
+                    # an own body sits in its bundle under its path's (lower-case) name
+                    worn = repaint.body_motions(game.unitypy().load(where), wears if wears == unit["appearance"] else wears.lower())
+                    no_death(s, wears, worn)
+                    attrs, guard = helpers.boss_moveset(ident, unit, skills, worn, s.get("moveset"))
+                    if s.get("own_skills"):             # its own copies of the boss's attacks (the broken
+                        spare_ = 51                     # pass and its texts reach only skills of its own)
+                        for a_ in attrs:
+                            old_ = a_["skillId"]
+                            while s["identity"] * 100 + spare_ in skills or s["identity"] * 100 + spare_ in new_skills:
+                                spare_ += 1
+                            new_ = s["identity"] * 100 + spare_
+                            skills[new_] = mine_skills[new_] = helpers.own_skill(skills[old_], new_)
+                            new_skills[new_] = old_
+                            record_edits.setdefault("skill", {})[new_] = {helpers.CLONE: old_}
+                            a_["skillId"] = new_
+                    # a guard the boss hasn't, borrowed from the sinner's identity: an own copy of the
+                    # game's record, so a kit on that identity (Ayin on 11201) doesn't change it here
+                    if guard and guard[0] not in helpers.skill_refs(unit) and guard[0] in skills and guard[0] not in new_skills:
+                        borrowed_ = guard[0]
+                        new_ = s["identity"] * 100 + borrowed_ % 100
+                        spare_ = 91
+                        while new_ in skills or new_ in new_skills:
+                            new_, spare_ = s["identity"] * 100 + spare_, spare_ + 1
+                        mine_skills[new_] = helpers.own_skill(skills[borrowed_], new_)
+                        new_skills[new_] = borrowed_
+                        record_edits.setdefault("skill", {})[new_] = {helpers.CLONE: borrowed_}
+                        guard = [new_]
+                    mine_swap = {"appearance": wears, "attributeList": attrs,
                                  "defenseSkillIDList": guard, "_numbers": True}
                     ident = dict(ident, attributeList=attrs, defenseSkillIDList=guard)   # what's below acts on them
-                    said.append(f"the boss's own body {unit['appearance']} and moveset (unit {unit['id']}: "
+                    said.append(f"the body {wears} and the moveset of unit {unit['id']} ({unit['appearance']}: "
                                 + ", ".join(f"{a['skillId']}x{a['number']}" for a in attrs) + f"; defense {guard[0]})")
                     ev = s.get("evolves") or {}
                     if ev.get("appearance"):            # the boss's other body, below that share of its HP
@@ -623,7 +746,8 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                         if mine is None:                    # the skill text without Ruina's words
                             mine = {n: {k: v for k, v in t.items() if not k.startswith("lor_")}
                                     for n, t in (s.get("texts") or {}).items()}
-                    mine_texts.update(helpers.skill_texts(ident, skills, mine, s.get("moves")))
+                    mine_texts.update(helpers.skill_texts(ident, {**skills, **skill_swaps, **mine_skills}, mine,
+                                                                      s.get("moves")))   # as moved: its coins
                     said.append("own skill text")
                 if s.get("stats"):
                     helpers.edit_stats(dict(ident), s["stats"])             # refused here, not mid-rewrite
@@ -675,15 +799,27 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                 try:
                     e_id = int(e_id)
                     base_id = record_edits.get("enemy", {}).get(e_id, {}).get(helpers.CLONE)
-                    base_rec = next(r for rs in units.values() for r in rs if r.get("id") == base_id and "appearance" in r)
+                    unit_rec = next(r for rs in units.values() for r in rs if r.get("id") == base_id and "appearance" in r)
+                    # whose skills it fights with: its unit's own, or an identity's ("skills_of": the one
+                    # whose body it is drawn on - each coin a hit of that body's animation)
+                    base_rec = pers[int(kit_["skills_of"])] if kit_.get("skills_of") else unit_rec
                     ids_ = helpers.own_skill_ids(base_rec, e_id, set(skills) | set(new_skills))
                     mine_ = {}
                     for old_, new_ in ids_.items():
                         mine_[new_] = helpers.own_skill(skills[old_], new_)
-                    ident = dict(base_rec, id=e_id, attributeList=helpers.with_own_skills(base_rec, ids_)["attributeList"])
+                    ident = dict(base_rec, id=e_id, attributeList=[a for a in helpers.with_own_skills(base_rec, ids_)["attributeList"]
+                                                                    if a.get("number", 1) or not kit_.get("skills_of")])
                     moved = helpers.move_skills(ident, {**skills, **mine_}, kit_.get("moves") or {}, mine_)
                     mine_.update(moved)
                     said_ = helpers.skill_texts(ident, {**skills, **mine_}, kit_.get("texts") or {}, kit_.get("moves"))
+                    # its pattern (the skills it reaches for, turn by turn) names its own copies too
+                    if kit_.get("skills_of"):               # another's skills: its unit's, place by place
+                        olds_ = [a["skillId"] for a in helpers.lit(unit_rec.get("attributeList"))]
+                        news_ = [a["skillId"] for a in ident["attributeList"]]
+                        moves_to = {o_: news_[min(k_, len(news_) - 1)] for k_, o_ in enumerate(olds_)}
+                    else:
+                        moves_to = ids_
+                    pattern_ = helpers.remap_pattern(unit_rec.get("patternList"), moves_to)
                 except (StopIteration, KeyError, ValueError, IndexError, TypeError) as e:
                     log(f"  FAIL {s['key']}: enemy {e_id}'s kit: {e} (its skills stay as they were)")
                     continue
@@ -696,6 +832,8 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                     record_edits.setdefault("skill", {})[new_] = {helpers.CLONE: ids_inv}
                 texts.update(said_)
                 record_edits["enemy"][e_id]["attributeList"] = ident["attributeList"]
+                if helpers.lit(pattern_):
+                    record_edits["enemy"][e_id]["patternList"] = pattern_
                 for n_, art_ in (kit_.get("pages") or {}).items():   # its Ruina page, burning as it attacks
                     sin_ = (kit_.get("moves") or {}).get(n_, {}).get("attributeType", "CRIMSON")
                     s.setdefault("_pages", {})[ident["attributeList"][int(n_) - 1]["skillId"]] = (art_, sin_)
@@ -711,14 +849,22 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
         shutil.rmtree(out, ignore_errors=True)
         if swaps or skill_swaps or clones or passives or texts or stats or record_edits:
             static_path, _ = game.find_static(cache)
+            for i_ in extras_:                         # an identity with skills past its base's: its skin
+                if i_ not in clones:                    # names them all, or a card can't turn into one
+                    continue
+                own_ = record_edits.get("personality", {}).get(i_, {})
+                record_edits.setdefault("skin", {}).setdefault(i_, {})["skillDataList"] = helpers.skin_skills(
+                    helpers.lit(own_.get("attributeList")), helpers.lit(own_.get("defenseSkillIDList")),
+                    {**skills, **skill_swaps})
             for i_, h_ in swaps.items():               # what a unit is dealt is its skin's list: make it the kit's
                 attrs_ = [{"skillId": a["skillId"]} for a in helpers.lit(h_.get("attributeList"))]
                 record_edits.setdefault("skin", {}).setdefault(i_, {})["skillDataList"] = helpers.skin_skills(
                     attrs_, helpers.lit(h_.get("defenseSkillIDList")), {**skills, **skill_swaps})
             broken_ = broken_setting()
+            spare_ = {s_["identity"] for s_ in want + want_ids + want_boss if s_.get("broken") is False}
             raw, done, _ = helpers.rewrite_static(static_path, swaps, skill_swaps, clones, passives, stats, folders,
                                                   record_edits, {i_: m_ for i_, m_ in skill_maps.items() if i_ in clones},
-                                                  broken=broken_)
+                                                  broken=broken_, **({"spare": spare_} if spare_ else {}))
             os.makedirs(out)
             rel = _write(out, cache, static_path, raw)
             with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as f:
@@ -847,13 +993,32 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
             os.makedirs(out)
             rels, notes = [], []
             drawn = {}                              # game file: our copy so far (two enemies in one file: one over the other)
+            own_out = os.path.join(built_root, key + BODY)
+            shutil.rmtree(own_out, ignore_errors=True)
+            own_bodies_ = []
             for app, spec in sorted((s.get("bodies") or {}).items()):
+                if spec.get("donor"):               # a body of its own: the donor's redrawn, under this name
+                    donor = spec["donor"]
+                    raw, n = repaint.repaint(donor, locate_, lor=spec.get("lor"), aura=spec.get("aura"),
+                                             mirror=spec.get("mirror"), effects=bool(spec.get("effects", False)))
+                    findings = audit.body(locate_(donor), raw, donor)
+                    if findings:
+                        raise repaint.RepaintError(f"audit of {app} (on {donor}): " + "; ".join(findings))
+                    os.makedirs(own_out, exist_ok=True)
+                    with open(os.path.join(own_out, app + ".bundle"), "wb") as f:
+                        f.write(ownbody.own(raw, donor, app))
+                    own_bodies_.append({"appearance": app, "file": app + ".bundle", "fallback": spec.get("fallback") or donor})
+                    notes.append(f"{spec.get('name', app)}: its own body on {donor}'s moves, " + (n[0] if n else "drawn"))
+                    continue
                 stock = locate_(app)
                 src = drawn.get(stock, stock)
                 # which way its drawings face is the body's own to say (repaint.drawn_mirrored)
+                # a fight's bodies are characters of their own: their donors' effects go (a body's
+                # "effects": true keeps them)
                 raw, n = repaint.repaint(app, lambda b, st=stock, sr=src: sr if locate_(b) == st else locate_(b),
-                                         lor=spec.get("lor"), aura=spec.get("aura"), mirror=spec.get("mirror"))
-                findings = audit.body(src, raw, app)
+                                         lor=spec.get("lor"), aura=spec.get("aura"), mirror=spec.get("mirror"),
+                                         effects=bool(spec.get("effects", False)))
+                findings = audit.body(src, raw, app, [o for o in (s.get("bodies") or {}) if o != app])
                 if findings:
                     raise repaint.RepaintError(f"audit of {app}: " + "; ".join(findings))
                 mine = os.path.join(out, f".drawn-{len(notes)}")
@@ -862,11 +1027,15 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                 if stock in drawn:                  # the copy before this enemy was drawn on it
                     os.remove(drawn[stock])
                 drawn[stock] = mine
-                notes.append(f"{spec.get('name', app)}: {n[0] if n else 'drawn'}")
+                notes.append(f"{spec.get('name', app)}: " + (", ".join([n[0]] + [x for x in n[1:] if "effect" in x]) if n else "drawn"))
             for stock, mine in sorted(drawn.items()):
                 with open(mine, "rb") as f:
                     rels.append(_write(out, cache, stock, f.read()))
                 os.remove(mine)
+            if own_bodies_:                         # its enemies' own bodies: loaded by the client patch by name
+                with open(os.path.join(own_out, "manifest.json"), "w", encoding="utf-8") as f:
+                    json.dump({"format": FORMAT, "kind": "body", "skins": [key], "notes": [n_ for n_ in notes if "its own body" in n_],
+                               "bodies": own_bodies_}, f, indent=1)
             story = story_pictures(s, out)
             if story:
                 notes.append(f"story: {len(story)} moments, {len({l['file'] for l in story})} pictures")
@@ -888,8 +1057,9 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                                **({"sounds": heard} if heard else {}),
                                **({"enemy_names": s["enemy_names"]} if s.get("enemy_names") else {})), f, indent=1)
             results[key] = (True, "; ".join([msg] + notes))
-        except (repaint.RepaintError, RuntimeError, KeyError, OSError, ValueError) as e:
+        except (repaint.RepaintError, ownbody.OwnBodyError, RuntimeError, KeyError, OSError, ValueError) as e:
             shutil.rmtree(out, ignore_errors=True)
+            shutil.rmtree(os.path.join(built_root, key + BODY), ignore_errors=True)
             results[key] = (False, f"bodies: {e}")
         log(f"  {'ok  ' if results[key][0] else 'FAIL'} {key}: {results[key][1]}")
 
@@ -927,7 +1097,8 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
     # from the body it wears standing idle in a fight (that frame for everything when it has no portrait)
     if static:
         wanted = [k for k in keys if skins[k]["kind"] == "identity" and (skins[k].get("cover") or skins[k].get("cover_art")
-                  or skins[k].get("source") or skins[k].get("helper") or skins[k].get("lor")) and results.get(k, (False,))[0]]
+                  or skins[k].get("source") or skins[k].get("helper") or skins[k].get("lor") or skins[k].get("pfp"))
+                  and results.get(k, (False,))[0]]
         for k in keys:
             if k not in wanted:
                 shutil.rmtree(os.path.join(built_root, k + COVER), ignore_errors=True)
@@ -947,14 +1118,15 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
         for k in wanted:
             s, out = skins[k], os.path.join(built_root, k + COVER)
             try:
-                portrait, idle = found.get(s.get("cover")), idles.get(body_of[k])
-                face, zoom, bg, pfp_face = s.get("cover_face"), s.get("cover_zoom"), None, None
+                portrait, idle = found.get(s.get("cover")), idles.get(body_of.get(k))
+                face, zoom, bg, pfp_face, pfp_art = s.get("cover_face"), s.get("cover_zoom"), None, None, None
                 if s.get("cover_art"):                  # <data dir>/art/cards/<name>/, else the shipped one
                     mine = cards.load_art(cards.art_dir(data_dir, s["cover_art"]))
                     portrait, bg = mine["normal"], mine["bg"]
                     idle = None                         # its pfp from its art: the body it wears is its sinner's
                     face = face or mine["spec"].get("face")
                     pfp_face = mine["spec"].get("pfp_face")
+                    pfp_art = mine.get("profile")         # a pfp picture of its own (profile.png)
                     zoom = zoom if zoom is not None else mine["spec"].get("zoom")
                 if s.get("lor") and not s.get("cover") and not s.get("cover_art"):
                     # a Ruina identity: its card and pfp are its standing pose (the body its base
@@ -963,6 +1135,31 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                     got = lormod.shipped_poses(s["lor"]["bundle"], s["lor"]["prefab"], s["lor"].get("head")) or {}
                     portrait, idle = got.get("Default", (None,))[0], None
                     s = dict(s, cover="Ruina pose")
+                if s.get("pfp"):                        # a pfp picture of its own, over whatever else it has
+                    try:                                # (the player's own: none here is no reason to lose the rest)
+                        pfp_art = covers.pfp_picture(data_dir, s["pfp"], s.get("pfp_box"))
+                    except covers.CoverError as e:
+                        log(f"  cover {k}: {e}")
+                if portrait is None and idle is None and pfp_art is not None and not (
+                        s.get("cover") or s.get("cover_art") or s.get("lor")):
+                    # only its pfp: the other card pictures stay its folder's (the client patch
+                    # falls back picture by picture)
+                    stock = covers.stock_pictures(game_dir, cache, s.get("folder") or s["base"])
+                    size = stock["_profile"].size if stock.get("_profile") is not None else covers.SIZES["_profile"]
+                    shutil.rmtree(out, ignore_errors=True)
+                    os.makedirs(os.path.join(out, "pics"))
+                    files = [covers.file_name(s["identity"], "_profile")]
+                    from PIL import Image
+                    with open(os.path.join(out, "pics", files[0]), "wb") as f:
+                        f.write(covers.dxt1_file(pfp_art.convert("RGB").resize(size, Image.LANCZOS)))
+                    with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as f:
+                        json.dump({"format": FORMAT, "kind": "cover", "skins": [k], "identity": s["identity"],
+                                   "from": f"pfp {s['pfp']}", "files": files}, f, indent=1)
+                    note = f"cover: pfp {s['pfp']} (its other card pictures its folder's)"
+                    ok, msg = results[k]
+                    results[k] = (ok, f"{msg}; {note}")
+                    log(f"  cover {k}: {note}")
+                    continue
                 if portrait is None and idle is None:
                     raise covers.CoverError(f"no story portrait {s.get('cover')} nor idle frame of {body_of[k]} in the game's cache")
                 stock = covers.stock_pictures(game_dir, cache, s.get("folder") or s["base"])
@@ -973,7 +1170,7 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                 for suffix, im in covers.pictures(art, stock, face, float(zoom if zoom is not None else 1.0) if portrait is not None else 1.0,
                                                   pfp=idle, bg=bg if portrait is not None else None,
                                                   pfp_face=pfp_face if portrait is not None else None,
-                                                  theme=theme_of(s)).items():
+                                                  theme=theme_of(s), pfp_art=pfp_art).items():
                     files.append(covers.file_name(s["identity"], suffix))
                     with open(os.path.join(out, "pics", files[-1]), "wb") as f:
                         f.write(covers.dxt1_file(im))

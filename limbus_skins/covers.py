@@ -82,7 +82,7 @@ def body(texture, rects):
 SIZES = {"": (1920, 1080), "_info": (537, 827), "_profile": (256, 256), "_profile_support_personality": (197, 982)}
 
 
-def pictures(art, stock, face=None, zoom=1.0, pfp=None, bg=None, pfp_face=None, theme=None):
+def pictures(art, stock, face=None, zoom=1.0, pfp=None, bg=None, pfp_face=None, theme=None, pfp_art=None):
     """{suffix: picture} for every card role - the full card, info, profile (the pfp the game
     shows in lists) and support portrait: art framed as cards.render frames it, at the size of
     the identity's own picture for that role (else the game's usual size), over that picture
@@ -90,18 +90,40 @@ def pictures(art, stock, face=None, zoom=1.0, pfp=None, bg=None, pfp_face=None, 
     art's pixels when the top of the figure isn't its head (a weapon or wings above it). pfp: a
     picture of its own for the profile (the body standing idle in a fight, idle_frames). bg: what a
     cut-out stands on (an art folder's bg.png, as on the card itself), instead of that picture blurred.
-    pfp_face: where the profile frames (the face itself; face is the top of the head, for the cards)."""
+    pfp_face: where the profile frames (the face itself; face is the top of the head, for the cards).
+    pfp_art: a square picture that is the profile as it is (an art folder's profile.png)."""
     out = {}
     for suffix, role in cards.ROLES.items():
         st = stock.get(suffix)
         size = st.size if st is not None else SIZES[suffix]
         behind = st if st is not None else stock.get("", art)      # none cached: the art itself, blurred
-        if suffix == "_profile" and pfp is not None:
+        if suffix == "_profile" and pfp_art is not None:
+            from PIL import Image
+            out[suffix] = pfp_art.convert("RGB").resize(size, Image.LANCZOS)
+        elif suffix == "_profile" and pfp is not None:
             out[suffix] = profile(pfp, stock, fallback=art, theme=theme)
         else:
             at = pfp_face if suffix == "_profile" and pfp_face else face
             out[suffix] = cards.render(role, size, art, behind, bg=bg, face=at, zoom=zoom, theme=theme).convert("RGB")
     return out
+
+
+def pfp_picture(data_dir, name, box=None):
+    """A skin's "pfp": <data dir>/art/pfps/<name>.png (the player's own), else the one shipped in
+    data/art/pfps/, cut down to box [x, y, size] (a square in its pixels; else its middle).
+    CoverError when there's no such picture."""
+    from PIL import Image
+    if not isinstance(name, str) or not name or "/" in name or "\\" in name or name.startswith("."):
+        raise CoverError(f"pfp {name!r} isn't a picture name")
+    mine = os.path.join(data_dir, "art", "pfps", name + ".png")
+    shipped = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "art", "pfps", name + ".png")
+    path = mine if os.path.isfile(mine) else shipped
+    if not os.path.isfile(path):
+        raise CoverError(f"no pfp picture: put {name}.png in {os.path.dirname(mine)}")
+    try:
+        return cards.profile_square(Image.open(path).convert("RGBA"), box, os.path.dirname(path))
+    except cards.CardError as e:
+        raise CoverError(str(e))
 
 
 SPRITE_ZOOM = 0.5      # a battle sprite's pfp wider than a portrait's: the whole head, hat and all

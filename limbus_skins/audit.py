@@ -65,8 +65,10 @@ def _drawn(env, frames):
     return out
 
 
-def body(stock, built, target):
-    """Findings (strings) for a built bundle that rewrites body `target`; [] when it's sound."""
+def body(stock, built, target, together=()):
+    """Findings (strings) for a built bundle that rewrites body `target`; [] when it's sound.
+    together: other bodies drawn into the same file on purpose (a fight's enemies) - theirs is no
+    other body's object."""
     from .repaint import prefab_objects
     a, sa = _objects(stock)
     b, sb = _objects(built)
@@ -77,7 +79,7 @@ def body(stock, built, target):
     retyped = [p for p in sa if p in sb and sa[p].class_id != sb[p].class_id]
     if retyped:
         out.append(f"{len(retyped)} object(s) changed type")
-    foreign = share.foreign(a, target)
+    foreign = share.foreign(a, target, together)
     changed = [p for p in foreign if p in sa and p in sb and sa[p].get_raw_data() != sb[p].get_raw_data()]
     if changed:
         out.append(f"{len(changed)} object(s) another body in the file loads were changed")
@@ -151,8 +153,8 @@ def static(built_file, man, skins, game_dir, cache, data_dir):
     motions, out = {}, []
     for key in sorted(set(man.get("skins", []) + man.get("skills", []))):
         s = skins.get(key)
-        if not s or s["kind"] == "fight":           # a fight is a stage and its enemies: no identity
-            continue
+        if not s or s["kind"] in ("fight", "rule") or not s.get("identity"):   # a fight (a stage and its
+            continue                                # enemies) or a rule (records only) has no identity
         rec = pers.get(s["identity"])
         if rec is None:
             out.append(f"{key}: identity {s['identity']} isn't in the file")
@@ -200,7 +202,7 @@ def built(keys, game_dir, cache, data_dir, boss=()):
                 if not theirs:
                     found.append("a file that holds none of the fight's bodies")
                 for a in theirs:
-                    found += body(stock, mine, a)
+                    found += body(stock, mine, a, [o for o in theirs if o != a])
             else:
                 found += body(stock, mine, ids.get(skins[label]["identity"], {}).get("appearance"))
         out[label] = found

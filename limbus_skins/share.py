@@ -20,10 +20,14 @@ def _forms(assets, target):
     return {n for n in assets if n == target or n.startswith(prefix)}
 
 
-def foreign(env, target):
-    """Ids of every object a body outside the target's forms loads."""
+def foreign(env, target, together=()):
+    """Ids of every object a body outside the target's forms loads (and outside the forms of
+    `together`: bodies drawn into the same file on purpose - an object one of them shares with a
+    body outside still counts)."""
     assets = bundle_assets(env)
-    mine = _forms(assets, target)
+    mine = set(_forms(assets, target))
+    for other in together:
+        mine |= set(_forms(assets, other))
     out = set()
     for name, (_, ids) in assets.items():
         if name not in mine:

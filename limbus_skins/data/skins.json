@@ -19,7 +19,13 @@
    "tested": true,
    "cover": "Sinclair_War1",
    "name": "Sinclair",
-   "game_title": "A Certain"
+   "game_title": "A Certain",
+   "pfp": "nishikujic-13",
+   "pfp_box": [
+    600,
+    160,
+    480
+   ]
   },
   "queen-of-hatred": {
    "identity": 10312,
@@ -83,7 +89,13 @@
    "helper": 400008,
    "becomes": "Hohenheim",
    "tested": false,
-   "cover": "Hohenheim2"
+   "cover": "Hohenheim2",
+   "pfp": "nishikujic-12",
+   "pfp_box": [
+    930,
+    150,
+    380
+   ]
   },
   "pwie": {
    "identity": 11016,
@@ -172,7 +184,13 @@
    "becomes": "Rien",
    "source": "1347_Index_fatherAppearance",
    "tested": false,
-   "cover": "IndexFather_3"
+   "cover": "IndexFather_3",
+   "pfp": "nishikujic-8",
+   "pfp_box": [
+    900,
+    0,
+    460
+   ]
   },
   "pinky-nursefather": {
    "identity": 10415,
@@ -2778,7 +2796,13 @@
    "title": "Vergilius, an identity of his own - Heathcliff",
    "card": "vergilius",
    "name": "Vergilius",
-   "dupe_of": "vergilius"
+   "dupe_of": "vergilius",
+   "pfp": "vergilius",
+   "pfp_box": [
+    300,
+    120,
+    500
+   ]
   },
   "kali-id": {
    "identity": 10499,
@@ -2808,6 +2832,22 @@
     490
    ]
   },
+  "ahab-gasharpoon-id": {
+   "identity": 10899,
+   "base": 10808,
+   "source": "8106_Ahab_AwakenAppearance",
+   "unit": 8106,
+   "folder": 10808,
+   "becomes": "Captain Ahab effloresced - her E.G.O. Gasharpoon, the Canto V boss's own awakened body and whole moveset, as an identity of her own on Ishmael 10808's record (Ishmael's slot); not base Ahab (ahab-id)",
+   "tested": false,
+   "title": "Ahab, E.G.O. Gasharpoon - an identity of her own - Ishmael",
+   "name": "Ahab",
+   "cover": "Ahab_EGO",
+   "cover_face": [
+    190,
+    270
+   ]
+  },
   "distorted-kim-id": {
    "identity": 10599,
    "base": 10508,
@@ -2832,7 +2872,13 @@
    "tested": false,
    "name": "Vergilius",
    "cover": "Vergilius_Hurt",
-   "game_title": "The Red Gaze"
+   "game_title": "The Red Gaze",
+   "pfp": "vergilius",
+   "pfp_box": [
+    300,
+    120,
+    500
+   ]
   },
   "vespa-id": {
    "identity": 10233,
@@ -2845,7 +2891,13 @@
    "tested": false,
    "name": "Vespa",
    "cover": "Vespa",
-   "game_title": "Vespa"
+   "game_title": "Vespa",
+   "pfp": "nishikujic-7",
+   "pfp_box": [
+    630,
+    20,
+    240
+   ]
   },
   "moses-id": {
    "identity": 11133,
@@ -2858,7 +2910,13 @@
    "tested": false,
    "name": "Moses",
    "cover": "Moses_Smoke",
-   "game_title": "Moses"
+   "game_title": "Moses",
+   "pfp": "nishikujic-7",
+   "pfp_box": [
+    180,
+    40,
+    260
+   ]
   },
   "ezra-id": {
    "identity": 10833,
@@ -2871,7 +2929,13 @@
    "tested": false,
    "name": "Ezra",
    "cover": "Ezra",
-   "game_title": "Ezra"
+   "game_title": "Ezra",
+   "pfp": "nishikujic-7",
+   "pfp_box": [
+    880,
+    160,
+    200
+   ]
   },
   "greencliff-id": {
    "identity": 10794,
@@ -3414,7 +3478,13 @@
     "defense": {
      "lor_card": 9904103
     }
-   }
+   },
+   "pfp": "netzach",
+   "pfp_box": [
+    130,
+    60,
+    820
+   ]
   },
   "tiphereth-id": {
    "identity": 10193,
@@ -3909,7 +3979,8 @@
     "defense": {
      "lor_card": 702002
     }
-   }
+   },
+   "pfp": "roland-plush"
   },
   "argalia-ruina": {
    "identity": 10630,
@@ -5986,7 +6057,13 @@
     "appearance": "8410_RealDon_2pAppearance",
     "hp": 50
    },
-   "cover": "Donquixote_real"
+   "cover": "Donquixote_real",
+   "pfp": "nishikujic-15",
+   "pfp_box": [
+    430,
+    160,
+    420
+   ]
   },
   "little-sinner-yi-sang": {
    "identity": 10150,
@@ -6153,6 +6230,523 @@
    },
    "credit": "LittleSinner set, ProjectLuna method"
   },
+  "black-silence-elite-redux": {
+   "identity": 10151,
+   "base": 10115,
+   "folder": 10101,
+   "becomes": "Roland, the Black Silence, as a Yi Sang identity of his own, made over Rien (Index Father) Yi Sang with nothing of Rien's showing: every slot a unit can hold from the first turn (the game's own extra-slot buffs), his deck one of each - Allas, Mook, Wheels, Zelkova, Old Boys and Ranga, each its Library of Ruina page on its own weapon, and Furioso (Slash 20-39, unbreakable, Wrath); Ranga, Mook and Old Boys turn into Crystal Atelier, Atelier Logic and Durandal as his attacks stack; Lust, Gloom and Wrath; the mod's own icon for every skill",
+   "tested": false,
+   "title": "Black Silence Elite Redux - Yi Sang (mod by zhumo and MVsir)",
+   "name": "Roland",
+   "game_title": "Black Silence\nElite Redux",
+   "own_body": true,
+   "own_skills": true,
+   "script": false,
+   "hidden": false,
+   "passives": {
+    "battle": [
+     1010101
+    ],
+    "support": [
+     1010121
+    ]
+   },
+   "record": {
+    "associationList": [
+     "LIMBUS_COMPANY",
+     "LIMBUS_COMPANY_LCB"
+    ],
+    "unitKeywordList": [
+     "SMALL"
+    ],
+    "initBuffList": [
+     {
+      "level": 1,
+      "list": [
+       {
+        "buff": "RyoshuParrySoji",
+        "stack": 1
+       },
+       {
+        "buff": "RyoshuParrySojiTwo",
+        "stack": 1
+       },
+       {
+        "buff": "RyoshuParrySojiThree",
+        "stack": 1
+       },
+       {
+        "buff": "RyoshuSlotPlusA1C9",
+        "stack": 1
+       },
+       {
+        "buff": "RyoshuStartA1C9P2",
+        "stack": 1
+       },
+       {
+        "buff": "Ryoshu_IndexFightBuff",
+        "stack": 1
+       }
+      ]
+     }
+    ],
+    "skillKeywordList": [
+     "Laceration",
+     "Vibration"
+    ],
+    "season": 0,
+    "uniqueAttribute": "VIOLET"
+   },
+   "mod": {
+    "folder": "black-silence-elite-redux",
+    "body": "BRolandBase",
+    "fallback": "10101_YiSang_BaseAppearance",
+    "fit": {
+     "timelines": {
+      "S11": [
+       "S6",
+       "S8",
+       "S2",
+       "S7",
+       "S9",
+       "S4",
+       "S1",
+       "S5",
+       "S10"
+      ]
+     },
+     "paint": [
+      {
+       "clip": "Index_father_Phase2_S5",
+       "mine": "roland_",
+       "mirror": true,
+       "frames": [
+        "Sprite8/GUN6.png",
+        "Sprite8/GUN16.png",
+        "Sprite8/GUN18.png"
+       ]
+      },
+      {
+       "clip": "Index_father_Phase2_S8",
+       "mine": "roland_",
+       "frames": [
+        "Sprite1/new/LPZG1.png",
+        "Sprite1/new/LPZG2.png",
+        "Sprite1/new/LPZG3.png",
+        "Sprite1/new/LPZG4.png"
+       ],
+       "mirror": true
+      },
+      {
+       "clip": "Index_father_Phase2_S9",
+       "mine": "roland_",
+       "frames": [
+        "Sprite7/new/MGF1.png",
+        "Sprite7/new/MGF2.png",
+        "Sprite7/new/MGF3.png",
+        "Sprite7/new/MGF4.png",
+        "Sprite7/new/MGF5.png",
+        "Sprite7/new/MGF6.png",
+        "Sprite7/new/MGF7.png"
+       ]
+      },
+      {
+       "clip": "Index_father_Phase2_S3",
+       "mine": "roland_",
+       "frames": [
+        "Sprite9/DLDR1.png",
+        "Sprite9/DLDR2.png",
+        "Sprite9/DLDR3.png",
+        "Sprite9/DLDR4.png",
+        "Sprite9/DLDR5.png",
+        "Sprite9/DLDR6.png",
+        "Sprite9/DLDR7.png",
+        "Sprite9/DLDR8.png"
+       ]
+      }
+     ],
+     "redraw": {
+      "mine": "roland_",
+      "Index_father_Phase2_Special": "Index_father_Phase2_Default",
+      "Index_father_Phase2_Dead": "Index_father_Phase2_Damaged"
+     }
+    },
+    "icons": {
+     "01": "SpriteIcon/skill_26071009.png",
+     "02": "SpriteIcon/skill_26071007.png",
+     "03": "SpriteIcon/skill_26071004.png",
+     "04": "SpriteIcon/skill_26071015.png",
+     "24": "SpriteIcon/skill_26071006.png",
+     "25": "SpriteIcon/skill_26071014.png",
+     "26": "SpriteIcon/skill_26071003.png",
+     "27": "SpriteIcon/skill_26071008.png",
+     "28": "SpriteIcon/skill_26071002.png",
+     "29": "SpriteIcon/skill_26071005.png",
+     "30": "SpriteIcon/skill_26071010.png"
+    },
+    "bufficons": {
+     "BlackNightmare": "SpriteIcon/buffIcon_BlackRoland.png",
+     "StackRienSpecialSkill": "SpriteIcon/buffIcon_StackRolandSpecialSkill.png",
+     "RyoshuParrySoji": "SpriteIcon/buffIcon_RolandWeapon07Lance.png",
+     "RyoshuParrySojiTwo": "SpriteIcon/buffIcon_RolandWeapon03Greatsword.png",
+     "RyoshuParrySojiThree": "SpriteIcon/buffIcon_RolandWeapon05Sledgehammer.png",
+     "RyoshuSlotPlusA1C9": "SpriteIcon/buffIcon_RolandWeapon08Chain.png",
+     "RyoshuStartA1C9P2": "SpriteIcon/buffIcon_RolandWeapon09Scythe.png",
+     "Ryoshu_IndexFightBuff": "SpriteIcon/buffIcon_RolandWeapon010Gun.png"
+    }
+   },
+   "cover_art": "roland",
+   "credit": "Black Silence Elite Redux by zhumo (art) and MVsir (program)",
+   "stats": {
+    "hp": 4000,
+    "speed": [
+     12,
+     15
+    ],
+    "resist": {
+     "SLASH": 0.25,
+     "PENETRATE": 0.25,
+     "HIT": 0.25
+    },
+    "def": 20
+   },
+   "moves": {
+    "1": {
+     "lor_dice": 702001,
+     "motion": "S6",
+     "attributeType": "AZURE",
+     "coins": [
+      0,
+      0
+     ],
+     "dealt": 1,
+     "onUse": [
+      {
+       "buffKeyword": "Paralysis",
+       "stack": 2,
+       "activeRound": 0,
+       "target": "Target"
+      },
+      {
+       "buffKeyword": "StackRienSpecialSkill",
+       "stack": 1,
+       "activeRound": 0
+      },
+      {
+       "buffKeyword": "BlackNightmare",
+       "stack": 1,
+       "activeRound": 0
+      }
+     ]
+    },
+    "2": {
+     "lor_dice": 702005,
+     "motion": "S9",
+     "attributeType": "SCARLET",
+     "coins": [
+      0
+     ],
+     "dealt": 1,
+     "onUse": [
+      {
+       "buffKeyword": "StackRienSpecialSkill",
+       "stack": 1,
+       "activeRound": 0
+      },
+      {
+       "buffKeyword": "BlackNightmare",
+       "stack": 1,
+       "activeRound": 0
+      }
+     ],
+     "onHit": [
+      {
+       "buffKeyword": "Laceration",
+       "stack": 3,
+       "turn": 1,
+       "activeRound": 0
+      }
+     ],
+     "becomes": {
+      "skill": "3",
+      "buff": "StackRienSpecialSkill",
+      "stack": 6
+     }
+    },
+    "3": {
+     "lor_dice": 702008,
+     "motion": "S5",
+     "attributeType": "AZURE",
+     "coins": [
+      0,
+      0,
+      0
+     ],
+     "dealt": 0,
+     "onUse": [
+      {
+       "buffKeyword": "StackRienSpecialSkill",
+       "stack": 1,
+       "activeRound": 0
+      },
+      {
+       "buffKeyword": "BlackNightmare",
+       "stack": 1,
+       "activeRound": 0
+      }
+     ]
+    },
+    "4": {
+     "lor_dice": 702002,
+     "motion": "S8",
+     "attributeType": "CRIMSON",
+     "coins": [
+      0
+     ],
+     "dealt": 1,
+     "onUse": [
+      {
+       "buffKeyword": "StackRienSpecialSkill",
+       "stack": 1,
+       "activeRound": 0
+      },
+      {
+       "buffKeyword": "BlackNightmare",
+       "stack": 1,
+       "activeRound": 0
+      }
+     ],
+     "onHit": [
+      {
+       "buffKeyword": "Paralysis",
+       "stack": 1,
+       "activeRound": 1
+      }
+     ],
+     "copy": "1"
+    },
+    "5": {
+     "lor_dice": 702003,
+     "motion": "S2",
+     "attributeType": "SCARLET",
+     "coins": [
+      0,
+      0
+     ],
+     "dealt": 1,
+     "onUse": [
+      {
+       "buffKeyword": "StackRienSpecialSkill",
+       "stack": 1,
+       "activeRound": 0
+      },
+      {
+       "buffKeyword": "BlackNightmare",
+       "stack": 1,
+       "activeRound": 0
+      }
+     ],
+     "copy": "1"
+    },
+    "6": {
+     "lor_dice": 702004,
+     "motion": "S7",
+     "attributeType": "CRIMSON",
+     "coins": [
+      0
+     ],
+     "dealt": 1,
+     "onUse": [
+      {
+       "buffKeyword": "StackRienSpecialSkill",
+       "stack": 1,
+       "activeRound": 0
+      },
+      {
+       "buffKeyword": "BlackNightmare",
+       "stack": 1,
+       "activeRound": 0
+      }
+     ],
+     "copy": "1",
+     "becomes": {
+      "skill": "9",
+      "buff": "StackRienSpecialSkill",
+      "stack": 9
+     }
+    },
+    "7": {
+     "lor_dice": 702006,
+     "motion": "S4",
+     "attributeType": "AZURE",
+     "coins": [
+      0,
+      0,
+      0
+     ],
+     "dealt": 1,
+     "onUse": [
+      {
+       "buffKeyword": "StackRienSpecialSkill",
+       "stack": 1,
+       "activeRound": 0
+      },
+      {
+       "buffKeyword": "BlackNightmare",
+       "stack": 1,
+       "activeRound": 0
+      }
+     ],
+     "onHit": [
+      {
+       "buffKeyword": "Laceration",
+       "stack": 2,
+       "turn": 1,
+       "activeRound": 1
+      }
+     ],
+     "copy": "2",
+     "becomes": {
+      "skill": "8",
+      "buff": "StackRienSpecialSkill",
+      "stack": 3
+     }
+    },
+    "8": {
+     "lor_dice": 702007,
+     "motion": "S1",
+     "attributeType": "SCARLET",
+     "coins": [
+      0,
+      0
+     ],
+     "dealt": 0,
+     "onUse": [
+      {
+       "buffKeyword": "StackRienSpecialSkill",
+       "stack": 1,
+       "activeRound": 0
+      },
+      {
+       "buffKeyword": "BlackNightmare",
+       "stack": 1,
+       "activeRound": 0
+      }
+     ],
+     "copy": "2"
+    },
+    "9": {
+     "lor_dice": 702009,
+     "motion": "S3",
+     "attributeType": "CRIMSON",
+     "coins": [
+      0,
+      0
+     ],
+     "dealt": 0,
+     "onUse": [
+      {
+       "buffKeyword": "AttackDmgUp",
+       "stack": 1,
+       "activeRound": 1,
+       "target": "Self"
+      },
+      {
+       "buffKeyword": "StackRienSpecialSkill",
+       "stack": 1,
+       "activeRound": 0
+      },
+      {
+       "buffKeyword": "BlackNightmare",
+       "stack": 1,
+       "activeRound": 0
+      }
+     ],
+     "copy": "3"
+    },
+    "10": {
+     "motion": "S11",
+     "attributeType": "CRIMSON",
+     "atkType": "SLASH",
+     "defaultValue": 20,
+     "coins": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      3
+     ],
+     "super": true,
+     "copy": "3",
+     "dealt": 1,
+     "onUse": [
+      {
+       "buffKeyword": "BlackNightmare",
+       "stack": 1,
+       "activeRound": 0
+      }
+     ]
+    },
+    "defense": {
+     "attributeType": "VIOLET",
+     "defaultValue": 8,
+     "coins": [
+      3
+     ],
+     "onUse": [
+      {
+       "buffKeyword": "BlackNightmare",
+       "stack": 1,
+       "activeRound": 0
+      }
+     ]
+    }
+   },
+   "texts": {
+    "1": {
+     "lor_card": 702001
+    },
+    "2": {
+     "lor_card": 702005,
+     "note": "[TurnStart] With 6+ Furioso stacks, becomes Atelier Logic"
+    },
+    "3": {
+     "lor_card": 702008
+    },
+    "4": {
+     "lor_card": 702002
+    },
+    "5": {
+     "lor_card": 702003
+    },
+    "6": {
+     "lor_card": 702004,
+     "note": "[TurnStart] With 9 Furioso stacks, becomes Durandal"
+    },
+    "7": {
+     "lor_card": 702006,
+     "note": "[TurnStart] With 3+ Furioso stacks, becomes Crystal Atelier"
+    },
+    "8": {
+     "lor_card": 702007
+    },
+    "9": {
+     "lor_card": 702009
+    },
+    "10": {
+     "lor_card": 702010,
+     "note": "Unbreakable coins"
+    },
+    "defense": {
+     "name": "Black Silence",
+     "flavor": "Crystal Atelier · Evade 8-11"
+    }
+   }
+  },
   "faust-bari": {
    "identity": 10251,
    "base": 10213,
@@ -6166,7 +6760,8 @@
     "folder": "Faust_Bari",
     "body": "10213_Faust_Shi_EastAppearance"
    },
-   "credit": "Faust Bari 280"
+   "credit": "Faust Bari 280",
+   "pfp": "bari"
   },
   "verrrrity": {
    "identity": 11150,
@@ -6250,7 +6845,8 @@
    "title": "Bari, Knight of the White Moon - the boss, an identity of their own - Faust",
    "tested": false,
    "name": "Bari",
-   "game_title": "Knight of the White Moon"
+   "game_title": "Knight of the White Moon",
+   "pfp": "bari"
   },
   "dongrang-id": {
    "identity": 10160,
@@ -6277,7 +6873,8 @@
     "folder": "Bari_Salsu",
     "body": "11002_Sinclair_SwordGroupAppearance"
    },
-   "credit": "Bari As Blade Lineage Salsu Sinclair 236"
+   "credit": "Bari As Blade Lineage Salsu Sinclair 236",
+   "pfp": "bari"
   },
   "bari-ishmael": {
    "identity": 10851,
@@ -6341,7 +6938,8 @@
     "idle_time": 2.4,
     "stands": 5.0
    },
-   "credit": "Bari Mod Main 43"
+   "credit": "Bari Mod Main 43",
+   "pfp": "bari"
   }
  },
  "kits": {
@@ -7429,7 +8027,7 @@
   },
   "nothing-there": {
    "title": "Nothing There (EXP Luxcavation, the first of the last three stages' tabs, every day)",
-   "becomes": "EXP Luxcavation's stage 16 becomes Nothing There, as Lobotomy Corporation draws it: its first form, then its last",
+   "becomes": "EXP Luxcavation's stage 16 becomes Nothing There, as Lobotomy Corporation draws it, its first form then its last - each a body of its own, drawn on The One Who Shall Grip Sinclair's moves (11005, his own effects off) and fighting with his skills' coins (a hit of his animation each): Hello?, Mimicry, Goodbye; then Hello, I Love You, Mimicry",
    "tested": false,
    "records": {
     "battle-exp-dungeon": {
@@ -7498,7 +8096,8 @@
        2,
        2,
        2
-      ]
+      ],
+      "appearance": "98805_NothingThereAppearance"
      },
      "98806": {
       "=clone": 90143,
@@ -7517,7 +8116,8 @@
        3,
        3
       ],
-      "maxActionSlotNum": 3
+      "maxActionSlotNum": 3,
+      "appearance": "98806_NothingThereLastAppearance"
      }
     },
     "exp-dungeon": {
@@ -7560,8 +8160,10 @@
        "atkType": "HIT",
        "defaultValue": 7,
        "coins": [
-        5,
-        5
+        3,
+        3,
+        3,
+        3
        ],
        "onHit": [
         {
@@ -7569,7 +8171,7 @@
          "stack": 1,
          "activeRound": 0,
          "coins": [
-          2
+          4
          ]
         }
        ]
@@ -7616,27 +8218,12 @@
       "1": "NullThing_ver1_Meet",
       "2": "NullThing_ver1_Hit01",
       "3": "NullThing_ver1_Meet"
-     }
+     },
+     "skills_of": 11005
     },
     "98806": {
      "moves": {
       "1": {
-       "attributeType": "SCARLET",
-       "atkType": "PENETRATE",
-       "defaultValue": 14,
-       "coins": [
-        12
-       ],
-       "onHit": [
-        {
-         "buffKeyword": "Laceration",
-         "stack": 4,
-         "activeRound": 0,
-         "turn": 2
-        }
-       ]
-      },
-      "2": {
        "attributeType": "VIOLET",
        "atkType": "SLASH",
        "defaultValue": 10,
@@ -7652,23 +8239,7 @@
         }
        ]
       },
-      "3": {
-       "attributeType": "SCARLET",
-       "atkType": "SLASH",
-       "defaultValue": 10,
-       "coins": [
-        6,
-        6
-       ],
-       "onHit": [
-        {
-         "buffKeyword": "AttackDmgDown",
-         "stack": 2,
-         "activeRound": 0
-        }
-       ]
-      },
-      "4": {
+      "2": {
        "attributeType": "SCARLET",
        "atkType": "SLASH",
        "defaultValue": 8,
@@ -7694,33 +8265,49 @@
          "target": "Self"
         }
        ]
+      },
+      "3": {
+       "attributeType": "SCARLET",
+       "atkType": "SLASH",
+       "defaultValue": 10,
+       "coins": [
+        6,
+        6,
+        6
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "AttackDmgDown",
+         "stack": 2,
+         "activeRound": 0
+        }
+       ]
       }
      },
      "texts": {
       "1": {
-       "name": "Goodbye"
+       "name": "Hello"
       },
       "2": {
-       "name": "Hello"
+       "name": "I Love You"
       },
       "3": {
        "name": "Mimicry"
-      },
-      "4": {
-       "name": "I Love You"
       }
      },
      "sounds": {
-      "1": "Nullthing_Attack1",
-      "2": "Nullthing_Skill2_Hook",
-      "3": "Nullthing_Skill1_casting",
-      "4": "Nullthing_Attack2"
-     }
+      "1": "Nullthing_Skill2_Hook",
+      "2": "Nullthing_Attack2",
+      "3": "Nullthing_Skill1_casting"
+     },
+     "skills_of": 11005
     }
    },
    "bodies": {
-    "90142_TCorp_StaffAppearance": {
+    "98805_NothingThereAppearance": {
      "name": "Nothing There",
+     "donor": "11005_Sinclair_NCorpAppearance",
+     "fallback": "90142_TCorp_StaffAppearance",
      "lor": {
       "bundle": "lobotomy/nothingthere1",
       "prefab": "NothingThere1",
@@ -7782,15 +8369,16 @@
       }
      }
     },
-    "90143_TCorp_EliteAppearance": {
+    "98806_NothingThereLastAppearance": {
      "name": "Nothing There",
+     "donor": "11005_Sinclair_NCorpAppearance",
+     "fallback": "90143_TCorp_EliteAppearance",
      "lor": {
       "bundle": "lobotomy/nothingthere2",
       "prefab": "NothingThere2",
       "smear": [
        "move",
-       "S1",
-       "S4"
+       "S2"
       ],
       "idle_time": 2.0,
       "stands": 7.5,
@@ -7822,37 +8410,40 @@
         "Dead3"
        ],
        "S1": [
-        "Swing2",
-        "Swing3",
-        "Swing4"
-       ],
-       "S2": [
         "Hook1",
         "Hook2",
         "Hook3",
         "Hook4"
+       ],
+       "S2": [
+        "Swing3",
+        "Swing4",
+        "Swing5",
+        "Swing6"
        ],
        "S3": [
         "Grab1",
         "Grab2",
         "Grab3",
         "Grab4"
-       ],
-       "S4": [
-        "Swing3",
-        "Swing4",
-        "Swing5",
-        "Swing6"
        ]
       },
       "boss": true,
       "sins": {
-       "S1": "SCARLET",
-       "S2": "VIOLET",
-       "S3": "SCARLET",
-       "S4": "SCARLET"
+       "S1": "VIOLET",
+       "S2": "SCARLET",
+       "S3": "SCARLET"
       }
      }
+    }
+   },
+   "music": {
+    "request": "EnterExpDungeon",
+    "dungeon": 16,
+    "file": "twilight-1.ogg",
+    "second": {
+     "file": "twilight-2.ogg",
+     "at": 182000
     }
    },
    "enemy_names": {

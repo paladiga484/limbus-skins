@@ -4,3 +4,6 @@ build/
 dist/
 *.png
 *.whl
+
+# Library of Ruina page text (names, dice, flavour): built into the wheel and packages, never in git
+limbus_skins/data/lor/book.json
