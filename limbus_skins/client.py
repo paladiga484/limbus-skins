@@ -32,6 +32,8 @@ import re
 import shutil
 
 GREEN = "green_coin_skills"
+BLACK = "black_coin_skills"
+FIXED_SP = "fixed_sp"
 SHIFT = "hp_shift"
 APPEARANCE = re.compile(r"[A-Za-z0-9_]{1,80}")
 COVER = re.compile(r"\d{1,9}_normal[a-z_]{0,40}\.dxt")
@@ -62,6 +64,22 @@ def green_skills(data_dir):
         return sorted(int(i) for i in _manifest(data_dir, "helpers").get("green_skills", []))
     except (ValueError, TypeError):
         return []
+
+
+def black_skills(data_dir):
+    """The skill ids whose coins draw black ([] if none): the Black Silence's."""
+    try:
+        return sorted(int(i) for i in _manifest(data_dir, "helpers").get("black_skills", []))
+    except (ValueError, TypeError):
+        return []
+
+
+def fixed_sp(data_dir):
+    """{identity: the SP it is held at} for identities that say so (the Black Silence: -45)."""
+    got = _manifest(data_dir, "helpers").get("fixed_sp")
+    if not isinstance(got, dict):
+        return {}
+    return {int(k): v for k, v in got.items() if k.isdigit() and len(k) <= 9 and isinstance(v, int) and -45 <= v <= 45}
 
 
 def skill_texts(data_dir):
@@ -137,6 +155,13 @@ def fight_music(data_dir, live):
     downloaded). second: (file name, path, start in ms) of the track its second phase moves to,
     or None when it has none (or that file isn't here)."""
     out = []
+    story_stages = {}                               # fight -> its Purgatorio stage: the same song there
+    for man in sorted(glob.glob(os.path.join(data_dir, "built", "*", "manifest.json"))):
+        m = _json(man)
+        if m.get("kind") == "stages" and set(m.get("skins") or []) & live and isinstance(m.get("stages"), dict):
+            for f, n in m["stages"].items():      # a node, or the nodes of a fight split over stages
+                nodes = [n] if isinstance(n, int) else n if isinstance(n, list) else []
+                story_stages.setdefault(f, []).extend(x for x in nodes if isinstance(x, int) and 0 < x < 10 ** 9)
     for man in sorted(glob.glob(os.path.join(data_dir, "built", "*", "manifest.json"))):
         m = _json(man)
         mus = m.get("music")
@@ -156,6 +181,9 @@ def fight_music(data_dir, live):
             if os.path.isfile(p2):
                 second = (sec["file"], p2, sec.get("at", 0))
         out.append((req, dungeon, name, path, second))
+        fight = os.path.basename(os.path.dirname(man))
+        for node in story_stages.get(fight, []):
+            out.append(("EnterStageBattle", node, name, path, second))
     return out
 
 
@@ -170,18 +198,86 @@ def _fights(data_dir, live):
 
 
 def fight_stories(data_dir, live):
-    """[(when, enemy id, file name, path)] for the story pictures of the fights in live (built
-    into built/<fight>/story/), in the order they were written."""
+    """[(when, enemy id, file name, path, fight)] for the story pictures of the fights in live (built
+    into built/<fight>/story/), in the order they were written; `fight` keeps each fight's start and
+    fuse pictures its own (the client patch reads it as story.txt's fourth column)."""
     out = []
     for folder, m in _fights(data_dir, live):
+        fight = os.path.basename(folder)
         for line in m.get("story") if isinstance(m.get("story"), list) else []:
             when, unit, name = (line.get("when"), line.get("unit"), line.get("file")) if isinstance(line, dict) else (None,) * 3
             if when not in ("start", "half", "one", "fuse") or not isinstance(unit, int) or not 0 <= unit < 10 ** 9 \
-                    or (unit > 0) != (when in ("half", "one")) or not isinstance(name, str) or not STORY_FILE.fullmatch(name):
+                    or (unit > 0) != (when in ("half", "one")) or not isinstance(name, str) or not (name == "-" or STORY_FILE.fullmatch(name)
+                                                                      or (name[:1] == "@" and SCENE_ID.fullmatch(name[1:]))):
+                continue
+            if (name == "-" or name[:1] == "@") and re.fullmatch(r"[a-z0-9-]{1,60}", fight):   # no picture: a fusion, a scene
+                out.append((when, unit, name, None, fight))
                 continue
             path = os.path.join(folder, "story", name)
-            if os.path.isfile(path):
-                out.append((when, unit, name, path))
+            if os.path.isfile(path) and re.fullmatch(r"[a-z0-9-]{1,60}", fight):
+                out.append((when, unit, name, path, fight))
+    return out
+
+
+SCENE_ID = re.compile(r"[A-Za-z0-9_-]{1,40}")
+TEXT_TABLES = ("part", "chapter", "node")
+
+
+def stage_scenes(data_dir, live):
+    """({file name: path} of the scenes the stages in live play - <id>.text.json / <id>.effect.json,
+    the game's own story format - and [(table, id, field, value)] of the words they show) from the
+    built stages (Purgatorio: built/<rule>/)."""
+    files, texts = {}, []
+    for man in sorted(glob.glob(os.path.join(data_dir, "built", "*", "manifest.json"))):
+        m = _json(man)
+        if m.get("kind") not in ("stages", "fight") or not set(m.get("skins") or []) & live:
+            continue
+        folder = os.path.dirname(man)
+        for sid in m.get("scenes") if isinstance(m.get("scenes"), list) else []:
+            if not isinstance(sid, str) or not SCENE_ID.fullmatch(sid):
+                continue
+            pair = {f"{sid}.{part}.json": os.path.join(folder, "scenes", sid, f"{part}.json") for part in ("text", "effect")}
+            if all(os.path.isfile(x) for x in pair.values()):
+                files.update(pair)
+        for t in m.get("texts") if isinstance(m.get("texts"), list) else []:
+            if (isinstance(t, list) and len(t) == 4 and t[0] in TEXT_TABLES and all(isinstance(x, str) for x in t)
+                    and not any(c in x for x in t for c in "\t\n\r")):
+                texts.append(tuple(t))
+    return files, texts
+
+
+def standings(data_dir, live):
+    """[(model code, file name, path)] of our story characters' pictures (built/standings/)."""
+    m = _json(os.path.join(data_dir, "built", "standings", "manifest.json"))
+    if m.get("kind") != "standings" or not set(m.get("skins") or []) & live:
+        return []
+    out = []
+    for e in m.get("standings") if isinstance(m.get("standings"), list) else []:
+        if not (isinstance(e, list) and len(e) == 10 and e[9] in ("", "left", "right", "middle")
+                and re.fullmatch(r"pg_[a-z0-9_]{1,40}", str(e[0])) and e[1] == f"{e[0]}.pic"
+                and all(isinstance(x, str) and len(x) <= 60 and not re.search(r"[\t\r\n]", x) for x in e[2:5])
+                and re.fullmatch(r"#[0-9a-fA-F]{6}", e[4]) and all(isinstance(x, (int, float)) for x in e[5:9])):
+            continue
+        path = os.path.join(data_dir, "built", "standings", e[1])
+        if os.path.isfile(path):
+            out.append((e[0], e[1], path, tuple(e[2:])))
+    return out
+
+
+def backgrounds(data_dir, live):
+    """[(scene prefix, the game's background name or "*", file name, path)] (built/backgrounds/)."""
+    m = _json(os.path.join(data_dir, "built", "backgrounds", "manifest.json"))
+    if m.get("kind") != "backgrounds" or not set(m.get("skins") or []) & live:
+        return []
+    out = []
+    for l in m.get("lines") if isinstance(m.get("lines"), list) else []:
+        if not (isinstance(l, list) and len(l) == 3 and all(isinstance(x, str) for x in l)
+                and SCENE_ID.fullmatch(l[0]) and re.fullmatch(r"[A-Za-z0-9_. -]{1,80}|\*", l[1])
+                and re.fullmatch(r"[A-Za-z0-9_-]{1,60}\.pic", l[2])):
+            continue
+        path = os.path.join(data_dir, "built", "backgrounds", l[2])
+        if os.path.isfile(path):
+            out.append((l[0], l[1], l[2], path))
     return out
 
 
@@ -269,7 +365,7 @@ def skill_icons(data_dir, live):
             continue
         for f in m.get("icons") or []:
             path = os.path.join(os.path.dirname(man), "icons", f) if isinstance(f, str) else ""
-            if re.fullmatch(r"[1-9][0-9]{0,8}\.dxt", f or "") and os.path.isfile(path):
+            if isinstance(f, str) and re.fullmatch(r"[1-9][0-9]{0,8}\.dxt", f) and os.path.isfile(path):
                 out[f] = path
     return out
 
@@ -284,7 +380,7 @@ def buff_icons(data_dir, live):
             continue
         for f in m.get("bufficons") or []:
             path = os.path.join(os.path.dirname(man), "bufficons", f) if isinstance(f, str) else ""
-            if re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}\.dxt", f or "") and os.path.isfile(path):
+            if isinstance(f, str) and re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}\.dxt", f) and os.path.isfile(path):
                 out[f] = path
     return out
 
@@ -507,6 +603,8 @@ def configure(folder, data_dir, on=True):
     with open(ini, encoding="utf-8", newline="") as f:
         text = f.read()
     text = set_key(text, GREEN, ",".join(str(i) for i in (green_skills(data_dir) if "helpers" in done else [])))
+    text = set_key(text, BLACK, ",".join(str(i) for i in (black_skills(data_dir) if "helpers" in done else [])))
+    text = set_key(text, FIXED_SP, ",".join(f"{i}:{v}" for i, v in sorted((fixed_sp(data_dir) if "helpers" in done else {}).items())))
     live_now = session_skins(data_dir, done)
     _replace(ini, set_key(text, SHIFT, ",".join(hp_shifts(data_dir, done) + body_shifts(data_dir, live_now)
                                                + (form_shifts(data_dir, live_now) if "helpers" in done else [])
@@ -535,15 +633,27 @@ def configure(folder, data_dir, on=True):
     tracks.update({s2[0]: s2[1] for *_, s2 in music if s2})
     _sync(os.path.join(folder, "music"), tracks)
     story = fight_stories(data_dir, live) if on else []
-    _replace(os.path.join(folder, "story.txt"), "".join(f"{w}\t{u}\tstory\\{n}\n" for w, u, n, _ in story))
+    _replace(os.path.join(folder, "story.txt"), "".join(f"{w}\t{u}\t" + (n if n == "-" or n[:1] == "@" else f"story\\{n}") + f"\t{f}\n"
+                                                        for w, u, n, _, f in story))
     burning = fight_pages(data_dir, live) if on else []
     _replace(os.path.join(folder, "cards.txt"), "".join(f"{i}\t{n}\tstory\\{st}\n" for i, n, st, _ in burning))
     heard = fight_sounds(data_dir, live) if on else []
     _replace(os.path.join(folder, "sounds.txt"), "".join(f"{i}\tstory\\{n}\n" for i, n, _ in heard))
     entrances = fight_intros(data_dir, live) if on else []
     _replace(os.path.join(folder, "intros.txt"), "".join(f"{u}\tstory\\{n}\n" for u, n, _ in entrances))
-    _sync(os.path.join(folder, "story"), dict({n: p for _, _, n, p in story}, **{k: v for *_, f in burning for k, v in f.items()},
+    _sync(os.path.join(folder, "story"), dict({n: p for _, _, n, p, _ in story if p}, **{k: v for *_, f in burning for k, v in f.items()},
                                               **{n: p for _, n, p in entrances}, **{n: p for _, n, p in heard}))
+    bgs = backgrounds(data_dir, live) if on else []
+    _sync(os.path.join(folder, "backgrounds"), {f: p for _, _, f, p in bgs})
+    _replace(os.path.join(folder, "backgrounds.txt"), "".join(f"{a}\t{b}\tbackgrounds\\{f}\n" for a, b, f, _ in bgs))
+    standing = standings(data_dir, live) if on else []
+    _sync(os.path.join(folder, "standings"), {f: p for _, f, p, _ in standing})
+    _replace(os.path.join(folder, "standings.txt"),         # code, picture, name, title, name tag, bottom, head x, head y, scale
+             "".join(f"{c}\tstandings\\{f}\t{a[0]}\t{a[1]}\t{a[2]}\t{a[3]:g}\t{a[4]:g}\t{a[5]:g}\t{a[6]:g}\t{a[7]}\n"
+                     for c, f, _, a in standing))
+    scenes, words_ = stage_scenes(data_dir, live) if on else ({}, [])
+    _sync(os.path.join(folder, "stories"), scenes)
+    _replace(os.path.join(folder, "stagetext.txt"), "".join("\t".join(t) + "\n" for t in words_))
     _replace(os.path.join(folder, "enemies.txt"),
              "".join(f"{i}\t{n}\n" for i, n in sorted((enemy_names(data_dir, live) if on else {}).items())))
     bodies = own_bodies(data_dir, live) if on else []

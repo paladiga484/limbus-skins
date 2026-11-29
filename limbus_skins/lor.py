@@ -229,7 +229,7 @@ def source_table(spec, height=2.6):
     """repaint()'s source table from a skins.json "lor" entry: {"bundle", "prefab", "map":
     {kind: [motion, ...]}, "smear": [kind, ...], "sources": {name: {"bundle", "prefab"}},
     "head": {...} (see poses), "idle_time": seconds per idle cycle, "stands": units tall,
-    "scale": times that, "motion": false for the poses as they are (motion.animate otherwise),
+    "scale": times that, "measure": "figure" to measure from the feet to the drawn top (not the picture's), "motion": false for the poses as they are (motion.animate otherwise),
     "sins"/"attacks": {kind: sin / attack type} for the hits it draws}.
     A motion written "name:Motion" comes from that extra source (e.g. the character's E.G.O.
     form for one skill). Each source's pixels per unit make its standing pose stands() units
@@ -247,7 +247,8 @@ def source_table(spec, height=2.6):
         if name not in loaded:
             bundle, prefab = sources[name]
             head = spec.get("head") if name == "" else None
-            got = shipped_poses(bundle, prefab, head)          # shipped with limbus-skins
+            got = spec.get("_poses") if name == "" and spec.get("_poses") else shipped_poses(bundle, prefab, head)
+            # ("_poses": {motion: (picture, pivot)} made at build time - Greencliff's still body)
             if got is None and bundle == "mod":
                 raise LorError(f"no poses in {mod_poses_dir(prefab)} - pull them out of the mod first "
                                "(limbus-ps tools/carra2poses.py)")
@@ -256,7 +257,11 @@ def source_table(spec, height=2.6):
             if "Default" not in got:
                 raise LorError(f"{prefab} has no Default pose")
             img, (_, py) = got["Default"]                  # its feet to the top of its head,
-            loaded[name] = (got, img.height * (1 - py) / height)   # not a blade hanging below them
+            top = 0                                        # not a blade hanging below them; "measure":
+            if spec.get("measure") == "figure":            # "figure" stops at its drawn top, not the
+                box = img.getchannel("A").getbbox()        # picture's (a workshop canvas with room above)
+                top = box[1] if box else 0
+            loaded[name] = (got, (img.height * (1 - py) - top) / height)
         got, ppu = loaded[name]
         if motion not in got:
             raise LorError(f"{sources[name][1]} has no {motion} pose (has {', '.join(sorted(got))})")

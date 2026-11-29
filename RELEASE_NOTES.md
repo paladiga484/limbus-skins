@@ -1,3 +1,19 @@
+# limbus-skins 1.10.0
+
+Purgatorio, balanced identities, and buffs you set yourself
+- **Purgatorio:** a part of the map beside Inferno, one Canto per custom fight, each stage opened
+  and closed by a story in the game's own story player. Canto IV follows Library of Ruina: the
+  Blue Reverberation, the Black Silence's reception and the Third Encounter, as three stages.
+- **Balanced by default:** every identity of ours is held to the game's own ranges, then made a
+  little stronger. Nothing is "broken" unless you make it so.
+- **Buffs** (`limbus-skins buffs`, and the menu's Buffs page): HP, Speed, base power, coins, damage
+  taken and stagger - for every identity of yours, or one at a time. The menu's page also holds the
+  Mirror Dungeon commands.
+- **Greencliff:** green and very thin, every part of him kept, one still drawing for every motion (nothing clips).
+- **Ayin** stands as tall as a sinner, in all five forms.
+- **Roland** (both Black Silence mods): black coins, SP held at -45, his Ruina dice again.
+- **One-line install:** see the app's release page.
+
 # limbus-skins 1.9.0
 
 Two new boss fights, new identities, and everything moves like Limbus

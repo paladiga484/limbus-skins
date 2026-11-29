@@ -413,13 +413,47 @@ def edit_stats(rec, stats):
         put("defCorrection", lambda old: stats["def"])
 
 
-# "Broken": friend's own identities made overwhelming (2026-11-23, "all the ids need to be super
-# broken"). Every identity a build makes or changes, while its skin is on: triple HP and growth,
-# Speed 9-10 at every uptie, one stagger threshold at 1% HP; every skill that is its own (written
-# by this build, never a stock skill another identity also uses) +5 base power and +3 on every
-# adding coin. skins.json "broken": false turns it off; a dict there changes these numbers.
-BROKEN = {"hp": 3, "speed": [9, 10], "stagger": [1], "power": 5, "coin": 3}
-broken_count = [0, 0]   # (identities, skills) the last rewrite_static broke, for the build's log
+# Balance, then buffs (2026-11-30, friend: "make it so ids are balanced/slightly op ... a segment in
+# the menu called buff ... you can set all the multiplyers"). Every identity a build makes or
+# changes, while its skin is on, is first held to the game's own ranges (BALANCE: a kit's hand-set
+# numbers can be anything), then given the player's buffs (BUFFS: slightly over the game's own by
+# default; `limbus-skins buffs` and the menu's Buffs page change them, globally or per identity).
+# Its own skills (written by this build, never a stock skill another identity also uses) get the
+# same: base power and coins held to the game's ranges - a skill with many coins gets smaller ones -
+# then +power and +coin. skins.json "broken": false on a skin spares it (as its mod made it).
+BALANCE = {"hp": 90, "growth": 3.2, "speed": [5, 8], "def": [-5, 4], "resist": 0.5,
+           "power": 6, "coin": 5, "coins": 18}
+BUFFS = {"hp": 1.2, "speed": 1, "power": 1, "coin": 1, "resist": 1.0, "stagger": "normal", "balance": True}
+BUFF_RANGE = {"hp": (0.5, 10.0), "speed": (-3, 20), "power": (-5, 50), "coin": (-3, 20), "resist": (0.25, 2.0)}
+STAGGER = ("normal", "low", "none")          # the game's own thresholds; one at 1% HP; never staggered
+BROKEN = BUFFS                               # the old name (a build's settings, as rewrite_static takes them)
+broken_count = [0, 0]   # (identities, skills) the last rewrite_static buffed, for the build's log
+
+
+def buffs_valid(b):
+    """b (a buffs dict, partial or whole) with every value in range; ValueError when one isn't."""
+    out = {}
+    for k, v in b.items():
+        if k in BUFF_RANGE:
+            lo, hi = BUFF_RANGE[k]
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or not lo <= v <= hi:
+                raise ValueError(f"buff {k} must be a number {lo}..{hi}")
+            out[k] = int(v) if isinstance(lo, int) else float(v)
+        elif k == "stagger":
+            if v not in STAGGER:
+                raise ValueError(f"buff stagger must be one of {', '.join(STAGGER)}")
+            out[k] = v
+        elif k == "balance":
+            if not isinstance(v, bool):
+                raise ValueError("buff balance must be true or false")
+            out[k] = v
+        elif k == "per":
+            if not isinstance(v, dict):
+                raise ValueError("buff per must map identity ids to buffs")
+            out[k] = {int(i): buffs_valid(x) for i, x in v.items()}
+        else:
+            raise ValueError(f"no buff called {k}")
+    return out
 
 
 def _put(rec, key, change):
@@ -429,29 +463,52 @@ def _put(rec, key, change):
     rec[key] = str(new) if isinstance(old, str) else new
 
 
-def break_identity(rec, b=BROKEN):
-    """One identity record made broken, in place."""
+def break_identity(rec, b=BUFFS):
+    """One identity record balanced (b["balance"]) and buffed, in place."""
+    b = dict(BUFFS, **b)
+    cap = BALANCE if b.get("balance", True) else None
     if rec.get("hp") is not None:
-        _put(rec, "hp", lambda hp: dict(hp, defaultStat=min(9999, int(round(hp.get("defaultStat", 0) * b["hp"]))),
-                                        incrementByLevel=round(hp.get("incrementByLevel", 0) * b["hp"], 2)))
-    lo, hi = b["speed"]
-    for key, v in (("minSpeedList", lo), ("maxSpeedList", hi)):   # never slower than a kit's own Speed
+        def hp(h):
+            base, grow = float(h.get("defaultStat", 0)), float(h.get("incrementByLevel", 0))
+            if cap:
+                base, grow = min(base, cap["hp"]), min(grow, cap["growth"])
+            return dict(h, defaultStat=max(1, min(9999, int(round(base * b["hp"])))), incrementByLevel=round(grow * b["hp"], 2))
+        _put(rec, "hp", hp)
+    for key, top in (("minSpeedList", 0), ("maxSpeedList", 1)):
         if rec.get(key) is not None:
-            _put(rec, key, lambda old, v=v: [max([v] + [int(x) for x in old or []])] * max(1, len(old or [])))
-    if rec.get("breakSection") is not None:
-        _put(rec, "breakSection", lambda bs: dict(bs or {}, sectionList=list(b["stagger"])))
+            _put(rec, key, lambda old, top=top: [max(1, min(99, (min(int(x), cap["speed"][top]) if cap else int(x)) + b["speed"]))
+                                                 for x in old or []])
+    if cap and rec.get("defCorrection") is not None:
+        _put(rec, "defCorrection", lambda d: max(cap["def"][0], min(cap["def"][1], int(d))))
+    if rec.get("resistInfo") is not None:
+        def resist(r):
+            r = dict(r or {})
+            r["atkResistList"] = [dict(x, value=round(max(0.25, min(2.0, (max(cap["resist"], float(x.get("value", 1))) if cap
+                                                                         else float(x.get("value", 1))) * b["resist"])), 2))
+                                  for x in r.get("atkResistList") or []]
+            return r
+        _put(rec, "resistInfo", resist)
+    if rec.get("breakSection") is not None and b["stagger"] != "normal":
+        _put(rec, "breakSection", lambda bs: dict(bs or {}, sectionList=[1] if b["stagger"] == "low" else []))
 
 
-def break_skill(rec, b=BROKEN):
-    """One skill record made broken, in place: every level that sets base power gets +power, every
-    adding coin +coin (a multiplying coin is left: x3 would be absurd, x1 pointless)."""
+def break_skill(rec, b=BUFFS):
+    """One skill record balanced and buffed, in place: every level that sets base power is held to
+    the game's range and gets +power; every adding coin likewise, with +coin (a skill with many
+    coins gets smaller ones: their sum stays within the range; a multiplying coin is left)."""
+    b = dict(BUFFS, **b)
+    cap = BALANCE if b.get("balance", True) else None
+
     def levels(data):
         for lvl in data or []:
             if "defaultValue" in lvl:
-                lvl["defaultValue"] = int(lvl["defaultValue"]) + b["power"]
-            for coin in lvl.get("coinList") or []:
-                if "scale" in coin and coin.get("operatorType", "ADD") == "ADD":
-                    coin["scale"] = coin["scale"] + b["coin"]
+                v = int(lvl["defaultValue"])
+                lvl["defaultValue"] = max(0, (min(v, cap["power"]) if cap else v) + b["power"])
+            coins = [c for c in lvl.get("coinList") or [] if "scale" in c and c.get("operatorType", "ADD") == "ADD"]
+            per = max(1, min(cap["coin"], cap["coins"] // max(1, len(coins)))) if cap else None
+            for coin in coins:
+                v = int(coin["scale"])
+                coin["scale"] = max(0, (min(v, per) if cap else v) + b["coin"])
         return data
     _put(rec, "skillData", levels)
 
@@ -464,25 +521,29 @@ def skill_refs(rec):
     return {i for i in out if isinstance(i, int)}
 
 
-def break_records(lists, ids, ours, b=BROKEN):
+def break_records(lists, ids, ours, b=BUFFS):
     """lists = {"personality": [...], "skin": [...], "skill": [...]} (records, changed in place);
     ids: the identities to break; ours: the skill ids this build wrote. Returns (identities, skills)
     broken: only skills both ours and dealt by one of those identities (a fight's enemy skills are
     ours too, and stay as they are)."""
     key = {"personality": "id", "skin": IDENTITY_KEYS["skin"]}
-    used, broke = set(), set()
+    per = {int(i): x for i, x in (b.get("per") or {}).items()}
+    base = {k: v for k, v in b.items() if k != "per"}
+    used, broke = {}, set()                 # skill id -> the buffs of the first identity dealing it
     for kind in ("personality", "skin"):
         for rec in lists.get(kind, []):
             rid = rec.get(key[kind], rec.get("id"))
             if rid in ids:
-                used |= skill_refs(rec)
+                mine = dict(base, **per.get(rid, {}))
+                for sid in skill_refs(rec):
+                    used.setdefault(sid, mine)
                 if kind == "personality":
-                    break_identity(rec, b)
+                    break_identity(rec, mine)
                     broke.add(rid)
     skills = set()
     for rec in lists.get("skill", []):
         if rec.get("id") in used and rec.get("id") in ours:
-            break_skill(rec, b)
+            break_skill(rec, used[rec["id"]])
             skills.add(rec["id"])
     return sorted(broke), sorted(skills)
 
@@ -526,6 +587,19 @@ def own_skill_ids(base_rec, new, have):
     taken = sorted(n for n in out.values() if n in have)
     if taken or len(set(out.values())) != len(out):
         raise ValueError(f"identity {new}'s own skill ids are taken: {taken or 'they collide'}")
+    return out
+
+
+def pattern_skills(pattern):
+    """Every skill id an enemy's patternList names (-1, an empty slot, left out)."""
+    out = set()
+    for p in lit(pattern) or []:
+        for sl in p.get("slotList", []) if isinstance(p, dict) else []:
+            for par in sl.get("skillParentList", []):
+                for c in par.get("skillChildList", []):
+                    sid = c.get("skillID")
+                    if isinstance(sid, int) and sid > 0:
+                        out.add(sid)
     return out
 
 
@@ -682,6 +756,8 @@ def swap_passives(rec, battle, support):
 CLONE = "=clone"     # in a record's edits: this id is new, a copy of that record with the edits on it
 DROP = "=drop"       # a field's value in a record's edits: the field removed
 EVERY = "*"          # in a table's edits: these fields on every record of it that has them
+APPEND = "+records"  # in a table's edits: whole records added as they are (a table with no ids: the story
+                     # characters' scenario-asset), once, to the first of its files, skipped where the name is taken
 
 
 def new_records(kind, records, edits):
@@ -702,6 +778,20 @@ def new_records(kind, records, edits):
         rec = dict(copy.deepcopy(by_id[base]), id=new)
         set_fields(rec, fields)
         out.append(rec)
+    return out
+
+
+def coin_color(rec, color):
+    """A skill record with every coin of every level drawn as `color` (the game's COIN_COLOR_TYPE:
+    GOLD, GREY, GREEN - A Certain Sinclair's -, PURPLE - Muga Ryoshu's), its encoding kept."""
+    out = copy.deepcopy(rec)
+    levels = lit(out.get("skillData")) if out.get("skillData") else []
+    for lv in levels:
+        for coin in lv.get("coinList") or []:
+            if isinstance(coin, dict):
+                coin["color"] = color
+    if levels:
+        out["skillData"] = str(levels) if isinstance(out.get("skillData"), str) else levels
     return out
 
 
@@ -760,6 +850,7 @@ def rewrite_static(static_path, swaps, skill_swaps=None, clones=None, passive_sw
     record_edits = record_edits or {}
     done, done_skills = set(), set()
     added = set()                                   # (table, new id): the records "=clone" made
+    appended = set()                                # tables whole records were added to (APPEND)
     pending, loaded = {}, []                        # tables to write back; tables the broken pass reads
     broken_count[:] = [0, 0]
 
@@ -826,7 +917,15 @@ def rewrite_static(static_path, swaps, skill_swaps=None, clones=None, passive_sw
         hit = False
         for i, x in enumerate(doc.get("list", [])):
             hit = edit(kind, doc, i, x) or hit
-        more = new_records(kind, doc.get("list", []), record_edits.get(kind, {}))
+        extra = record_edits.get(kind, {}).get(APPEND)
+        if extra and kind not in appended:          # a table kept in several files: added to one of them only
+            names = {r.get("name") for r in doc.get("list", []) if isinstance(r, dict)}
+            fresh = [copy.deepcopy(r) for r in extra if r.get("name") not in names]
+            if fresh:
+                doc["list"] = list(doc.get("list", [])) + fresh
+                hit = True
+            appended.add(kind)
+        more = new_records(kind, doc.get("list", []), {k: v for k, v in record_edits.get(kind, {}).items() if k != APPEND})
         if more:
             if kind == "skill":                     # a skill of our own, as built (its moves, its icon)
                 more = [skill_swaps.get(r["id"], r) for r in more]
@@ -851,7 +950,7 @@ def rewrite_static(static_path, swaps, skill_swaps=None, clones=None, passive_sw
         lists = {}
         for kind, obj, doc in loaded:
             lists.setdefault(kind, []).extend(doc.get("list", []))
-        ours = set(skill_swaps) | {i for k, i in added if k == "skill"}
+        ours = {i for k, i in added if k == "skill"}   # new ids only: a stock skill edited in place is other units' too
         ids, skills = break_records(lists, (set(done) | set(clones)) - set(spare), ours, broken)
         for kind, obj, doc in loaded:
             mine = {"personality": set(ids), "skill": set(skills)}.get(kind, set())
@@ -863,7 +962,7 @@ def rewrite_static(static_path, swaps, skill_swaps=None, clones=None, passive_sw
         ta.m_Script = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
         ta.save()
     for kind, recs in sorted(record_edits.items()):
-        for new, fields in sorted((k, v) for k, v in recs.items() if k != EVERY):
+        for new, fields in sorted((k, v) for k, v in recs.items() if k not in (EVERY, APPEND)):
             if CLONE in fields and (kind, new) not in added:
                 raise ValueError(f"{kind} {fields[CLONE]} (to copy {new} from) isn't in this game version")
     return env.file.save(packer="none"), sorted(done), sorted(done_skills)

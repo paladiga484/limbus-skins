@@ -16,6 +16,13 @@
     0.007921
    ]
   },
+  "Damaged (1)": {
+   "file": "Damaged (1).png",
+   "pivot": [
+    0.708333,
+    0.007921
+   ]
+  },
   "Default": {
    "file": "Default.png",
    "pivot": [
@@ -23,11 +30,74 @@
     0.030019
    ]
   },
+  "Default (1)": {
+   "file": "Default (1).png",
+   "pivot": [
+    0.650273,
+    0.030019
+   ]
+  },
+  "Default (2)": {
+   "file": "Default (2).png",
+   "pivot": [
+    0.650273,
+    0.030019
+   ]
+  },
+  "DualWield_S15": {
+   "file": "DualWield_S15.png",
+   "pivot": [
+    0.38874,
+    0.325658
+   ]
+  },
+  "Durandal_S12": {
+   "file": "Durandal_S12.png",
+   "pivot": [
+    0.258191,
+    0.395647
+   ]
+  },
+  "Durandal_S13": {
+   "file": "Durandal_S13.png",
+   "pivot": [
+    0.244417,
+    0.057111
+   ]
+  },
+  "Durandal_S14": {
+   "file": "Durandal_S14.png",
+   "pivot": [
+    0.372405,
+    0.529532
+   ]
+  },
   "Evade": {
    "file": "Evade.png",
    "pivot": [
     0.797244,
     -0.008081
+   ]
+  },
+  "Evade (1)": {
+   "file": "Evade (1).png",
+   "pivot": [
+    0.797244,
+    -0.008081
+   ]
+  },
+  "Gauntlet_S5": {
+   "file": "Gauntlet_S5.png",
+   "pivot": [
+    0.498565,
+    -0.024752
+   ]
+  },
+  "Gauntlet_S6": {
+   "file": "Gauntlet_S6.png",
+   "pivot": [
+    0.508121,
+    -0.062972
    ]
   },
   "GreatSword_S10": {
@@ -44,11 +114,32 @@
     0.03272
    ]
   },
+  "Guard (1)": {
+   "file": "Guard (1).png",
+   "pivot": [
+    0.579755,
+    0.03272
+   ]
+  },
   "Hit": {
    "file": "Hit.png",
    "pivot": [
     0.312849,
     0.025
+   ]
+  },
+  "Hit (1)": {
+   "file": "Hit (1).png",
+   "pivot": [
+    0.312849,
+    0.025
+   ]
+  },
+  "LongSword_S3": {
+   "file": "LongSword_S3.png",
+   "pivot": [
+    0.288014,
+    0.031847
    ]
   },
   "LongSword_S4": {
@@ -72,11 +163,165 @@
     -0.019851
    ]
   },
+  "Move (1)": {
+   "file": "Move (1).png",
+   "pivot": [
+    0.353285,
+    -0.019851
+   ]
+  },
   "Penetrate": {
    "file": "Penetrate.png",
    "pivot": [
     0.831604,
     -0.002421
+   ]
+  },
+  "Penetrate (1)": {
+   "file": "Penetrate (1).png",
+   "pivot": [
+    0.831604,
+    -0.002421
+   ]
+  },
+  "Revolver_S1": {
+   "file": "Revolver_S1.png",
+   "pivot": [
+    0.755772,
+    0.027523
+   ]
+  },
+  "Revolver_S2": {
+   "file": "Revolver_S2.png",
+   "pivot": [
+    0.66557,
+    0.02809
+   ]
+  },
+  "S1 (1)": {
+   "file": "S1 (1).png",
+   "pivot": [
+    0.755772,
+    0.027523
+   ]
+  },
+  "S10 (1)": {
+   "file": "S10 (1).png",
+   "pivot": [
+    0.865972,
+    0.12277
+   ]
+  },
+  "S11 (1)": {
+   "file": "S11 (1).png",
+   "pivot": [
+    0.876158,
+    0.029877
+   ]
+  },
+  "S12 (1)": {
+   "file": "S12 (1).png",
+   "pivot": [
+    0.258191,
+    0.395647
+   ]
+  },
+  "S13 (1)": {
+   "file": "S13 (1).png",
+   "pivot": [
+    0.244417,
+    0.057111
+   ]
+  },
+  "S14 (1)": {
+   "file": "S14 (1).png",
+   "pivot": [
+    0.372405,
+    0.529532
+   ]
+  },
+  "S2 (1)": {
+   "file": "S2 (1).png",
+   "pivot": [
+    0.66557,
+    0.02809
+   ]
+  },
+  "S3 (1)": {
+   "file": "S3 (1).png",
+   "pivot": [
+    0.288014,
+    0.031847
+   ]
+  },
+  "S4 (1)": {
+   "file": "S4 (1).png",
+   "pivot": [
+    0.22752,
+    0.032189
+   ]
+  },
+  "S5 (1)": {
+   "file": "S5 (1).png",
+   "pivot": [
+    0.498565,
+    -0.024752
+   ]
+  },
+  "S6 (1)": {
+   "file": "S6 (1).png",
+   "pivot": [
+    0.508121,
+    -0.062972
+   ]
+  },
+  "S7 (1)": {
+   "file": "S7 (1).png",
+   "pivot": [
+    0.312826,
+    -0.024752
+   ]
+  },
+  "S8 (1)": {
+   "file": "S8 (1).png",
+   "pivot": [
+    0.578261,
+    0.055046
+   ]
+  },
+  "S9 (1)": {
+   "file": "S9 (1).png",
+   "pivot": [
+    0.447436,
+    0.332933
+   ]
+  },
+  "ShortSword_S7": {
+   "file": "ShortSword_S7.png",
+   "pivot": [
+    0.312826,
+    -0.024752
+   ]
+  },
+  "ShotGun_S11": {
+   "file": "ShotGun_S11.png",
+   "pivot": [
+    0.876158,
+    0.029877
+   ]
+  },
+  "Slash": {
+   "file": "Slash.png",
+   "pivot": [
+    0.38874,
+    0.325658
+   ]
+  },
+  "Slash (1)": {
+   "file": "Slash (1).png",
+   "pivot": [
+    0.38874,
+    0.325658
    ]
   },
   "Standing": {

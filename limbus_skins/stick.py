@@ -7,7 +7,10 @@ limb is straightened into a few segments, drawn back bold with round joints. Arm
 bat keep their pose; the coat and the body are gone. Pure Pillow, no numpy.
 
 skins.json: "stick": {"head": share of the standing height the head takes (about a quarter for
-the chibi bodies), "width": stroke as a share of it, "skip": anything thinner than this share
+the chibi bodies), "width": stroke as a share of it, "slim": no sticks - the body below the head squeezed to this share of its width (Greencliff),
+"keep_head": with slim, the head stays on as drawn (else it is cut off), "fill": [r, g, b] the slim
+body in that one colour, "still": every frame the idle drawing (no motion to cut apart),
+"skip": anything thinner than this share
 isn't the head even if it's on top (a bat held up), "color": [r, g, b]}.
 """
 
@@ -157,7 +160,8 @@ def _component(grid, seeds):
     return got
 
 
-def stickify(img, head_px, width_px, color=(60, 60, 60), skip_px=None, lower=None, hip=0.5, art=None):
+def stickify(img, head_px, width_px, color=(60, 60, 60), skip_px=None, lower=None, hip=0.5, art=None, slim=None, pivot_x=None,
+             keep_head=False, fill=None):
     """img (RGBA) as a stick man: its head - the top head_px rows of its figure, counted from the
     top of its thickest part when skip_px is given, and only what is joined to the head there -
     kept as drawn, everything else redrawn as straight sticks width_px thick. Same size; a
@@ -167,7 +171,7 @@ def stickify(img, head_px, width_px, color=(60, 60, 60), skip_px=None, lower=Non
     from - the body's own drawing (unrecoloured, the same size as img): each stick shows the
     stock body under it, his coat and shirt and trousers whittled down to a stick man; only
     where a stick strays off the drawing does its plain colour show."""
-    from PIL import Image, ImageDraw
+    from PIL import Image, ImageChops, ImageDraw
     img = img.convert("RGBA")
     alpha = img.getchannel("A")
     box = alpha.point(lambda v: 255 if v > 40 else 0).getbbox()
@@ -216,6 +220,34 @@ def stickify(img, head_px, width_px, color=(60, 60, 60), skip_px=None, lower=Non
     md = ImageDraw.Draw(mask)
     for x, y in head:
         md.rectangle([left + x * k - 1, top + y * k - 1, left + (x + 1) * k + 1, top + (y + 1) * k + 1], fill=255)
+    if slim:
+        # no sticks: the head cut away, what is left squeezed in from the sides (slim = the share of
+        # its width it keeps), standing where it stood
+        gone = ImageChops.invert(mask)
+        bodyonly = img.copy()
+        bodyonly.putalpha(ImageChops.multiply(alpha, gone))
+        bb = bodyonly.getchannel("A").getbbox()
+        if not bb:
+            return img
+        # squeezed toward the point it stands on (pivot_x: the game's own pivot, so every frame
+        # stays where the game puts it), else toward its own middle
+        cx = pivot_x if pivot_x is not None else (bb[0] + bb[2]) / 2
+        piece = bodyonly.crop(bb)
+        nw = max(1, round(piece.width * slim))
+        piece = piece.resize((nw, piece.height), Image.LANCZOS)
+        if fill:                           # one colour, its own light and shade kept
+            from PIL import ImageOps
+            lum = ImageOps.grayscale(piece.convert("RGB")).point(lambda v: int(140 + v * 115 / 255))
+            solid = Image.new("RGB", piece.size, tuple(fill[:3]))
+            piece = Image.merge("RGBA", (*ImageChops.multiply(solid, Image.merge("RGB", (lum, lum, lum))).split(),
+                                         piece.getchannel("A")))
+        out = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        out.paste(piece, (round(cx + (bb[0] - cx) * slim), bb[1]))
+        if keep_head:                      # his own head, as drawn and where it was, on the thin body
+            head_only = img.copy()
+            head_only.putalpha(ImageChops.multiply(alpha, mask))
+            out.alpha_composite(head_only)
+        return out
     out = Image.new("RGBA", img.size, (0, 0, 0, 0))
     out.paste(img, (0, 0), mask)
 

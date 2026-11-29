@@ -31,6 +31,9 @@
   limbus-skins title [<picture>] [--logo] [--stretch] [--off]   the title screen's background
                                         (or, with --logo, its logo) from your own picture;
                                         --stretch pulls it to the screen's edges; --off: the game's
+  limbus-skins buffs [set <key> <value>|reset] [--id <identity|skin>]   how far past the game's own
+                                       numbers your identities go: hp, speed, power, coin, resist,
+                                       stagger, balance - for all, or one identity
   limbus-skins doctor                   check paths, Python packages and the cache
   limbus-skins config --game DIR --cache DIR   set paths by hand
 
@@ -235,6 +238,9 @@ def _need_build(keys, skins, data_dir, cache, boss=()):
         with open(os.path.join(root, "helpers", "manifest.json"), encoding="utf-8") as f:
             man = json.load(f)
         helper_built, boss_built = set(man["skins"]), set(man.get("skills", []))
+        from .build import broken_setting, buffs_key
+        if man.get("buffs", "unset") != buffs_key(broken_setting()):
+            helper_built = set()                            # the buffs changed: the shared file rebuilds
     except (OSError, ValueError, KeyError):
         helper_built, boss_built = set(), set()
     want_helpers = {k for k in keys if shares_static(skins[k])}
@@ -292,6 +298,50 @@ def _heal(data):
     except SystemExit as e:
         print(f"warning: an older limbus-skins left skins in the game's own files, and the game wasn't found ({e})",
               file=sys.stderr)
+
+
+def buffs_cmd(args, skins):
+    """limbus-skins buffs [set <key> <value> | reset] [--id <identity id or skin>] [--json]"""
+    from . import buffs
+    usage = ("usage: limbus-skins buffs                       what they are now\n"
+             "       limbus-skins buffs set <key> <value> [--id <identity or skin>]\n"
+             "       limbus-skins buffs reset [--id <identity or skin>]\n"
+             f"keys: {', '.join(buffs.KEYS)} (stagger: normal, low, none; balance: on, off)")
+    ident = None
+    if "--id" in args:
+        i = args.index("--id")
+        if i + 1 >= len(args):
+            raise SystemExit(usage)
+        who = args[i + 1]
+        args = args[:i] + args[i + 2:]
+        if who.isdigit():
+            ident = int(who)
+        elif who in skins and skins[who].get("identity"):
+            ident = int(skins[who]["identity"])
+        else:
+            raise SystemExit(f"{who}: not an identity id or a skin with one")
+    as_json = "--json" in args
+    args = [a for a in args if a != "--json"]
+    try:
+        if args[:1] == ["set"] and len(args) == 3:
+            buffs.change(args[1], args[2], ident)
+        elif args[:1] == ["reset"] and len(args) == 1:
+            buffs.clear(ident)
+        elif args:
+            raise SystemExit(usage)
+    except ValueError as e:
+        raise SystemExit(f"limbus-skins buffs: {e}") from None
+    if as_json:
+        e = buffs.effective()
+        print(json.dumps(dict(e, per={str(i): x for i, x in (e.get("per") or {}).items()},
+                              names={str(s.get("identity")): s.get("name") or k for k, s in skins.items()
+                                     if s.get("identity") and str(s.get("identity")) in {str(i) for i in (e.get("per") or {})}}),
+                         ensure_ascii=False))
+        return 0
+    print("\n".join(buffs.describe()))
+    if args:
+        print("saved - the identities rebuild with these the next time you play (or `limbus-skins build`)")
+    return 0
 
 
 def main(argv=None):
@@ -408,6 +458,8 @@ def main(argv=None):
             print("boss form off (back to the repaint): " + ", ".join(keys))
         _save_state(st)
         return 0
+    if cmd == "buffs":
+        return buffs_cmd(args, allskins)
     if cmd == "doctor":
         return doctor(skins, st, data)
     if cmd == "title":

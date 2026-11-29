@@ -453,10 +453,10 @@ class Rebuilds(unittest.TestCase):
           "kira": {"identity": 10814, "kind": "helper"}}
 
     def _built(self, root, boss):
-        from limbus_skins.build import FORMAT
+        from limbus_skins.build import FORMAT, broken_setting, buffs_key
         cache = os.path.join(root, "cache")
         os.makedirs(os.path.join(cache, "a", "b"))
-        for folder, extra in (("ahab", {}), ("helpers", {"skins": [], "skills": boss})):
+        for folder, extra in (("ahab", {}), ("helpers", {"skins": [], "skills": boss, "buffs": buffs_key(broken_setting())})):
             os.makedirs(os.path.join(root, "data", "built", folder))
             with open(os.path.join(root, "data", "built", folder, "manifest.json"), "w") as f:
                 json.dump(dict({"format": FORMAT, "files": ["a/b"]}, **extra), f)
@@ -495,6 +495,21 @@ class Rebuilds(unittest.TestCase):
             with open(os.path.join(data, "built", "helpers", "manifest.json"), "w") as f:
                 json.dump(man, f)
             self.assertTrue(cli._need_build(["kira", "roland"], sk, data, cache, set()))
+
+    def test_changed_buffs_rebuild_the_shared_file(self):
+        sk = dict(self.SK, roland={"identity": 10107, "kind": "kit", "moves": {"1": {}}})
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"XDG_CONFIG_HOME": os.path.join(tmp, "cfg"), "APPDATA": os.path.join(tmp, "cfg")}):
+            data, cache = self._built(tmp, ["roland"])
+            path = os.path.join(data, "built", "helpers", "manifest.json")
+            with open(path) as f:
+                man = json.load(f)
+            man["skins"] = ["roland"]
+            with open(path, "w") as f:
+                json.dump(man, f)
+            self.assertEqual(cli._need_build(["roland"], sk, data, cache, set()), [])
+            from limbus_skins import buffs
+            buffs.change("hp", "3")                                    # the menu's Buffs page
+            self.assertEqual(cli._need_build(["roland"], sk, data, cache, set()), ["roland"])
 
     def test_dropped_boss_skills_leave_a_helper_file_that_is_swapped_in(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1304,21 +1319,29 @@ class BossSkills(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 self.h.edit_stats(dict(rec), bad)
 
-    def test_broken_identity_triple_hp_fast_and_hard_to_stagger_in_its_own_encoding(self):
+    def test_buffed_identity_held_to_the_games_ranges_then_slightly_over_in_its_own_encoding(self):
         rec = {"id": 10799, "hp": "{'defaultStat': 72, 'incrementByLevel': 2.48}",
                "minSpeedList": "[4, 4, 4, 4]", "maxSpeedList": [6, 7, 8, 8],
-               "breakSection": "{'sectionList': [65, 35, 15]}"}
+               "breakSection": "{'sectionList': [65, 35, 15]}", "defCorrection": 20,
+               "resistInfo": {"atkResistList": [{"type": "SLASH", "value": 0.1}, {"type": "HIT", "value": 2}]}}
         self.h.break_identity(rec)
-        self.assertEqual(self.h.lit(rec["hp"]), {"defaultStat": 216, "incrementByLevel": 7.44})
+        self.assertEqual(self.h.lit(rec["hp"]), {"defaultStat": 86, "incrementByLevel": 2.98})   # x1.2
         self.assertIsInstance(rec["hp"], str)                 # kept in the record's own encoding
-        self.assertEqual(rec["minSpeedList"], "[9, 9, 9, 9]")
-        self.assertEqual(rec["maxSpeedList"], [10, 10, 10, 10])
-        self.assertEqual(self.h.lit(rec["breakSection"]), {"sectionList": [1]})
-        big = {"hp": {"defaultStat": 5000, "incrementByLevel": 1}}
+        self.assertEqual(rec["minSpeedList"], "[5, 5, 5, 5]")  # +1
+        self.assertEqual(rec["maxSpeedList"], [7, 8, 9, 9])
+        self.assertEqual(self.h.lit(rec["breakSection"]), {"sectionList": [65, 35, 15]})   # the game's own
+        self.assertEqual(rec["defCorrection"], 4)              # a kit's def 20 held to the range
+        self.assertEqual([x["value"] for x in rec["resistInfo"]["atkResistList"]], [0.5, 2.0])
+        big = {"hp": {"defaultStat": 5000, "incrementByLevel": 1}, "maxSpeedList": [24]}
         self.h.break_identity(big)
-        self.assertEqual(big["hp"]["defaultStat"], 9999)       # the game's ceiling
+        self.assertEqual(big["hp"]["defaultStat"], 108)        # 9000 HP Roland: 90, then x1.2
+        self.assertEqual(big["maxSpeedList"], [9])
+        wild = {"hp": {"defaultStat": 5000, "incrementByLevel": 1}, "breakSection": {"sectionList": [65]}}
+        self.h.break_identity(wild, {"balance": False, "hp": 10, "stagger": "low"})   # the player's own call
+        self.assertEqual(wild["hp"]["defaultStat"], 9999)      # the game's ceiling
+        self.assertEqual(wild["breakSection"]["sectionList"], [1])
 
-    def test_broken_skill_more_base_power_and_every_adding_coin(self):
+    def test_buffed_skill_held_to_the_games_ranges_then_plus_power_and_coin(self):
         rec = {"id": 1079901, "skillData": [
             {"gaksungLevel": 1, "defaultValue": 4, "coinList": [{"operatorType": "ADD", "scale": 7},
                                                                 {"operatorType": "MUL", "scale": 2}, {"scale": -2}]},
@@ -1326,13 +1349,17 @@ class BossSkills(unittest.TestCase):
             {"gaksungLevel": 3, "defaultValue": 6}]}
         self.h.break_skill(rec)
         lv = rec["skillData"]
-        self.assertEqual([lv[0]["defaultValue"], lv[2]["defaultValue"]], [9, 11])
+        self.assertEqual([lv[0]["defaultValue"], lv[2]["defaultValue"]], [5, 7])
         self.assertNotIn("defaultValue", lv[1])                 # a level that doesn't set it inherits it
-        self.assertEqual([c["scale"] for c in lv[0]["coinList"]], [10, 2, 1])
-        self.assertEqual(lv[1]["coinList"][0]["scale"], 11)
+        self.assertEqual([c["scale"] for c in lv[0]["coinList"]], [6, 2, 0])   # 7 held to 5, +1; MUL kept
+        self.assertEqual(lv[1]["coinList"][0]["scale"], 6)
         enc = {"skillData": str([{"defaultValue": 1, "coinList": []}])}
         self.h.break_skill(enc)
-        self.assertEqual(self.h.lit(enc["skillData"])[0]["defaultValue"], 6)
+        self.assertEqual(self.h.lit(enc["skillData"])[0]["defaultValue"], 2)
+        many = {"skillData": [{"defaultValue": 99, "coinList": [{"scale": 30} for _ in range(9)]}]}
+        self.h.break_skill(many)                                # Roland's 99 with nine coins of 30
+        self.assertEqual(many["skillData"][0]["defaultValue"], 7)
+        self.assertEqual({c["scale"] for c in many["skillData"][0]["coinList"]}, {3})   # 18 // 9 = 2, +1
 
     def test_broken_records_only_our_identities_and_only_skills_both_ours_and_theirs(self):
         lists = {"personality": [{"id": 10799, "hp": {"defaultStat": 10, "incrementByLevel": 1},
@@ -1350,7 +1377,11 @@ class BossSkills(unittest.TestCase):
         self.assertEqual(power[1010101], 1)                     # a stock skill (Yi Sang's too) untouched
         self.assertEqual(power[9880101], 1)
         self.assertEqual(lists["personality"][1]["hp"]["defaultStat"], 10)
-        self.assertEqual(lists["personality"][0]["hp"]["defaultStat"], 30)
+        self.assertEqual(lists["personality"][0]["hp"]["defaultStat"], 12)
+        per = {"personality": [{"id": 10799, "hp": {"defaultStat": 10, "incrementByLevel": 1}, "attributeList": []}],
+               "skin": [], "skill": []}
+        self.h.break_records(per, {10799}, set(), dict(self.h.BUFFS, per={10799: {"hp": 3}}))
+        self.assertEqual(per["personality"][0]["hp"]["defaultStat"], 30)   # its own buffs over everyone's
 
     def test_moved_coins_keep_the_hosts_animation_cues(self):
         self.skills[2]["skillData"][0]["coinList"] = [{"scale": 1, "actionIndex": 1, "color": "x", "grade": 2},
@@ -2136,7 +2167,7 @@ class SkinPfps(unittest.TestCase):
         own.assert_not_called()
         self.assertEqual(results["rep"], (False, "audit: wrong"))
         self.assertIn("hel", out)
-        self.assertEqual(build.FORMAT, 44)                             # 44: pfp pictures also cut the identity select card, the game's own identities get them (built/pfps); 43: donor effects stripped whole (meshes, marks, numbered effect frames), pfp pictures, skills past three (hidden, chained, dealt), mod icons per skill; 42: enemy patterns on their own skills, fight bodies of their own, a skin spared the broken pass; 41: mod bodies fitted to another kit, mid-fight forms, skill icons, kept texts; 40: own identities made broken; 39: fight enemies' own sounds; 38: Twilight back to its working setup; 37: Nothing There speaks, no entrance cards for it or WhiteNight; 36: boss entrances, boss hits, cards in colour, map changes; 35: shorter burning pages, bosses at their bodies' size; 34: Ruina bodies move like Limbus (motion.py); 33: a fight carries its enemies' burning pages; 32: identities with skills of their own; 31: a fight carries its story and its enemies of its own; 28: the shared build records bodies with no death of their own
+        self.assertEqual(build.FORMAT, 74)                             # 74: Greencliff a still, very thin green drawing (tint.still_body, islands_off); 73: hair-thin; 72: balanced then buffed (buffs.json), Canto IV in three stages, Greencliff keeps his head, Ayin sinner-sized; 71: Ayin measured to his drawn top (full size), Roland v1 99/30 without Ruina dice; 70: story characters smaller and facing each other; 69: Roland overwhelming, gold coins until StrikeCoin's black; 68: review fixes (boss-form guards kept, broken pass on new ids only, black coins on own skills); 67: every Black Silence motion of Ruina's, his own story standing; 66: black coins are Muga's purple coins tinted black; 65: Ayin's stage on Keter's floor (story backgrounds of our own); 64: the Black Silence boss's coins black too; 63: Roland v2 back to its own moves with his icons, v1 friend's pfp; 62: the Ayin kit no longer shares the Ayin fight's key; 61: Roland v2 gets v1's kit and icons, v1 its own pfp; 60: the Black Silence's black coins and -45 SP; 59: songs on Purgatorio's stages, Ayin's own; 58: standings carry their words for the client; 57: Ayin stands on the ground (workshop pivots); 56: story characters of our own (standings); 55: fights play story scenes mid-battle; 54: no story pictures at all (Twilight keeps its fusion); 53: Ayin in five phases, bosses of their own (no T Corp. passives, guard or badge); 52: no pop-up story pictures on Blue Reverberation and Ayin (their stories are Purgatorio's); 51: Purgatorio in Cantos; 50: Purgatorio (a map part of its own, stages with stories); 49: Ayin panels use his story standings; 48: Roland the assistant named in Blue Reverberation; 47: Blue Reverberation and Ayin carry written stories; 46: the yellow girl on In the Name of Love and Hate (10312), none on 10913; 45: pfp crops swapped (Vespa/Ezra, the magical girls); 44: pfp pictures also cut the identity select card, the game's own identities get them (built/pfps); 43: donor effects stripped whole (meshes, marks, numbered effect frames), pfp pictures, skills past three (hidden, chained, dealt), mod icons per skill; 42: enemy patterns on their own skills, fight bodies of their own, a skin spared the broken pass; 41: mod bodies fitted to another kit, mid-fight forms, skill icons, kept texts; 40: own identities made broken; 39: fight enemies' own sounds; 38: Twilight back to its working setup; 37: Nothing There speaks, no entrance cards for it or WhiteNight; 36: boss entrances, boss hits, cards in colour, map changes; 35: shorter burning pages, bosses at their bodies' size; 34: Ruina bodies move like Limbus (motion.py); 33: a fight carries its enemies' burning pages; 32: identities with skills of their own; 31: a fight carries its story and its enemies of its own; 28: the shared build records bodies with no death of their own
         # 29: identities of our own moved off ids two of them shared (10593, 10894, 10796), and the
         # builds word each named identity for the client patch (title, and the folder's own text)
         # 30: an identity with art of its own takes its pfp from that art, not the sinner's body it wears
@@ -2683,7 +2714,7 @@ class ClientPatch(unittest.TestCase):
         self.applied("twilight")
         client.configure(self.client, self.data)
         self.assertEqual(self.read("client", "story.txt"),
-                         "start\t0\tstory\\twilight-forest.pic\nhalf\t98801\tstory\\twilight-big.pic\n")
+                         "start\t0\tstory\\twilight-forest.pic\ttwilight\nhalf\t98801\tstory\\twilight-big.pic\ttwilight\n")
         self.assertEqual(sorted(os.listdir(os.path.join(self.client, "story"))), ["twilight-big.pic", "twilight-forest.pic"])
         self.assertEqual(self.read("client", "enemies.txt"), "98801\tBig Bird\n")
         self.applied()                                   # the fight off: nothing of it stays
@@ -2891,6 +2922,19 @@ class Stickman(unittest.TestCase):
         self.assertTrue(any(a.getpixel((x, 100)) for x in range(18, 36)))    # the left leg is still there...
         self.assertTrue(any(a.getpixel((x, 100)) for x in range(44, 62)))    # ...and the right
         self.assertTrue(len([x for x in range(80) if a.getpixel((x, 100))]) <= 16)
+
+    def test_slim_keeps_the_head_and_squeezes_the_body_to_a_hair_in_one_colour(self):
+        from limbus_skins import stick
+        img = self._figure()
+        out = stick.stickify(img, head_px=30, width_px=2, slim=0.06, pivot_x=40, keep_head=True, fill=(70, 150, 60))
+        self.assertEqual(out.getpixel((40, 25)), img.getpixel((40, 25)))   # his own head, where it was
+        a = out.getchannel("A")
+        row = [x for x in range(80) if a.getpixel((x, 60)) > 0]
+        self.assertTrue(row and len(row) <= 4 and min(row) >= 37 and max(row) <= 43)   # a hair, on the pivot
+        r, g, b, _ = out.getpixel((row[0], 60))
+        self.assertTrue(g > r and g > b)                                     # green, whatever he wore
+        gone = stick.stickify(img, head_px=30, width_px=2, slim=0.5, pivot_x=40)
+        self.assertEqual(gone.getchannel("A").getpixel((40, 25)), 0)         # without keep_head: no head
 
     def test_a_bat_held_over_the_head_isnt_taken_for_it(self):
         from PIL import ImageDraw
@@ -3366,3 +3410,158 @@ class Shipped(unittest.TestCase):
                 self.assertFalse(any("lor_dice" in m for m in moves.values()), key)
                 texts = lortext.resolve(s.get("texts") or {}, book)
                 self.assertTrue(all(t.get("name") for t in texts.values() if t), key)
+
+
+class Purgatorio(unittest.TestCase):
+    from limbus_skins import build, helpers
+    SPEC = {"part": 2, "region": "p", "title": "Purgatorio",
+            "cantos": [{"subchapter": 201, "chapter": "Canto I", "chaptertitle": "A",
+                        "stages": [{"fight": "a", "node": 20101, "enter": "PG201A", "title": "A"}]},
+                       {"subchapter": 202, "chapter": "Canto II",
+                        "stages": [{"fight": "b", "node": 20201, "title": "B", "desc": "bee"}]},
+                       {"subchapter": 203, "stages": [{"fight": "c", "node": 20301}]}]}
+    FIGHT = {"records": {"battle-exp-dungeon": {"18": {"waveList": [{"unitList": []}], "stageScriptList": ["Refill"],
+                                                         "participantInfo": {"min": 1, "max": 7}}}}}
+
+    def test_cantos_of_stages_like_inferno(self):
+        r = self.build.purgatorio_records(self.SPEC, {"a": self.FIGHT, "b": self.FIGHT})
+        self.assertEqual(set(r), {"part", "battle-story"})
+        self.assertEqual(set(r["battle-story"]), {20101, 20201})               # c isn't being built: no stage
+        st = r["battle-story"][20101]
+        self.assertEqual(st[self.helpers.CLONE], self.build.PG_BASE_STAGE)
+        self.assertEqual(st["story"], {"enter": ["PG201A"]})
+        self.assertEqual(st["waveList"], [{"unitList": []}])
+        part = r["part"][2]
+        self.assertEqual(part[self.helpers.CLONE], 1)
+        cantos = part["subchapterList"]
+        self.assertEqual([(c["id"], [n["nodeId"] for n in c["stageNodeList"]]) for c in cantos], [(201, [20101]), (202, [20201])])
+        self.assertEqual((cantos[0]["nextSubchapterid"], cantos[1]["nextSubchapterid"]), (202, 0))   # one leads to the next
+        self.assertEqual(part["subchapterUIList"], [{"chapterId": 2, "subchapterId": s, "type": "MAIN"} for s in (201, 202)])
+
+    def test_no_story_drops_the_base_stages(self):
+        r = self.build.purgatorio_records(self.SPEC, {"b": self.FIGHT})
+        self.assertEqual(r["battle-story"][20201]["story"], self.helpers.DROP)  # not the tutorial's story
+
+    def test_a_stage_belongs_to_its_canto(self):
+        bad = {"part": 2, "cantos": [{"subchapter": 201, "stages": [{"fight": "a", "node": 20201}]}]}
+        with self.assertRaises(ValueError):
+            self.build.purgatorio_records(bad, {"a": self.FIGHT})
+
+    def test_nothing_built_nothing_added(self):
+        self.assertEqual(self.build.purgatorio_records(self.SPEC, {}), {})
+
+    def test_texts(self):
+        t = self.build.purgatorio_texts(self.SPEC, {"a": {}, "b": {}})
+        self.assertIn(("part", "part_2", "parttitle", "Purgatorio"), t)
+        self.assertIn(("chapter", "chapter_p_201", "chaptertitle", "A"), t)
+        self.assertIn(("chapter", "chapter_p_202", "chapter", "Canto II"), t)
+        self.assertIn(("node", "20201", "desc", "bee"), t)
+        self.assertFalse([x for x in t if x[1] in ("chapter_p_203", "20301")])     # its fight isn't built
+
+    def test_in_skins_json(self):
+        cat = self.build.catalog()
+        spec = cat["purgatorio"]["purgatorio"]
+        fights = {k for k, v in cat.items() if v["kind"] == "fight"}
+        stages = [s for c in spec["cantos"] for s in c["stages"]]
+        self.assertTrue({s["fight"] for s in stages} <= fights)
+        self.assertEqual(len({s["node"] for s in stages}), len(stages))
+        self.assertTrue(all(s["node"] // 100 == c["subchapter"] for c in spec["cantos"] for s in c["stages"]))
+
+
+class BossOfItsOwn(unittest.TestCase):
+    from limbus_skins import build
+
+    def test_nothing_of_the_unit_it_was_copied_from(self):
+        got = self.build.boss_of_its_own({"passives": [123], "resist": {"SLASH": 0.5, "AZURE": 2}})
+        self.assertEqual(got["associationList"], [])                       # no T Corp. badge
+        self.assertEqual(got["passiveSet"], {"passiveIdList": [123]})       # only its kit's passives
+        res = {r["type"]: r["value"] for lst in got["resistInfo"].values() for r in lst}
+        self.assertEqual((res["SLASH"], res["AZURE"], res["HIT"], res["BLACK"]), (0.5, 2, 1, 1))
+        self.assertEqual(self.build.boss_of_its_own({})["passiveSet"], {"passiveIdList": []})
+
+    def test_the_copied_bosses_are_their_own(self):
+        cat = self.build.catalog()
+        for fight in ("ayin", "nothing-there", "blue-reverberation"):
+            for e, kit in cat[fight]["kits"].items():
+                self.assertTrue(kit.get("own"), f"{fight} {e} still wears its unit's passives")
+        ayin = cat["ayin"]
+        self.assertEqual(len(ayin["records"]["battle-exp-dungeon"]["19"]["waveList"]), 5)   # Abel, Abram, X, Adam, Ayin
+        self.assertEqual(set(ayin["kits"]), set(ayin["records"]["enemy"]))
+
+
+class NoDuplicates(unittest.TestCase):
+    """Every id the skins give the game is given once."""
+    from limbus_skins import build
+
+    def doc(self):
+        import collections
+        from importlib import resources
+        with resources.files("limbus_skins").joinpath("data/skins.json").open(encoding="utf-8") as f:
+            return json.load(f, object_pairs_hook=self.build._no_repeats), collections
+
+    def test_a_name_is_one_skin(self):
+        self.build.catalog()                             # raises on a key in two sections or written twice
+
+    def test_ids_given_once(self):
+        d, collections = self.doc()
+        ids = collections.Counter(v["identity"] for v in d["identities"].values() if v.get("identity"))
+        self.assertEqual([i for i, n in ids.items() if n > 1], [], "an identity id given twice")
+        enemies, stages, bodies, scenes = (collections.Counter() for _ in range(4))
+        for f in d["fights"].values():
+            enemies.update(list(f["records"].get("enemy", {})))
+            stages.update(list(f["records"].get("battle-exp-dungeon", {})))
+            bodies.update(list(f.get("bodies", {})))
+            scenes.update(l["scene"] for l in f.get("story", []) if l.get("scene"))
+        for what, c in (("enemy", enemies), ("EXP stage", stages), ("fight body", bodies), ("fight scene", scenes)):
+            self.assertEqual([i for i, n in c.items() if n > 1], [], f"a {what} in two fights")
+        self.assertFalse({int(e) for e in enemies} & set(ids), "an enemy id that is an identity's")
+        pg = d["rules"]["purgatorio"]["purgatorio"]
+        nodes = collections.Counter(s["node"] for c in pg["cantos"] for s in c["stages"])
+        story = collections.Counter(x for c in pg["cantos"] for s in c["stages"] for x in (s.get("enter"), s.get("exit")) if x)
+        self.assertEqual([i for i, n in (nodes + story).items() if n > 1], [], "a Purgatorio stage or story given twice")
+        self.assertFalse(set(story) & set(scenes), "a Purgatorio story that is also a fight's scene")
+
+
+class StoryBackgrounds(unittest.TestCase):
+    from limbus_skins import build
+
+    def test_keter_lines_with_a_catch_all(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "backgrounds", "src"))
+            Image.new("RGB", (32, 18), (200, 180, 90)).save(os.path.join(d, "backgrounds", "src", "k0.png"))
+            spec = {"keter": {"scenes": ["AY_", "PG205"], "default": "k0.png", "map": {"white": "k0.png", "story_Carmen": "k9.png"}}}
+            lines, missing = self.build.build_backgrounds(spec, d, os.path.join(d, "out"))
+            self.assertIn(("AY_", "*", "k0.pic"), lines)                 # anything else in an Ayin scene: the default
+            self.assertIn(("PG205", "white", "k0.pic"), lines)
+            self.assertEqual(missing, ["k9.png"])                        # a picture not there: left out, said
+            self.assertTrue(os.path.isfile(os.path.join(d, "out", "k0.pic")))
+            with self.assertRaises(ValueError):
+                self.build.build_backgrounds({"x": {"scenes": ["A"], "map": {"../x": "k0.png"}}}, d, os.path.join(d, "o2"))
+
+
+class CoinColour(unittest.TestCase):
+    from limbus_skins import helpers
+
+    def test_every_coin_of_every_level(self):
+        rec = {"id": 1, "skillData": [{"coinList": [{"color": "GREY"}, {}]}, {"coinList": [{"color": "GREY"}]}]}
+        got = self.helpers.coin_color(rec, "PURPLE")
+        self.assertEqual([c.get("color") for lv in got["skillData"] for c in lv["coinList"]], ["PURPLE"] * 3)
+        self.assertEqual(rec["skillData"][0]["coinList"][0]["color"], "GREY")      # the original left alone
+
+
+class ReviewFixes(unittest.TestCase):
+    from limbus_skins import build, helpers
+
+    def test_pattern_skills_named(self):
+        pat = [{"slotList": [{"skillParentList": [{"skillChildList": [{"skillID": 901, "chance": 1}, {"skillID": -1}]}]},
+                             {"skillParentList": [{"skillChildList": [{"skillID": 902}]}]}]}]
+        self.assertEqual(self.helpers.pattern_skills(pat), {901, 902})
+        # a kit's own copies remapped, a stock skill it really has left as it is (no ValueError)
+        moves_to = {**{i: i for i in self.helpers.pattern_skills(pat)}, 901: 9880101}
+        got = self.helpers.remap_pattern(pat, moves_to)
+        ids = [c["skillID"] for sl in got[0]["slotList"] for par in sl["skillParentList"] for c in par["skillChildList"]]
+        self.assertEqual(ids, [9880101, -1, 902])
+
+    def test_fight_names_the_client_reads(self):
+        self.assertTrue(all(re.fullmatch(r"[a-z0-9-]{1,60}", k) for k, v in self.build.catalog().items() if v["kind"] == "fight"))

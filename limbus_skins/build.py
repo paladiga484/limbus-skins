@@ -5,6 +5,7 @@ Each built skin is a folder that mirrors the cache layout
 manifest. Helper skins all edit the one static-data bundle, so they build together
 into a single "helpers" folder.
 """
+import copy
 import glob
 import json
 import re
@@ -17,16 +18,31 @@ from . import art, audit, bundle, cards, covers, game, helpers, lortext, ownbody
 FORMS = ".forms"  # built/<skin>.forms: another body a skin turns into, swapped in apart from it
 CARD = ".card"    # built/<skin>.card: the identity's card pictures, when they aren't in its body's file
 COVER = ".cover"  # built/<ally>.cover: an identity of our own's own card pictures (covers.py), not swapped in
-FORMAT = 44      # bump when built skins change shape: older builds are rebuilt on apply
+FORMAT = 74      # bump when built skins change shape: older builds are rebuilt on apply
+
+
+def _no_repeats(pairs):
+    """json object_pairs_hook: a key written twice in one object of skins.json is an error, not
+    silently the last one."""
+    seen = set()
+    for k, _ in pairs:
+        if k in seen:
+            raise ValueError(f"skins.json: {k!r} is written twice in one place")
+        seen.add(k)
+    return dict(pairs)
 
 
 def catalog():
     with resources.files("limbus_skins").joinpath("data/skins.json").open(encoding="utf-8") as f:
-        doc = json.load(f)
+        doc = json.load(f, object_pairs_hook=_no_repeats)
     skins = {}
     for kind, one in (("helpers", "helper"), ("repaints", "repaint"), ("tints", "tint"), ("identities", "identity"),
                       ("bosses", "boss"), ("kits", "kit"), ("fights", "fight"), ("rules", "rule")):
         for key, e in doc.get(kind, {}).items():
+            if one == "fight" and not re.fullmatch(r"[a-z0-9-]{1,60}", key):
+                raise ValueError(f"skins.json: fight {key!r}: a fight's name is lower-case letters, digits and -")
+            if key in skins:                            # one name, two skins: the later would hide the earlier
+                raise ValueError(f"skins.json: {key!r} is both a {skins[key]['kind']} and a {one}")
             skins[key] = dict(e, key=key, kind=one)
             if one in ("fight", "rule"):
                 skins[key].setdefault("identity", 0)        # a stage or a rule: no identity of its own
@@ -36,13 +52,21 @@ def catalog():
 
 
 def broken_setting():
-    """The broken pass's numbers (helpers.BROKEN), from skins.json "broken": absent or true: on as
-    they are; false: off (None); a dict: those numbers changed."""
+    """The balance-and-buffs pass's settings: the player's buffs (buffs.py, over helpers.BUFFS);
+    skins.json "broken": false turns the whole pass off (None)."""
+    from . import buffs
     with resources.files("limbus_skins").joinpath("data/skins.json").open(encoding="utf-8") as f:
         want = json.load(f).get("broken", True)
     if want is False:
         return None
-    return dict(helpers.BROKEN, **want) if isinstance(want, dict) else dict(helpers.BROKEN)
+    return buffs.effective()
+
+
+def buffs_key(b):
+    """The buffs as a build records them (JSON: identity ids as text), to tell when they changed."""
+    if b is None:
+        return None
+    return json.loads(json.dumps(dict(b, per={str(i): x for i, x in (b.get("per") or {}).items()}), sort_keys=True))
 
 
 def character(skins, key):
@@ -146,7 +170,7 @@ def with_allies(skins):
     return out
 
 
-KIT = ("moves", "texts", "stats", "passives", "sins", "green_coins")
+KIT = ("moves", "texts", "stats", "passives", "sins", "green_coins", "black_coins")
 
 
 def with_own_kits(skins):
@@ -170,6 +194,205 @@ def fight_edits(fights):
             for i, fields in recs.items():
                 out.setdefault(table, {})[i if i == helpers.EVERY else int(i)] = fields
     return out
+
+
+PG_BASE_STAGE = 10102     # a story stage of the game's to copy Purgatorio's stages from (their waves are ours)
+
+
+def purgatorio_records(spec, fights):
+    """Purgatorio - a Part of the map of its own (the game's own map, beside Inferno), made of
+    Cantos as Inferno is, each Canto a chapter of stages: its records, {table: {record id: fields}}.
+    spec: {"part", "region", "cantos": [{"subchapter", "number", "stages": [{"fight", "node", "enter",
+    "exit", "waves": [indices of the fight's waves this stage plays, in order; all of them when
+    left out]}]}]}; fights: {fight key: its skin} (only fights being built: a stage whose fight isn't is
+    left out - its enemies wouldn't exist - and a Canto left with none is too). Each stage is a story
+    stage of the game's with the fight's own waves and the stories that open and close it
+    (`enter`/`exit`: scenario ids)."""
+    part, region = int(spec["part"]), spec.get("region", "p")
+    chapters, ui, stages = [], [], {}
+    for c in spec.get("cantos") or []:
+        sub, nodes = int(c["subchapter"]), []
+        for n, st in enumerate(c.get("stages") or []):
+            f = fights.get(st["fight"])
+            if not f:
+                continue
+            exp = next(iter((f.get("records") or {}).get("battle-exp-dungeon", {}).values()), None)
+            if not exp or "waveList" not in exp:
+                raise ValueError(f"purgatorio: {st['fight']} has no stage of its own to copy")
+            waves = exp["waveList"]
+            if st.get("waves") is not None:
+                if not st["waves"] or not all(isinstance(i, int) and 0 <= i < len(waves) for i in st["waves"]):
+                    raise ValueError(f"purgatorio: stage {st['node']}'s waves must be among 0-{len(waves) - 1}")
+                waves = [waves[i] for i in st["waves"]]
+            node = int(st["node"])
+            if node // 100 != sub:
+                raise ValueError(f"purgatorio: stage {node} isn't in Canto {sub} (its stages are {sub}01, {sub}02...)")
+            story = {k: [st[k]] for k in ("enter", "exit") if st.get(k)}
+            stages[node] = dict({helpers.CLONE: PG_BASE_STAGE, "waveList": waves,
+                                 "stageScriptList": exp.get("stageScriptList", []),
+                                 "participantInfo": exp.get("participantInfo", {"min": 1, "max": 7}),
+                                 "staminaCost": 0, "rewardList": [], "questlist": [], "stageLevel": st.get("level", 60),
+                                 "recommendedLevel": st.get("level", 60), "turnLimit": 99},
+                                **({"story": story} if story else {"story": helpers.DROP}))
+            nodes.append({"nodeId": node, "stageId": node, "posx": 900 + 1500 * n, "posy": 1007 if n % 2 else 935,
+                          "upper": 1 if n % 2 == 0 else 0, "stageNodeType": "NORMAL"})
+        if not nodes:
+            continue
+        chapters.append({"id": sub, "illustSprName": str(c.get("illust", "107")), "region": region,
+                         "sprName": c.get("sprName", "chapter7"), "subChapterNumber": str(c.get("number", len(chapters) + 1)),
+                         "mapSizeRow": 1, "mapSizeColoumn": max(2, len(nodes)), "unlockCondition": {"unlockCode": sub},
+                         "stageNodeList": nodes, "nextMainchapterid": part, "nextSubchapterid": 0, "lastnodeid": -1,
+                         "voiceBank": c.get("voiceBank", "Ch7")})
+        ui.append({"chapterId": part, "subchapterId": sub, "type": "MAIN"})
+    if not chapters:
+        return {}
+    for this, nxt in zip(chapters, chapters[1:]):  # one Canto leads to the next, as Inferno's do
+        this["nextSubchapterid"] = nxt["id"]
+    return {"part": {part: {helpers.CLONE: 1, "sprName": spec.get("banner", "Part1"), "subchapterList": chapters,
+                            "subchapterUIList": ui}},
+            "battle-story": stages}
+
+
+def stage_nodes(spec, fights):
+    """{fight key: [its Purgatorio stages' nodes]} - a fight can be split over several stages."""
+    out = {}
+    for c in spec.get("cantos") or []:
+        for st in c.get("stages") or []:
+            if st["fight"] in fights:
+                out.setdefault(st["fight"], []).append(int(st["node"]))
+    return out
+
+
+def purgatorio_texts(spec, fights):
+    """The text the game shows for Purgatorio (the client patch writes it into the game's tables):
+    [(table, id, field, value)] - the part's title, each Canto's lines, each stage's title/place/desc.
+    A Canto whose stages are all left out (purgatorio_records) has no words either."""
+    part, region = int(spec["part"]), spec.get("region", "p")
+    out = [("part", f"part_{part}", "parttitle", spec.get("title", "Purgatorio"))]
+    for c in spec.get("cantos") or []:
+        mine = [st for st in c.get("stages") or [] if st["fight"] in fights]
+        if not mine:
+            continue
+        for k in ("company", "area", "chapter", "chapterNumber", "chaptertitle", "timeline"):
+            if c.get(k):
+                out.append(("chapter", f"chapter_{region}_{int(c['subchapter'])}", k, str(c[k])))
+        for st in mine:
+            for k in ("title", "place", "desc"):
+                if st.get(k):
+                    out.append(("node", str(int(st["node"])), k, st[k]))
+    return out
+
+
+NEUTRAL_RESIST = {"atkResistList": [{"type": t, "value": 1} for t in ("SLASH", "PENETRATE", "HIT")],
+                  "attributeResistList": [{"type": t, "value": 1} for t in
+                                          ("CRIMSON", "SCARLET", "AMBER", "SHAMROCK", "AZURE", "INDIGO", "VIOLET", "WHITE", "BLACK")]}
+
+
+def boss_of_its_own(kit):
+    """A fight's boss copied from some unit of the game's (its "=clone": a T Corp. collector from the
+    Time-Killing Time event, say) keeps that unit's company, passives and resistances unless told:
+    a kit with "own": true gets none of them - no association, only the passives its kit names
+    ("passives": [ids]), its own resistances ("resist": {"SLASH": 0.8, "AZURE": 1.5, ...}, the rest 1)."""
+    resist = copy.deepcopy(NEUTRAL_RESIST)
+    for t, v in (kit.get("resist") or {}).items():
+        for lst in resist.values():
+            for r in lst:
+                if r["type"] == t:
+                    r["value"] = v
+    return {"associationList": [], "passiveSet": {"passiveIdList": list(kit.get("passives") or [])},
+            "resistInfo": resist, "unitKeywordList": list(kit.get("keywords") or ["SMALL"])}
+
+
+def standings_spec():
+    """skins.json "standings": {model code: {"name", "nick", "file", "color", "bottom", "head", "scale"}} -
+    story characters of our own (Angela, Roland, Ayin...), for the game's story player."""
+    with resources.files("limbus_skins").joinpath("data/skins.json").open(encoding="utf-8") as f:
+        return json.load(f).get("standings") or {}
+
+
+def standing_records(spec):
+    """The game's scenario-asset records for our story characters (its story player reads its
+    names, name tags and where each one stands from them; the client patch gives the picture)."""
+    out = []
+    for code, c in sorted(spec.items()):
+        if not re.fullmatch(r"pg_[a-z0-9_]{1,40}", code):
+            raise ValueError(f"standing {code}: a code of ours is pg_<letters>")
+        head = c.get("head") or [0, 500]
+        out.append({"name": code, "krname": c["name"], "jpname": c["name"], "enname": c["name"], "fileName": code,
+                    "nickName": c.get("nick", ""), "jpNickName": c.get("nick", ""), "enNickName": c.get("nick", ""),
+                    "staringSide": c.get("side", ""), "headPosX": float(head[0]), "headPosY": float(head[1]),
+                    "bottomYPos": float(c.get("bottom", 0)), "scale": float(c.get("scale", 1.0)),
+                    "portraitSpritePath": "", "nameTagColor": c.get("color", "#8a8a8a"), "nameFontColor": "",
+                    "cropForLog": [], "bloodDust": {}, "autoGlitch": {}})
+    return out
+
+
+def build_standings(spec, data_dir, out, log=print):
+    """Each story character's picture (data_dir/standings/src/<file>) into out/<code>.pic, as the
+    client patch reads it; a green one ("green": true) recoloured like Greencliff. Returns
+    [(code, file name)] built and the codes left out (no picture)."""
+    from PIL import Image
+    os.makedirs(out, exist_ok=True)
+    done, missing = [], []
+    for code, c in sorted(spec.items()):
+        src = os.path.join(data_dir, "standings", "src", c["file"])
+        if not os.path.isfile(src):
+            missing.append(code)
+            continue
+        with Image.open(src) as img:
+            img = img.convert("RGBA")
+            if c.get("green"):
+                from . import tint
+                img = tint.colorize(img, {"hue": 84, "saturation": 0.5, "lightness": 0.3, "highlight": 150})
+            if c.get("height") and img.height != int(c["height"]):   # drawn as tall as the game's own standings
+                k = int(c["height"]) / img.height
+                img = img.resize((max(1, round(img.width * k)), int(c["height"])), Image.LANCZOS)
+            if max(img.size) > 4096:
+                img.thumbnail((4096, 4096))
+            with open(os.path.join(out, code + ".pic"), "wb") as f:
+                f.write(covers.rgba_file(img))
+        head = c.get("head") or [0, 500]
+        done.append((code, code + ".pic", c["name"], c.get("nick", ""), c.get("color", "#8a8a8a"),
+                     float(c.get("bottom", 0)), float(head[0]), float(head[1]), float(c.get("scale", 1.0)), c.get("side", "")))
+    return done, missing
+
+
+def backgrounds_spec():
+    """skins.json "backgrounds": {name: {"scenes": [scenario id prefixes], "map": {the game's background
+    a script names: our picture}, "default": our picture}} - while one of those scenes plays, the
+    client patch hands the story player our pictures instead (Ayin's stage: Keter's floor)."""
+    with resources.files("limbus_skins").joinpath("data/skins.json").open(encoding="utf-8") as f:
+        return json.load(f).get("backgrounds") or {}
+
+
+def build_backgrounds(spec, data_dir, out):
+    """Each background picture (data_dir/backgrounds/src/<file>) into out/<file stem>.pic; returns the
+    client's lines [(scene prefix, the game's name or "*", file)] and the pictures missing."""
+    from PIL import Image
+    os.makedirs(out, exist_ok=True)
+    lines, missing, made = [], [], set()
+    for name, b in sorted(spec.items()):
+        pairs = list((b.get("map") or {}).items()) + ([("*", b["default"])] if b.get("default") else [])
+        for game_name, file in pairs:
+            if not (game_name == "*" or re.fullmatch(r"[A-Za-z0-9_. -]{1,80}", game_name)) or not re.fullmatch(r"[A-Za-z0-9_-]{1,60}\.png", file):
+                raise ValueError(f"background {name}: {game_name!r} -> {file!r} isn't one")
+            src = os.path.join(data_dir, "backgrounds", "src", file)
+            if not os.path.isfile(src):
+                missing.append(file)
+                continue
+            pic = file[:-4] + ".pic"
+            if pic not in made:
+                with Image.open(src) as img:
+                    img = img.convert("RGBA")
+                    if max(img.size) > 2048:
+                        img.thumbnail((2048, 2048))
+                    with open(os.path.join(out, pic), "wb") as f:
+                        f.write(covers.rgba_file(img))
+                made.add(pic)
+            for prefix in b.get("scenes") or []:
+                if re.fullmatch(r"[A-Za-z0-9_-]{1,40}", prefix):
+                    lines.append((prefix, game_name, pic))
+    return lines, sorted(set(missing))
 
 
 def shares_static(skin):
@@ -225,11 +448,34 @@ def story_pictures(s, out):
     manifest's lines [{"when", "unit", "file"}]; ValueError for a line that isn't one."""
     from PIL import Image
     lines, written = [], set()
+    shown = s.get("pictures", True) is not False   # "pictures": false - the moments (a fusion) without pictures
     for line in s.get("story") or []:
+        if line.get("scene") is not None:          # a story scene, played by the game's own story player in the fight
+            when, unit, sid = line.get("when"), line.get("unit", 0), line.get("scene")
+            if when not in STORY_WHEN or not isinstance(unit, int) or (unit > 0) != (when in ("half", "one")) \
+                    or not isinstance(sid, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,40}", sid):
+                raise ValueError(f"story line {line} isn't one (when, unit for half/one, scene id)")
+            src = os.path.join(os.path.dirname(os.path.dirname(out)), "stories", sid)
+            if not all(os.path.isfile(os.path.join(src, f)) for f in ("text.json", "effect.json")):
+                raise ValueError(f"story scene {sid} isn't written (stories/{sid}/text.json, effect.json)")
+            dst = os.path.join(out, "scenes", sid)
+            os.makedirs(dst, exist_ok=True)
+            for f in ("text.json", "effect.json"):
+                with open(os.path.join(src, f), encoding="utf-8-sig") as a:
+                    doc = json.load(a)
+                if not isinstance(doc.get("dataList"), list):
+                    raise ValueError(f"story scene {sid}/{f} has no dataList")
+                with open(os.path.join(dst, f), "w", encoding="utf-8") as b:
+                    json.dump(doc, b, ensure_ascii=False)
+            lines.append({"when": when, "unit": unit, "file": "@" + sid})
+            continue
         when, unit, pic = line.get("when"), line.get("unit", 0), line.get("picture")
         if when not in STORY_WHEN or not isinstance(unit, int) or (unit > 0) != (when in ("half", "one")) \
                 or not isinstance(pic, str) or not re.fullmatch(r"[a-z0-9-]{1,40}", pic):
             raise ValueError(f"story line {line} isn't one (when, unit for half/one, picture)")
+        if not shown:
+            lines.append({"when": when, "unit": unit, "file": "-"})
+            continue
         name = f"{s['key']}-{pic}.pic"
         if name not in written:
             src = resources.files("limbus_skins").joinpath(f"data/art/{s['key']}/{pic}.png")
@@ -500,7 +746,7 @@ def skill_edits(keys, skins, boss=()):
     """The skins among keys whose records go into the static-data bundle: boss forms (boss skins,
     and repaints of a boss with boss on), and skins that recolor a skill's sin, rewrite its moves
     or text, swap its passives or change its stats."""
-    return {k for k in keys if any(skins[k].get(f) for f in ("sins", "moves", "passives", "texts", "stats", "green_coins"))
+    return {k for k in keys if any(skins[k].get(f) for f in ("sins", "moves", "passives", "texts", "stats", "green_coins", "black_coins"))
             or boss_form(k, skins[k], boss)}
 
 
@@ -522,6 +768,13 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
     want_fights = [skins[k] for k in keys if static and skins[k]["kind"] == "fight"]
     want_rules = [skins[k] for k in keys if static and skins[k]["kind"] == "rule"]
     record_edits = fight_edits(want_fights + want_rules)
+    standings_ = standings_spec() if (want_fights or want_rules) else {}
+    if standings_:                                  # story characters of our own: their names and places
+        record_edits.setdefault("scenario-asset", {})[helpers.APPEND] = standing_records(standings_)
+    # Purgatorio: a part of the map of its own, its stages the fights being built
+    for r_ in [x for x in want_rules if x.get("purgatorio")]:
+        for table_, recs_ in purgatorio_records(r_["purgatorio"], {f["key"]: f for f in want_fights}).items():
+            record_edits.setdefault(table_, {}).update(recs_)
     # bodies of their own, first: an identity whose body didn't build keeps its base's
     for s_ in [x for x in want_ids if x.get("own_body")]:
         try:
@@ -533,6 +786,8 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
     forms = [s for s in want_boss if s["kind"] == "boss"]     # boss skins: nothing but the static file
     if want or want_boss or want_ids or want_fights or want_rules:
         swaps, skill_swaps, bad, boss_ok, kit_notes, green, passives, texts, stats = {}, {}, [], [], {}, set(), {}, {}, {}
+        black = set()                                   # skills whose coins draw black (the Black Silence)
+        form_skills = set()                             # a boss form's own copies (on a game identity: kept too)
         pers, skills, units = game.boss_data(cache)
         clones, folders, ruina = {}, {}, None
         shifts = []                                 # boss forms that become the boss's other body mid-fight
@@ -685,7 +940,10 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                             old_ = a_["skillId"]
                             while s["identity"] * 100 + spare_ in skills or s["identity"] * 100 + spare_ in new_skills:
                                 spare_ += 1
+                            if spare_ > 99:                 # past <identity>99 is the next identity's numbering
+                                raise ValueError(f"no own skill ids left under {s['identity']}")
                             new_ = s["identity"] * 100 + spare_
+                            form_skills.add(new_)
                             skills[new_] = mine_skills[new_] = helpers.own_skill(skills[old_], new_)
                             new_skills[new_] = old_
                             record_edits.setdefault("skill", {})[new_] = {helpers.CLONE: old_}
@@ -697,7 +955,10 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                         new_ = s["identity"] * 100 + borrowed_ % 100
                         spare_ = 91
                         while new_ in skills or new_ in new_skills:
+                            if spare_ > 99:
+                                raise ValueError(f"no own skill ids left under {s['identity']}")
                             new_, spare_ = s["identity"] * 100 + spare_, spare_ + 1
+                        form_skills.add(new_)
                         mine_skills[new_] = helpers.own_skill(skills[borrowed_], new_)
                         new_skills[new_] = borrowed_
                         record_edits.setdefault("skill", {})[new_] = {helpers.CLONE: borrowed_}
@@ -735,6 +996,10 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                 if s.get("green_coins"):                    # green coins, keeping the skills' own sins
                     mine_green.update(helpers.all_skill_ids(ident))
                     said.append("green coins")
+                if s.get("black_coins"):                    # black coins: the same, drawn black
+                    black.update(i_ for i_ in set(helpers.all_skill_ids(ident)) | set(mine_skills)
+                                 if i_ in new_skills)   # its own copies only: a stock skill is other units' too
+                    said.append("black coins")
                 if s.get("texts") or s.get("moves"):        # shown by myosotis's SkillTextPatch
                     mine = s.get("texts") or {}
                     if lortext.uses_lor(mine):
@@ -827,8 +1092,8 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                         olds_ = [a["skillId"] for a in helpers.lit(unit_rec.get("attributeList"))]
                         news_ = [a["skillId"] for a in ident["attributeList"]]
                         moves_to = {o_: news_[min(k_, len(news_) - 1)] for k_, o_ in enumerate(olds_)}
-                    else:
-                        moves_to = ids_
+                    else:                                   # its own copies; any other skill it names stays
+                        moves_to = {**{i_: i_ for i_ in helpers.pattern_skills(unit_rec.get("patternList"))}, **ids_}
                     pattern_ = helpers.remap_pattern(unit_rec.get("patternList"), moves_to)
                 except (StopIteration, KeyError, ValueError, IndexError, TypeError) as e:
                     log(f"  FAIL {s['key']}: enemy {e_id}'s kit: {e} (its skills stay as they were)")
@@ -845,6 +1110,14 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                     record_edits.setdefault("skill", {})[new_] = {helpers.CLONE: ids_inv}
                 texts.update(said_)
                 record_edits["enemy"][e_id]["attributeList"] = ident["attributeList"]
+                if kit_.get("skills_of"):               # its guard and evade: its own copies of the body's, not its unit's
+                    own_def_ = helpers.with_own_skills(base_rec, ids_)["defenseSkillIDList"]
+                    if own_def_:
+                        record_edits["enemy"][e_id]["defenseSkillIDList"] = own_def_
+                if kit_.get("own"):                     # a boss of its own: nothing of the unit it was copied from
+                    record_edits["enemy"][e_id].update(boss_of_its_own(kit_))
+                if kit_.get("black_coins"):             # the Black Silence's coins, black on the boss too
+                    black.update(a["skillId"] for a in ident["attributeList"] if a["skillId"] in mine_)
                 if helpers.lit(pattern_):
                     record_edits["enemy"][e_id]["patternList"] = pattern_
                 for n_, art_ in (kit_.get("pages") or {}).items():   # its Ruina page, burning as it attacks
@@ -854,7 +1127,7 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                     s.setdefault("_says", {})[ident["attributeList"][int(n_) - 1]["skillId"]] = words_
                 for n_, clip_ in (kit_.get("sounds") or {}).items():  # and its own sound (from the player's LobCorp)
                     s.setdefault("_sounds", {})[ident["attributeList"][int(n_) - 1]["skillId"]] = clip_
-        for i_ in [k_ for k_ in new_skills if k_ // 100 not in clones and k_ not in fight_skills]:
+        for i_ in [k_ for k_ in new_skills if k_ // 100 not in clones and k_ not in fight_skills and k_ not in form_skills]:
             skill_swaps.pop(i_, None)                   # an identity refused: none of its skills
             record_edits.get("skill", {}).pop(i_, None)
             new_skills.pop(i_)
@@ -884,7 +1157,9 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                 json.dump({"format": FORMAT, "kind": "helpers",
                            "skins": [s["key"] for s in want + want_ids + forms + want_fights + want_rules + [k_ for k_ in want_boss if k_["kind"] == "kit" and k_["key"] in boss_ok]
                                      if s["key"] not in bad],
-                           "skills": boss_ok, "files": [rel], "green_skills": sorted(green),
+                           "skills": boss_ok, "files": [rel], "green_skills": sorted(green), "black_skills": sorted(black),
+                           "fixed_sp": {str(x["identity"]): int(x["fixed_sp"]) for x in want + want_ids
+                                        if isinstance(x.get("fixed_sp"), int) and x.get("identity")},
                            "skill_texts": {str(i): t for i, t in sorted(texts.items())},
                            "new_skills": {str(n_): o_ for n_, o_ in sorted(new_skills.items())},
                            "shifts": [x_ for x_ in shifts if x_["skin"] not in bad],
@@ -895,7 +1170,8 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                                           for s in want_ids if s["key"] not in bad],
                            "deaths": {k: v for k, v in sorted(deaths.items()) if k not in bad},
                            # the broken pass: how many identities and own skills it made overwhelming
-                           "broken": list(helpers.broken_count) if broken_ else None}, f, indent=1)
+                           "broken": list(helpers.broken_count) if broken_ else None,
+                           "buffs": buffs_key(broken_)}, f, indent=1)
             for s in want + want_ids:
                 if s["key"] not in bad:
                     ok = s["identity"] in done
@@ -942,7 +1218,9 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                 if (s.get("shift") or {}).get("skill") and pers_all is None:
                     pers_all = game.boss_data(cache)[0]
                 shift = shift_rule(s, ids, (pers_all or {}).get(s["identity"]))
-                if s["kind"] == "tint":
+                if s["kind"] == "tint" and (s.get("stick") or {}).get("still"):
+                    raw, notes = tint.still_body(target, locate, s["tint"], s["stick"], aura=s.get("aura"))
+                elif s["kind"] == "tint":
                     raw, notes = tint.tint(target, locate, s["tint"], stick=s.get("stick"), aura=s.get("aura"))
                 else:
                     raw, notes = repaint.repaint(
@@ -1065,6 +1343,8 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                 json.dump(dict({"format": FORMAT, "kind": "fight", "skins": [key], "files": rels, "notes": notes},
                                **({"music": s["music"]} if s.get("music") else {}),
                                **({"story": story} if story else {}),
+                               **({"scenes": sorted({l["file"][1:] for l in story if l["file"].startswith("@")})}
+                                  if any(l["file"].startswith("@") for l in story) else {}),
                                **({"pages": burning} if burning else {}),
                                **({"intros": entrances} if entrances else {}),
                                **({"sounds": heard} if heard else {}),
@@ -1074,6 +1354,71 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
             shutil.rmtree(out, ignore_errors=True)
             shutil.rmtree(os.path.join(built_root, key + BODY), ignore_errors=True)
             results[key] = (False, f"bodies: {e}")
+        log(f"  {'ok  ' if results[key][0] else 'FAIL'} {key}: {results[key][1]}")
+
+    # story characters' pictures: built/standings/ (the client patch hands them to the story player)
+    if standings_:
+        out_ = os.path.join(built_root, "standings")
+        shutil.rmtree(out_, ignore_errors=True)
+        done_, missing_ = build_standings(standings_, data_dir, out_, log)
+        with open(os.path.join(out_, "manifest.json"), "w", encoding="utf-8") as f:
+            json.dump({"format": FORMAT, "kind": "standings", "skins": sorted(s_["key"] for s_ in want_fights + want_rules),
+                       "standings": [list(d_) for d_ in done_]}, f, indent=1)
+        log(f"  standings: {len(done_)} story characters" + (f" (no picture yet: {', '.join(missing_)})" if missing_ else ""))
+
+    # story backgrounds of our own: built/backgrounds/
+    bgs_ = backgrounds_spec() if (want_fights or want_rules) else {}
+    if bgs_:
+        out_ = os.path.join(built_root, "backgrounds")
+        shutil.rmtree(out_, ignore_errors=True)
+        lines_, missing_ = build_backgrounds(bgs_, data_dir, out_)
+        with open(os.path.join(out_, "manifest.json"), "w", encoding="utf-8") as f:
+            json.dump({"format": FORMAT, "kind": "backgrounds", "skins": sorted(s_["key"] for s_ in want_fights + want_rules),
+                       "lines": [list(l_) for l_ in lines_]}, f, indent=1)
+        log(f"  backgrounds: {len(lines_)} lines" + (f" (missing: {', '.join(missing_)})" if missing_ else ""))
+
+    # Purgatorio's stories and words: built/<rule>/ (scenes/<id>/{text,effect}.json, texts.json)
+    for s in [skins[k] for k in keys if static and skins[k]["kind"] == "rule" and skins[k].get("purgatorio")]:
+        key, out = s["key"], os.path.join(built_root, s["key"])
+        ok, msg = results.get(key, (True, ""))
+        if not ok:
+            continue
+        try:
+            shutil.rmtree(out, ignore_errors=True)
+            os.makedirs(out)
+            fights_ = {k: skins[k] for k in keys if skins[k]["kind"] == "fight"}
+            scenes_, missing_ = [], []
+            for st in [x for c in s["purgatorio"].get("cantos") or [] for x in c.get("stages") or []]:
+                if st["fight"] not in fights_:
+                    continue
+                for sid in [st.get("enter"), st.get("exit")]:
+                    if not sid:
+                        continue
+                    if not re.fullmatch(r"[A-Za-z0-9_-]{1,40}", sid):
+                        raise ValueError(f"purgatorio: {sid} isn't a scenario id")
+                    src = os.path.join(data_dir, "stories", sid)
+                    if not all(os.path.isfile(os.path.join(src, f)) for f in ("text.json", "effect.json")):
+                        missing_.append(sid)
+                        continue
+                    for f in ("text.json", "effect.json"):
+                        with open(os.path.join(src, f), encoding="utf-8-sig") as a:
+                            doc = json.load(a)          # a scene must be the game's own shape
+                        if not isinstance(doc.get("dataList"), list):
+                            raise ValueError(f"purgatorio: {sid}/{f} has no dataList")
+                        os.makedirs(os.path.join(out, "scenes", sid), exist_ok=True)
+                        with open(os.path.join(out, "scenes", sid, f), "w", encoding="utf-8") as b:
+                            json.dump(doc, b, ensure_ascii=False)
+                    scenes_.append(sid)
+            texts_ = purgatorio_texts(s["purgatorio"], fights_)
+            with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as f:
+                json.dump({"format": FORMAT, "kind": "stages", "skins": [key], "scenes": scenes_,
+                           "texts": [list(t) for t in texts_],
+                           "stages": stage_nodes(s["purgatorio"], fights_)}, f, indent=1)
+            notes_ = [f"{len(scenes_)} scenes"] + ([f"no story written yet for {', '.join(missing_)}"] if missing_ else [])
+            results[key] = (True, "; ".join([m for m in [msg] if m] + notes_))
+        except (OSError, ValueError, KeyError) as e:
+            shutil.rmtree(out, ignore_errors=True)
+            results[key] = (False, f"purgatorio: {e}")
         log(f"  {'ok  ' if results[key][0] else 'FAIL'} {key}: {results[key][1]}")
 
     # card pictures in a file of their own: built/<skin>.card

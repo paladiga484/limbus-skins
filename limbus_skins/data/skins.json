@@ -42,9 +42,9 @@
    "title": "The Queen of Hatred (Walpurgis Night) - Don Quixote",
    "pfp": "nishikujic-17",
    "pfp_box": [
-    960,
-    170,
-    370
+    580,
+    130,
+    420
    ]
   },
   "lin-daiyu": {
@@ -2610,7 +2610,7 @@
  "tints": {
   "greencliff": {
    "identity": 10701,
-   "becomes": "Greencliff: Heathcliff in a dirty green, a green mist drifting round him; S3 \"The Greenest Hunt\" turns him into a green Wild Hunt",
+   "becomes": "Greencliff: Heathcliff in green, every part of him - head, bat, shirt, legs - squeezed very thin; one still drawing for every motion (nothing clips), a green mist round him; S3 \"The Greenest Hunt\" turns him into a green Wild Hunt",
    "tint": {
     "hue": 84,
     "saturation": 0.5,
@@ -2797,7 +2797,13 @@
       "Fx_T_Shape_Aura_02"
      ]
     }
-   ]
+   ],
+   "stick": {
+    "head": 0.25,
+    "slim": 0.35,
+    "keep_head": true,
+    "still": true
+   }
   }
  },
  "identities": {
@@ -2908,9 +2914,9 @@
    "game_title": "Vespa",
    "pfp": "nishikujic-7",
    "pfp_box": [
-    630,
-    20,
-    240
+    880,
+    160,
+    200
    ]
   },
   "moses-id": {
@@ -2946,9 +2952,9 @@
    "game_title": "Ezra",
    "pfp": "nishikujic-7",
    "pfp_box": [
-    880,
-    160,
-    200
+    630,
+    20,
+    240
    ]
   },
   "greencliff-id": {
@@ -3006,7 +3012,7 @@
    "tested": false,
    "title": "Ayin, an identity of their own - Gregor",
    "name": "Ayin",
-   "dupe_of": "ayin"
+   "dupe_of": "ayin-gregor"
   },
   "malkuth-id": {
    "identity": 10393,
@@ -3878,16 +3884,25 @@
       "Damaged"
      ],
      "S1": [
-      "Mace_S9",
-      "Axe_S8"
+      "Revolver_S1",
+      "Revolver_S2",
+      "Gauntlet_S5",
+      "ShortSword_S7",
+      "Mace_S9"
      ],
      "S2": [
-      "Penetrate",
-      "LongSword_S4"
+      "LongSword_S3",
+      "LongSword_S4",
+      "Gauntlet_S6",
+      "Axe_S8",
+      "ShotGun_S11"
      ],
      "S3": [
-      "Hit",
-      "GreatSword_S10"
+      "GreatSword_S10",
+      "Durandal_S12",
+      "Durandal_S13",
+      "Durandal_S14",
+      "DualWield_S15"
      ]
     },
     "smear": [
@@ -6411,19 +6426,6 @@
    },
    "cover_art": "roland",
    "credit": "Black Silence Elite Redux by zhumo (art) and MVsir (program)",
-   "stats": {
-    "hp": 4000,
-    "speed": [
-     12,
-     15
-    ],
-    "resist": {
-     "SLASH": 0.25,
-     "PENETRATE": 0.25,
-     "HIT": 0.25
-    },
-    "def": 20
-   },
    "moves": {
     "1": {
      "lor_dice": 702001,
@@ -6759,7 +6761,40 @@
      "name": "Black Silence",
      "flavor": "Crystal Atelier · Evade 8-11"
     }
-   }
+   },
+   "black_coins": true,
+   "fixed_sp": -45,
+   "pfp": "roland-v1",
+   "pfp_box": [
+    40,
+    0,
+    420
+   ]
+  },
+  "black-silence-elite-redux-v2": {
+   "identity": 10152,
+   "base": 10115,
+   "folder": 10101,
+   "becomes": "Yi Sang as Roland, the Black Silence (Zhu Mo's second Roland: the mod's body and its own moves), with the Black Silence's skill icons, black coins and SP held at -45",
+   "tested": false,
+   "title": "Black Silence Elite Redux V2 - Yi Sang (mod by zhumo)",
+   "name": "Roland",
+   "game_title": "Black Silence\nElite Redux V2",
+   "own_body": true,
+   "mod": {
+    "folder": "black-silence-elite-redux-v2",
+    "body": "10115_YiSang_Index_FatherAppearance",
+    "icons": {
+     "01": "../black-silence-elite-redux/SpriteIcon/skill_26071009.png",
+     "02": "../black-silence-elite-redux/SpriteIcon/skill_26071007.png",
+     "03": "../black-silence-elite-redux/SpriteIcon/skill_26071004.png",
+     "04": "../black-silence-elite-redux/SpriteIcon/skill_26071015.png"
+    }
+   },
+   "credit": "Roland Skin Mod 290, zhumo",
+   "black_coins": true,
+   "fixed_sp": -45,
+   "own_skills": true
   },
   "faust-bari": {
    "identity": 10251,
@@ -6954,6 +6989,21 @@
    },
    "credit": "Bari Mod Main 43",
    "pfp": "bari"
+  },
+  "kurokumo-kumicho-gregor": {
+   "identity": 11251,
+   "base": 11213,
+   "becomes": "Gregor as an identity of its own (Gregor's slot): the Kurokumo Kumicho's body (the mod's), 11213's kit",
+   "tested": false,
+   "title": "Kurokumo Kumicho - Gregor (mod: 11213 KurokumoKumicho)",
+   "name": "Gregor",
+   "game_title": "Kurokumo Kumicho",
+   "own_body": true,
+   "mod": {
+    "folder": "kurokumo-kumicho",
+    "body": "11213_Gregor_AllenAppearance"
+   },
+   "credit": "11213 KurokumoKumicho mod (2026-11-27)"
   }
  },
  "kits": {
@@ -7076,7 +7126,7 @@
    "name": "Roland",
    "game_title": "The Black Silence"
   },
-  "ayin": {
+  "ayin-gregor": {
    "identity": 11201,
    "becomes": "Ayin: light, Cogito and the reset: Poise and Rupture; BROKEN on purpose: x1.6 HP, +3/+4 Speed, half damage taken, harder hits, double statuses",
    "tested": false,
@@ -7597,46 +7647,23 @@
    },
    "story": [
     {
-     "when": "start",
-     "picture": "forest"
-    },
-    {
-     "when": "half",
-     "unit": 98801,
-     "picture": "big"
-    },
-    {
-     "when": "half",
-     "unit": 98802,
-     "picture": "small"
-    },
-    {
-     "when": "half",
-     "unit": 98803,
-     "picture": "long"
-    },
-    {
      "when": "one",
      "unit": 98801,
-     "picture": "blinded"
+     "scene": "TW_BIG"
     },
     {
      "when": "one",
      "unit": 98802,
-     "picture": "shut"
+     "scene": "TW_SMALL"
     },
     {
      "when": "one",
      "unit": 98803,
-     "picture": "lowered"
+     "scene": "TW_LONG"
     },
     {
      "when": "fuse",
-     "picture": "red"
-    },
-    {
-     "when": "fuse",
-     "picture": "monster"
+     "scene": "TW_FUSE"
     }
    ],
    "kits": {
@@ -8233,7 +8260,8 @@
       "2": "NullThing_ver1_Hit01",
       "3": "NullThing_ver1_Meet"
      },
-     "skills_of": 11005
+     "skills_of": 11005,
+     "own": true
     },
     "98806": {
      "moves": {
@@ -8314,7 +8342,8 @@
       "2": "Nullthing_Attack2",
       "3": "Nullthing_Skill1_casting"
      },
-     "skills_of": 11005
+     "skills_of": 11005,
+     "own": true
     }
    },
    "bodies": {
@@ -8463,7 +8492,19 @@
    "enemy_names": {
     "98805": "Nothing There",
     "98806": "Nothing There"
-   }
+   },
+   "story": [
+    {
+     "when": "half",
+     "unit": 98805,
+     "scene": "NT_HALF"
+    },
+    {
+     "when": "one",
+     "unit": 98805,
+     "scene": "NT_FALL"
+    }
+   ]
   },
   "whitenight": {
    "title": "WhiteNight (EXP Luxcavation, the second of the last three stages' tabs, every day)",
@@ -8910,11 +8951,23 @@
    "enemy_names": {
     "98807": "WhiteNight",
     "98808": "Apostle"
-   }
+   },
+   "story": [
+    {
+     "when": "half",
+     "unit": 98807,
+     "scene": "WN_HALF"
+    },
+    {
+     "when": "one",
+     "unit": 98807,
+     "scene": "WN_FALL"
+    }
+   ]
   },
   "blue-reverberation": {
    "title": "The Blue Reverberation vs. the Black Silence (EXP Luxcavation, stage 15's tab, every day)",
-   "becomes": "EXP Luxcavation's stage 15 becomes Library of Ruina's Keter confrontation on the Library's Floor of History: Argalia, the Blue Reverberation, with Roland of Ruina fighting at your side; at his half the mask goes on - Twisted Argalia, the Black Silence beside you; Argalia dead, the Black Silence turns on you. Every line Ruina's own (the player's script, voices/announcer the player's own)",
+   "becomes": "EXP Luxcavation's stage 15 becomes Library of Ruina's last night on the Floor of General Works: Argalia, the Blue Reverberation; then Twisted Argalia; then Roland, the Black Silence, his gloves off. In Purgatorio's Canto IV the three are stages of their own, in Ruina's order: Argalia, the Black Silence's reception, the Third Encounter",
    "tested": false,
    "records": {
     "battle-exp-dungeon": {
@@ -8935,14 +8988,7 @@
          "Battle_Cp10_Enemy_1"
         ],
         "enemyPositionID": 251,
-        "allyPositionID": 252,
-        "assistantUnitList": [
-         {
-          "unitID": 400110,
-          "unitCount": 1,
-          "unitLevel": 63
-         }
-        ]
+        "allyPositionID": 252
        },
        {
         "battleMapInfo": {
@@ -8959,14 +9005,7 @@
          "Battle_Cp10_Enemy_1"
         ],
         "enemyPositionID": 251,
-        "allyPositionID": 252,
-        "assistantUnitList": [
-         {
-          "unitID": 400111,
-          "unitCount": 1,
-          "unitLevel": 63
-         }
-        ]
+        "allyPositionID": 252
        },
        {
         "battleMapInfo": {
@@ -9070,496 +9109,21 @@
       ],
       "maxActionSlotNum": 4
      }
-    },
-    "assistant": {
-     "400110": {
-      "=clone": 400010,
-      "appearance": "10130_RolandAppearance",
-      "unitScriptID": "=drop",
-      "passiveSet": "=drop",
-      "hp": {
-       "defaultStat": 400,
-       "incrementByLevel": 6
-      },
-      "minSpeedList": [
-       4
-      ],
-      "maxSpeedList": [
-       8
-      ],
-      "startActionSlotNumList": [
-       2
-      ],
-      "maxActionSlotNum": 2,
-      "attributeList": [
-       {
-        "skillId": 1013001,
-        "number": 0
-       },
-       {
-        "skillId": 1013002,
-        "number": 0
-       },
-       {
-        "skillId": 1013003,
-        "number": 0
-       }
-      ],
-      "defenseSkillIDList": [
-       1013004
-      ],
-      "patternList": [
-       {
-        "slotList": [
-         {
-          "skillParentList": [
-           {
-            "skillChildList": [
-             {
-              "skillID": 1013001,
-              "chance": 1
-             }
-            ],
-            "chance": 1
-           }
-          ]
-         },
-         {
-          "skillParentList": [
-           {
-            "skillChildList": [
-             {
-              "skillID": 1013002,
-              "chance": 1
-             }
-            ],
-            "chance": 1
-           }
-          ]
-         }
-        ]
-       },
-       {
-        "slotList": [
-         {
-          "skillParentList": [
-           {
-            "skillChildList": [
-             {
-              "skillID": 1013002,
-              "chance": 1
-             }
-            ],
-            "chance": 1
-           }
-          ]
-         },
-         {
-          "skillParentList": [
-           {
-            "skillChildList": [
-             {
-              "skillID": 1013003,
-              "chance": 1
-             }
-            ],
-            "chance": 1
-           }
-          ]
-         }
-        ]
-       },
-       {
-        "slotList": [
-         {
-          "skillParentList": [
-           {
-            "skillChildList": [
-             {
-              "skillID": 1013001,
-              "chance": 1
-             },
-             {
-              "skillID": 1013002,
-              "chance": 1
-             }
-            ],
-            "chance": 1
-           }
-          ]
-         },
-         {
-          "skillParentList": [
-           {
-            "skillChildList": [
-             {
-              "skillID": 1013003,
-              "chance": 1
-             }
-            ],
-            "chance": 1
-           }
-          ]
-         }
-        ]
-       }
-      ]
-     },
-     "400111": {
-      "=clone": 400010,
-      "appearance": "10151_RolandAppearance",
-      "unitScriptID": "=drop",
-      "passiveSet": "=drop",
-      "hp": {
-       "defaultStat": 600,
-       "incrementByLevel": 8
-      },
-      "minSpeedList": [
-       6
-      ],
-      "maxSpeedList": [
-       10
-      ],
-      "startActionSlotNumList": [
-       3
-      ],
-      "maxActionSlotNum": 3,
-      "attributeList": [
-       {
-        "skillId": 1015101,
-        "number": 0
-       },
-       {
-        "skillId": 1015102,
-        "number": 0
-       },
-       {
-        "skillId": 1015124,
-        "number": 0
-       },
-       {
-        "skillId": 1015125,
-        "number": 0
-       },
-       {
-        "skillId": 1015126,
-        "number": 0
-       },
-       {
-        "skillId": 1015127,
-        "number": 0
-       },
-       {
-        "skillId": 1015130,
-        "number": 0
-       }
-      ],
-      "defenseSkillIDList": [
-       1015104
-      ],
-      "patternList": [
-       {
-        "slotList": [
-         {
-          "skillParentList": [
-           {
-            "skillChildList": [
-             {
-              "skillID": 1015101,
-              "chance": 1
-             },
-             {
-              "skillID": 1015102,
-              "chance": 1
-             },
-             {
-              "skillID": 1015124,
-              "chance": 1
-             },
-             {
-              "skillID": 1015125,
-              "chance": 1
-             },
-             {
-              "skillID": 1015126,
-              "chance": 1
-             },
-             {
-              "skillID": 1015127,
-              "chance": 1
-             }
-            ],
-            "chance": 1
-           }
-          ]
-         },
-         {
-          "skillParentList": [
-           {
-            "skillChildList": [
-             {
-              "skillID": 1015101,
-              "chance": 1
-             },
-             {
-              "skillID": 1015102,
-              "chance": 1
-             },
-             {
-              "skillID": 1015124,
-              "chance": 1
-             },
-             {
-              "skillID": 1015125,
-              "chance": 1
-             },
-             {
-              "skillID": 1015126,
-              "chance": 1
-             },
-             {
-              "skillID": 1015127,
-              "chance": 1
-             }
-            ],
-            "chance": 1
-           }
-          ]
-         },
-         {
-          "skillParentList": [
-           {
-            "skillChildList": [
-             {
-              "skillID": 1015101,
-              "chance": 1
-             },
-             {
-              "skillID": 1015102,
-              "chance": 1
-             },
-             {
-              "skillID": 1015124,
-              "chance": 1
-             },
-             {
-              "skillID": 1015125,
-              "chance": 1
-             },
-             {
-              "skillID": 1015126,
-              "chance": 1
-             },
-             {
-              "skillID": 1015127,
-              "chance": 1
-             }
-            ],
-            "chance": 1
-           }
-          ]
-         }
-        ]
-       },
-       {
-        "slotList": [
-         {
-          "skillParentList": [
-           {
-            "skillChildList": [
-             {
-              "skillID": 1015101,
-              "chance": 1
-             },
-             {
-              "skillID": 1015102,
-              "chance": 1
-             },
-             {
-              "skillID": 1015124,
-              "chance": 1
-             },
-             {
-              "skillID": 1015125,
-              "chance": 1
-             },
-             {
-              "skillID": 1015126,
-              "chance": 1
-             },
-             {
-              "skillID": 1015127,
-              "chance": 1
-             }
-            ],
-            "chance": 1
-           }
-          ]
-         },
-         {
-          "skillParentList": [
-           {
-            "skillChildList": [
-             {
-              "skillID": 1015101,
-              "chance": 1
-             },
-             {
-              "skillID": 1015102,
-              "chance": 1
-             },
-             {
-              "skillID": 1015124,
-              "chance": 1
-             },
-             {
-              "skillID": 1015125,
-              "chance": 1
-             },
-             {
-              "skillID": 1015126,
-              "chance": 1
-             },
-             {
-              "skillID": 1015127,
-              "chance": 1
-             }
-            ],
-            "chance": 1
-           }
-          ]
-         },
-         {
-          "skillParentList": [
-           {
-            "skillChildList": [
-             {
-              "skillID": 1015101,
-              "chance": 1
-             },
-             {
-              "skillID": 1015102,
-              "chance": 1
-             },
-             {
-              "skillID": 1015124,
-              "chance": 1
-             },
-             {
-              "skillID": 1015125,
-              "chance": 1
-             },
-             {
-              "skillID": 1015126,
-              "chance": 1
-             },
-             {
-              "skillID": 1015127,
-              "chance": 1
-             }
-            ],
-            "chance": 1
-           }
-          ]
-         }
-        ]
-       },
-       {
-        "slotList": [
-         {
-          "skillParentList": [
-           {
-            "skillChildList": [
-             {
-              "skillID": 1015101,
-              "chance": 1
-             },
-             {
-              "skillID": 1015102,
-              "chance": 1
-             },
-             {
-              "skillID": 1015124,
-              "chance": 1
-             },
-             {
-              "skillID": 1015125,
-              "chance": 1
-             },
-             {
-              "skillID": 1015126,
-              "chance": 1
-             },
-             {
-              "skillID": 1015127,
-              "chance": 1
-             }
-            ],
-            "chance": 1
-           }
-          ]
-         },
-         {
-          "skillParentList": [
-           {
-            "skillChildList": [
-             {
-              "skillID": 1015101,
-              "chance": 1
-             },
-             {
-              "skillID": 1015102,
-              "chance": 1
-             },
-             {
-              "skillID": 1015124,
-              "chance": 1
-             },
-             {
-              "skillID": 1015125,
-              "chance": 1
-             },
-             {
-              "skillID": 1015126,
-              "chance": 1
-             },
-             {
-              "skillID": 1015127,
-              "chance": 1
-             }
-            ],
-            "chance": 1
-           }
-          ]
-         },
-         {
-          "skillParentList": [
-           {
-            "skillChildList": [
-             {
-              "skillID": 1015130,
-              "chance": 1
-             }
-            ],
-            "chance": 1
-           }
-          ]
-         }
-        ]
-       }
-      ]
-     }
     }
    },
    "kits": {
     "98810": {
-     "skills_of": 10630
+     "skills_of": 10630,
+     "own": true
     },
     "98811": {
-     "skills_of": 10630
+     "skills_of": 10630,
+     "own": true
     },
     "98812": {
-     "skills_of": 10151
+     "skills_of": 10151,
+     "own": true,
+     "black_coins": true
     }
    },
    "enemy_names": {
@@ -9571,6 +9135,1004 @@
     "request": "EnterExpDungeon",
     "dungeon": 15,
     "file": "blue-2.ogg"
+   },
+   "story": [
+    {
+     "when": "half",
+     "unit": 98810,
+     "scene": "BR_MASK"
+    },
+    {
+     "when": "one",
+     "unit": 98810,
+     "scene": "BR_OVERTURE"
+    },
+    {
+     "when": "one",
+     "unit": 98811,
+     "scene": "BR_TURN"
+    },
+    {
+     "when": "half",
+     "unit": 98812,
+     "scene": "BR_SILENCE"
+    }
+   ]
+  },
+  "ayin": {
+   "title": "Ayin (EXP Luxcavation, stage 19's tab, every day)",
+   "becomes": "EXP Luxcavation's stage 19 becomes Kether's last realization from Library of Ruina's Ayin stage mod: five phases - Abel, Abram, X, Adam, Ayin - each in the mod's own sprites, with its own skills named for the mod's combat pages (burning as it attacks), its own sins, resistances and status; nothing borrowed from the game's units",
+   "tested": false,
+   "records": {
+    "battle-exp-dungeon": {
+     "19": {
+      "waveList": [
+       {
+        "battleMapInfo": {
+         "mapName": "Cp4_AdaptedLobotomy2",
+         "mapSize": 34
+        },
+        "unitList": [
+         {
+          "unitID": 98820,
+          "unitCount": 1,
+          "unitLevel": 63
+         }
+        ],
+        "bgmList": [
+         "Battle_Cp10_Enemy_1"
+        ],
+        "enemyPositionID": 251,
+        "allyPositionID": 252
+       },
+       {
+        "battleMapInfo": {
+         "mapName": "Cp4_AdaptedLobotomy2",
+         "mapSize": 34
+        },
+        "unitList": [
+         {
+          "unitID": 98821,
+          "unitCount": 1,
+          "unitLevel": 63
+         }
+        ],
+        "bgmList": [
+         "Battle_Cp10_Enemy_1"
+        ],
+        "enemyPositionID": 251,
+        "allyPositionID": 252
+       },
+       {
+        "battleMapInfo": {
+         "mapName": "Cp4_AdaptedLobotomy2",
+         "mapSize": 34
+        },
+        "unitList": [
+         {
+          "unitID": 98822,
+          "unitCount": 1,
+          "unitLevel": 63
+         }
+        ],
+        "bgmList": [
+         "Battle_Cp10_Enemy_1"
+        ],
+        "enemyPositionID": 251,
+        "allyPositionID": 252
+       },
+       {
+        "battleMapInfo": {
+         "mapName": "Cp4_AdaptedLobotomy2",
+         "mapSize": 34
+        },
+        "unitList": [
+         {
+          "unitID": 98823,
+          "unitCount": 1,
+          "unitLevel": 63
+         }
+        ],
+        "bgmList": [
+         "Battle_Cp10_Enemy_1"
+        ],
+        "enemyPositionID": 251,
+        "allyPositionID": 252
+       },
+       {
+        "battleMapInfo": {
+         "mapName": "Cp4_AdaptedLobotomy2",
+         "mapSize": 34
+        },
+        "unitList": [
+         {
+          "unitID": 98824,
+          "unitCount": 1,
+          "unitLevel": 63
+         }
+        ],
+        "bgmList": [
+         "Battle_Cp10_Enemy_1"
+        ],
+        "enemyPositionID": 251,
+        "allyPositionID": 252
+       }
+      ],
+      "stageScriptList": [
+       "Refill"
+      ],
+      "participantInfo": {
+       "min": 1,
+       "max": 7
+      }
+     }
+    },
+    "enemy": {
+     "98820": {
+      "=clone": 90143,
+      "hp": {
+       "defaultStat": 700,
+       "incrementByLevel": 17
+      },
+      "minSpeedList": [
+       5
+      ],
+      "maxSpeedList": [
+       8
+      ],
+      "startActionSlotNumList": [
+       2,
+       2,
+       3
+      ],
+      "maxActionSlotNum": 3,
+      "appearance": "98820_AyinAbelAppearance"
+     },
+     "98821": {
+      "=clone": 90143,
+      "hp": {
+       "defaultStat": 900,
+       "incrementByLevel": 22
+      },
+      "minSpeedList": [
+       5
+      ],
+      "maxSpeedList": [
+       9
+      ],
+      "startActionSlotNumList": [
+       2,
+       3,
+       3
+      ],
+      "maxActionSlotNum": 3,
+      "appearance": "98821_AyinAbramAppearance"
+     },
+     "98822": {
+      "=clone": 90143,
+      "hp": {
+       "defaultStat": 1100,
+       "incrementByLevel": 27
+      },
+      "minSpeedList": [
+       6
+      ],
+      "maxSpeedList": [
+       9
+      ],
+      "startActionSlotNumList": [
+       3,
+       3,
+       3
+      ],
+      "maxActionSlotNum": 3,
+      "appearance": "98822_AyinXAppearance"
+     },
+     "98823": {
+      "=clone": 90143,
+      "hp": {
+       "defaultStat": 1400,
+       "incrementByLevel": 34
+      },
+      "minSpeedList": [
+       6
+      ],
+      "maxSpeedList": [
+       10
+      ],
+      "startActionSlotNumList": [
+       3,
+       3,
+       4
+      ],
+      "maxActionSlotNum": 4,
+      "appearance": "98823_AyinAdamAppearance"
+     },
+     "98824": {
+      "=clone": 90143,
+      "hp": {
+       "defaultStat": 1800,
+       "incrementByLevel": 45
+      },
+      "minSpeedList": [
+       7
+      ],
+      "maxSpeedList": [
+       10
+      ],
+      "startActionSlotNumList": [
+       3,
+       4,
+       4
+      ],
+      "maxActionSlotNum": 4,
+      "appearance": "98824_AyinAppearance"
+     }
+    },
+    "exp-dungeon": {
+     "19": {
+      "daysofweek": [
+       "MON",
+       "TUE",
+       "WED",
+       "THU",
+       "FRI",
+       "SAT",
+       "SUN"
+      ],
+      "uiConfig.tabLabel": "AYIN"
+     }
+    }
+   },
+   "kits": {
+    "98820": {
+     "moves": {
+      "1": {
+       "attributeType": "INDIGO",
+       "atkType": "SLASH",
+       "defaultValue": 6,
+       "coins": [
+        4,
+        4
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Laceration",
+         "stack": 2,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "2": {
+       "attributeType": "VIOLET",
+       "atkType": "PENETRATE",
+       "defaultValue": 7,
+       "coins": [
+        4,
+        4,
+        4,
+        4
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Laceration",
+         "stack": 1,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "3": {
+       "attributeType": "AZURE",
+       "atkType": "PENETRATE",
+       "defaultValue": 10,
+       "coins": [
+        6,
+        6,
+        6
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Sinking",
+         "stack": 3,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "onUse": [
+        {
+         "buffKeyword": "AttackDmgUp",
+         "stack": 2,
+         "activeRound": 0,
+         "target": "Self"
+        }
+       ]
+      }
+     },
+     "texts": {
+      "1": {
+       "name": "The Show You Want to See"
+      },
+      "2": {
+       "name": "The Show You Want to See"
+      },
+      "3": {
+       "name": "Ending in Tragedy"
+      }
+     },
+     "pages": {
+      "1": "Ayin_Ayin01",
+      "2": "Ayin_Ayin01",
+      "3": "Ayin_Ayin02"
+     },
+     "skills_of": 11005,
+     "own": true,
+     "resist": {
+      "SLASH": 1.2,
+      "INDIGO": 0.7
+     }
+    },
+    "98821": {
+     "moves": {
+      "1": {
+       "attributeType": "AZURE",
+       "atkType": "PENETRATE",
+       "defaultValue": 6,
+       "coins": [
+        4,
+        4
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Sinking",
+         "stack": 2,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "2": {
+       "attributeType": "AZURE",
+       "atkType": "HIT",
+       "defaultValue": 6,
+       "coins": [
+        4,
+        4,
+        4,
+        4
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Sinking",
+         "stack": 1,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "3": {
+       "attributeType": "SHAMROCK",
+       "atkType": "HIT",
+       "defaultValue": 10,
+       "coins": [
+        6,
+        6,
+        6
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Sinking",
+         "stack": 4,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "onUse": [
+        {
+         "buffKeyword": "AttackDmgUp",
+         "stack": 2,
+         "activeRound": 0,
+         "target": "Self"
+        }
+       ]
+      }
+     },
+     "texts": {
+      "1": {
+       "name": "Colliding"
+      },
+      "2": {
+       "name": "Wailing"
+      },
+      "3": {
+       "name": "Ocean of Colors"
+      }
+     },
+     "pages": {
+      "1": "Ayin_Ayin22",
+      "2": "Ayin_Ayin23",
+      "3": "Ayin_Ayin26"
+     },
+     "skills_of": 11005,
+     "own": true,
+     "resist": {
+      "HIT": 1.2,
+      "AZURE": 0.6
+     }
+    },
+    "98822": {
+     "moves": {
+      "1": {
+       "attributeType": "VIOLET",
+       "atkType": "SLASH",
+       "defaultValue": 7,
+       "coins": [
+        5,
+        5
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Burst",
+         "stack": 2,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "2": {
+       "attributeType": "VIOLET",
+       "atkType": "PENETRATE",
+       "defaultValue": 7,
+       "coins": [
+        5,
+        5,
+        5,
+        5
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Burst",
+         "stack": 1,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "3": {
+       "attributeType": "CRIMSON",
+       "atkType": "PENETRATE",
+       "defaultValue": 11,
+       "coins": [
+        7,
+        7,
+        7
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Burst",
+         "stack": 4,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "onUse": [
+        {
+         "buffKeyword": "AttackDmgUp",
+         "stack": 2,
+         "activeRound": 0,
+         "target": "Self"
+        }
+       ]
+      }
+     },
+     "texts": {
+      "1": {
+       "name": "[CENSORED]"
+      },
+      "2": {
+       "name": "[CENSORED]"
+      },
+      "3": {
+       "name": "[CENSORED]"
+      }
+     },
+     "pages": {
+      "1": "Ayin_Ayin28",
+      "2": "Ayin_Ayin27",
+      "3": "Ayin_Ayin29"
+     },
+     "skills_of": 11005,
+     "own": true,
+     "resist": {
+      "PENETRATE": 0.8,
+      "VIOLET": 0.5,
+      "CRIMSON": 1.3
+     }
+    },
+    "98823": {
+     "moves": {
+      "1": {
+       "attributeType": "AMBER",
+       "atkType": "SLASH",
+       "defaultValue": 7,
+       "coins": [
+        5,
+        5
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Vibration",
+         "stack": 2,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "2": {
+       "attributeType": "AMBER",
+       "atkType": "PENETRATE",
+       "defaultValue": 8,
+       "coins": [
+        5,
+        5,
+        5,
+        5
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Vibration",
+         "stack": 1,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "3": {
+       "attributeType": "SCARLET",
+       "atkType": "HIT",
+       "defaultValue": 12,
+       "coins": [
+        7,
+        7,
+        7
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Combustion",
+         "stack": 4,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "onUse": [
+        {
+         "buffKeyword": "AttackDmgUp",
+         "stack": 2,
+         "activeRound": 0,
+         "target": "Self"
+        }
+       ]
+      }
+     },
+     "texts": {
+      "1": {
+       "name": "Paradise Lost"
+      },
+      "2": {
+       "name": "Submit to Me"
+      },
+      "3": {
+       "name": "I am thy Saviour"
+      }
+     },
+     "pages": {
+      "1": "Ayin_AyinWhiteNight2",
+      "2": "Ayin_AyinWhiteNight4",
+      "3": "Ayin_AyinWhiteNight3"
+     },
+     "skills_of": 11005,
+     "own": true,
+     "resist": {
+      "AMBER": 0.5,
+      "SCARLET": 0.7,
+      "HIT": 1.3
+     }
+    },
+    "98824": {
+     "moves": {
+      "1": {
+       "attributeType": "INDIGO",
+       "atkType": "SLASH",
+       "defaultValue": 8,
+       "coins": [
+        5,
+        5
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Laceration",
+         "stack": 3,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "2": {
+       "attributeType": "CRIMSON",
+       "atkType": "PENETRATE",
+       "defaultValue": 8,
+       "coins": [
+        5,
+        5,
+        5,
+        5
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Burst",
+         "stack": 2,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "3": {
+       "attributeType": "INDIGO",
+       "atkType": "HIT",
+       "defaultValue": 13,
+       "coins": [
+        8,
+        8,
+        8
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Combustion",
+         "stack": 5,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "onUse": [
+        {
+         "buffKeyword": "AttackDmgUp",
+         "stack": 2,
+         "activeRound": 0,
+         "target": "Self"
+        }
+       ]
+      }
+     },
+     "texts": {
+      "1": {
+       "name": "Scenario"
+      },
+      "2": {
+       "name": "Crime"
+      },
+      "3": {
+       "name": "Eden"
+      }
+     },
+     "pages": {
+      "1": "Ayin_Ayin01",
+      "2": "Ayin_OneGod1",
+      "3": "Ayin_AyinWhiteNight5"
+     },
+     "skills_of": 11005,
+     "own": true,
+     "resist": {
+      "INDIGO": 0.5,
+      "CRIMSON": 0.8
+     }
+    }
+   },
+   "bodies": {
+    "98820_AyinAbelAppearance": {
+     "name": "Abel",
+     "donor": "11005_Sinclair_NCorpAppearance",
+     "fallback": "90143_TCorp_EliteAppearance",
+     "lor": {
+      "bundle": "mod",
+      "prefab": "ayin-1",
+      "smear": [
+       "move",
+       "S1",
+       "S2",
+       "S3"
+      ],
+      "idle_time": 2.4,
+      "map": {
+       "idle": [
+        "Default"
+       ],
+       "move": [
+        "Move"
+       ],
+       "gud": [
+        "Guard"
+       ],
+       "miss": [
+        "Evade"
+       ],
+       "dmg": [
+        "Damaged"
+       ],
+       "dead": [
+        "Damaged"
+       ],
+       "S1": [
+        "Slash"
+       ],
+       "S2": [
+        "Penetrate"
+       ],
+       "S3": [
+        "Hit"
+       ]
+      },
+      "measure": "figure"
+     },
+     "boss": true,
+     "sins": {
+      "S1": "INDIGO",
+      "S2": "VIOLET",
+      "S3": "AZURE"
+     }
+    },
+    "98821_AyinAbramAppearance": {
+     "name": "Abram",
+     "donor": "11005_Sinclair_NCorpAppearance",
+     "fallback": "90143_TCorp_EliteAppearance",
+     "lor": {
+      "bundle": "mod",
+      "prefab": "ayin-2",
+      "smear": [
+       "move",
+       "S1",
+       "S2",
+       "S3"
+      ],
+      "idle_time": 2.4,
+      "map": {
+       "idle": [
+        "Default"
+       ],
+       "move": [
+        "Move"
+       ],
+       "gud": [
+        "Guard"
+       ],
+       "miss": [
+        "Evade"
+       ],
+       "dmg": [
+        "Damaged"
+       ],
+       "dead": [
+        "Damaged"
+       ],
+       "S1": [
+        "Slash"
+       ],
+       "S2": [
+        "Penetrate"
+       ],
+       "S3": [
+        "Hit"
+       ]
+      },
+      "measure": "figure"
+     },
+     "boss": true,
+     "sins": {
+      "S1": "AZURE",
+      "S2": "AZURE",
+      "S3": "SHAMROCK"
+     }
+    },
+    "98822_AyinXAppearance": {
+     "name": "X",
+     "donor": "11005_Sinclair_NCorpAppearance",
+     "fallback": "90143_TCorp_EliteAppearance",
+     "lor": {
+      "bundle": "mod",
+      "prefab": "ayin-3",
+      "smear": [
+       "move",
+       "S1",
+       "S2",
+       "S3"
+      ],
+      "idle_time": 2.4,
+      "map": {
+       "idle": [
+        "Default"
+       ],
+       "move": [
+        "Move"
+       ],
+       "gud": [
+        "Guard"
+       ],
+       "miss": [
+        "Evade"
+       ],
+       "dmg": [
+        "Damaged"
+       ],
+       "dead": [
+        "Damaged"
+       ],
+       "S1": [
+        "Slash"
+       ],
+       "S2": [
+        "S1"
+       ],
+       "S3": [
+        "S2"
+       ]
+      },
+      "measure": "figure"
+     },
+     "boss": true,
+     "sins": {
+      "S1": "VIOLET",
+      "S2": "VIOLET",
+      "S3": "CRIMSON"
+     }
+    },
+    "98823_AyinAdamAppearance": {
+     "name": "Adam",
+     "donor": "11005_Sinclair_NCorpAppearance",
+     "fallback": "90143_TCorp_EliteAppearance",
+     "lor": {
+      "bundle": "mod",
+      "prefab": "ayin-4",
+      "smear": [
+       "move",
+       "S1",
+       "S2",
+       "S3"
+      ],
+      "idle_time": 2.4,
+      "map": {
+       "idle": [
+        "Default"
+       ],
+       "move": [
+        "Move"
+       ],
+       "gud": [
+        "Guard"
+       ],
+       "miss": [
+        "Evade"
+       ],
+       "dmg": [
+        "Damaged"
+       ],
+       "dead": [
+        "Damaged"
+       ],
+       "S1": [
+        "Slash"
+       ],
+       "S2": [
+        "Penetrate"
+       ],
+       "S3": [
+        "Fire"
+       ]
+      },
+      "measure": "figure"
+     },
+     "boss": true,
+     "sins": {
+      "S1": "AMBER",
+      "S2": "AMBER",
+      "S3": "SCARLET"
+     }
+    },
+    "98824_AyinAppearance": {
+     "name": "Ayin",
+     "donor": "11005_Sinclair_NCorpAppearance",
+     "fallback": "90143_TCorp_EliteAppearance",
+     "lor": {
+      "bundle": "mod",
+      "prefab": "ayin-5",
+      "smear": [
+       "move",
+       "S1",
+       "S2",
+       "S3"
+      ],
+      "idle_time": 2.4,
+      "map": {
+       "idle": [
+        "Default"
+       ],
+       "move": [
+        "Move"
+       ],
+       "gud": [
+        "Guard"
+       ],
+       "miss": [
+        "Evade"
+       ],
+       "dmg": [
+        "Damaged"
+       ],
+       "dead": [
+        "Damaged"
+       ],
+       "S1": [
+        "Slash"
+       ],
+       "S2": [
+        "Penetrate"
+       ],
+       "S3": [
+        "Fire"
+       ]
+      },
+      "measure": "figure"
+     },
+     "boss": true,
+     "sins": {
+      "S1": "INDIGO",
+      "S2": "CRIMSON",
+      "S3": "INDIGO"
+     }
+    }
+   },
+   "enemy_names": {
+    "98820": "Abel",
+    "98821": "Abram",
+    "98822": "X",
+    "98823": "Adam",
+    "98824": "Ayin"
+   },
+   "credit": "Kether Final Realization - Ayin (Library of Ruina workshop 2884559316)",
+   "story": [
+    {
+     "when": "one",
+     "unit": 98820,
+     "scene": "AY_1"
+    },
+    {
+     "when": "one",
+     "unit": 98821,
+     "scene": "AY_2"
+    },
+    {
+     "when": "one",
+     "unit": 98822,
+     "scene": "AY_3"
+    },
+    {
+     "when": "one",
+     "unit": 98823,
+     "scene": "AY_4"
+    },
+    {
+     "when": "half",
+     "unit": 98824,
+     "scene": "AY_5"
+    }
+   ],
+   "music": {
+    "request": "EnterExpDungeon",
+    "dungeon": 19,
+    "file": "twilight-1.ogg",
+    "second": {
+     "file": "twilight-2.ogg",
+     "at": 182000
+    }
    }
   }
  },
@@ -9616,6 +10178,150 @@
      }
     }
    }
+  },
+  "purgatorio": {
+   "title": "Purgatorio - a part of the map of its own, beside Inferno",
+   "becomes": "The Drive's map gets Purgatorio (Part 2), made of Cantos as Inferno is - one per custom fight - each stage opened and closed by a story the game's own story player plays (backgrounds, the skip button, characters in their places)",
+   "tested": false,
+   "purgatorio": {
+    "part": 2,
+    "region": "p",
+    "title": "Purgatorio",
+    "cantos": [
+     {
+      "subchapter": 201,
+      "number": "1",
+      "company": "The Library",
+      "area": "The Black Forest",
+      "chapter": "Canto I",
+      "chapterNumber": "01",
+      "chaptertitle": "Twilight",
+      "timeline": "???",
+      "stages": [
+       {
+        "fight": "twilight",
+        "node": 20101,
+        "enter": "PG201A",
+        "exit": "PG201B",
+        "title": "Twilight",
+        "place": "The Black Forest",
+        "desc": "Three birds, one forest, and a lamp that never goes out."
+       }
+      ]
+     },
+     {
+      "subchapter": 202,
+      "number": "2",
+      "company": "The Library",
+      "area": "A floor of skins",
+      "chapter": "Canto II",
+      "chapterNumber": "02",
+      "chaptertitle": "Nothing There",
+      "timeline": "???",
+      "stages": [
+       {
+        "fight": "nothing-there",
+        "node": 20201,
+        "enter": "PG202A",
+        "exit": "PG202B",
+        "title": "Nothing There",
+        "place": "A floor of skins",
+        "desc": "It wears the faces of the ones it met. It wants yours."
+       }
+      ]
+     },
+     {
+      "subchapter": 203,
+      "number": "3",
+      "company": "The Library",
+      "area": "A floor of light",
+      "chapter": "Canto III",
+      "chapterNumber": "03",
+      "chaptertitle": "WhiteNight",
+      "timeline": "???",
+      "stages": [
+       {
+        "fight": "whitenight",
+        "node": 20301,
+        "enter": "PG203A",
+        "exit": "PG203B",
+        "title": "WhiteNight",
+        "place": "A floor of light",
+        "desc": "Twelve apostles and a halo. Someone is still praying."
+       }
+      ]
+     },
+     {
+      "subchapter": 204,
+      "number": "4",
+      "company": "The Library",
+      "area": "Floor of General Works",
+      "chapter": "Canto IV",
+      "chapterNumber": "04",
+      "chaptertitle": "The Blue Reverberation",
+      "timeline": "???",
+      "stages": [
+       {
+        "fight": "blue-reverberation",
+        "node": 20401,
+        "waves": [
+         0
+        ],
+        "enter": "PG204A",
+        "exit": "PG204B",
+        "title": "The Blue Reverberation",
+        "place": "Floor of General Works",
+        "desc": "The conductor came for the Library's Light, and for the man still wearing those gloves."
+       },
+       {
+        "fight": "blue-reverberation",
+        "node": 20402,
+        "waves": [
+         2
+        ],
+        "enter": "PG204C",
+        "exit": "PG204D",
+        "title": "The Black Silence",
+        "place": "Library Entrance",
+        "desc": "The Light is reclaimed. Now the servant asks for his own fair price."
+       },
+       {
+        "fight": "blue-reverberation",
+        "node": 20403,
+        "waves": [
+         1
+        ],
+        "enter": "PG204E",
+        "exit": "PG204F",
+        "title": "The Third Encounter",
+        "place": "Floor of General Works",
+        "desc": "The Ensemble returns in new forms, and asks to conduct the finale."
+       }
+      ]
+     },
+     {
+      "subchapter": 205,
+      "number": "5",
+      "company": "The Library",
+      "area": "Where the Library ends",
+      "chapter": "Canto V",
+      "chapterNumber": "05",
+      "chaptertitle": "Ayin",
+      "timeline": "???",
+      "stages": [
+       {
+        "fight": "ayin",
+        "node": 20501,
+        "enter": "PG205A",
+        "exit": "PG205B",
+        "title": "Ayin",
+        "place": "Where the Library ends",
+        "desc": "Every floor burning at once. Angela came anyway."
+       }
+      ]
+     }
+    ]
+   }
   }
  },
  "pfps": {
@@ -9643,14 +10349,6 @@
     420
    ]
   },
-  "10913": {
-   "pfp": "nishikujic-17",
-   "pfp_box": [
-    580,
-    130,
-    420
-   ]
-  },
   "11114": {
    "pfp": "nishikujic-14",
    "pfp_box": [
@@ -9658,6 +10356,175 @@
     120,
     380
    ]
+  },
+  "10312": {
+   "pfp": "nishikujic-17",
+   "pfp_box": [
+    960,
+    170,
+    370
+   ]
+  }
+ },
+ "standings": {
+  "pg_angela": {
+   "name": "Angela",
+   "nick": "The Librarian",
+   "file": "angela.png",
+   "color": "#4a7fb5",
+   "height": 1100,
+   "head": [
+    0,
+    560
+   ],
+   "bottom": 0,
+   "side": ""
+  },
+  "pg_roland": {
+   "name": "Roland",
+   "nick": "The Black Silence",
+   "file": "roland-1.png",
+   "color": "#3c3c3c",
+   "height": 1100,
+   "head": [
+    0,
+    560
+   ],
+   "bottom": 0,
+   "side": "left"
+  },
+  "pg_argalia": {
+   "name": "Argalia",
+   "nick": "The Blue Reverberation",
+   "file": "argalia.png",
+   "color": "#3d5aa8",
+   "height": 600,
+   "head": [
+    0,
+    300
+   ],
+   "bottom": 300,
+   "side": "left"
+  },
+  "pg_argalia_twisted": {
+   "name": "Argalia",
+   "nick": "The Blue Reverberation",
+   "file": "D_argalia.png",
+   "color": "#2a3f7a",
+   "height": 600,
+   "head": [
+    0,
+    300
+   ],
+   "bottom": 300,
+   "side": ""
+  },
+  "pg_ayin_abel": {
+   "name": "Abel",
+   "nick": "Poor Screenwriter's Note",
+   "file": "ayin-1.png",
+   "color": "#b8b8b8",
+   "height": 1100,
+   "head": [
+    0,
+    560
+   ],
+   "bottom": 0,
+   "side": "left"
+  },
+  "pg_ayin_abram": {
+   "name": "Abram",
+   "nick": "The Dreaming Current",
+   "file": "ayin-2.png",
+   "color": "#6f9fc0",
+   "height": 1100,
+   "head": [
+    0,
+    560
+   ],
+   "bottom": 0,
+   "side": "left"
+  },
+  "pg_ayin_x": {
+   "name": "X",
+   "nick": "[CENSORED]",
+   "file": "ayin-3.png",
+   "color": "#7a2a3a",
+   "height": 1100,
+   "head": [
+    0,
+    560
+   ],
+   "bottom": 0,
+   "side": "left"
+  },
+  "pg_ayin_adam": {
+   "name": "Adam",
+   "nick": "WhiteNight",
+   "file": "ayin-4.png",
+   "color": "#e0d6a0",
+   "height": 1100,
+   "head": [
+    0,
+    560
+   ],
+   "bottom": 0,
+   "side": "left"
+  },
+  "pg_ayin": {
+   "name": "Ayin",
+   "nick": "???",
+   "file": "ayin-1.png",
+   "color": "#d8d8d8",
+   "height": 1100,
+   "head": [
+    0,
+    560
+   ],
+   "bottom": 0,
+   "side": "left"
+  }
+ },
+ "backgrounds": {
+  "black-silence": {
+   "_comment": "Library of Ruina's own chapter 7 art (Roland vs. Argalia, his reception): the scripts name the picture itself",
+   "scenes": [
+    "BR_",
+    "PG204"
+   ],
+   "map": {
+    "ch7_Black_1": "ch7_Black_1.png",
+    "ch7_Black_2": "ch7_Black_2.png",
+    "ch7_Black_3": "ch7_Black_3.png",
+    "ch7_Black_End_1": "ch7_Black_End_1.png",
+    "ch7_Black_End_1_0": "ch7_Black_End_1_0.png",
+    "ch7_Black_End_2_1": "ch7_Black_End_2_1.png",
+    "ch7_Black_End_2_2": "ch7_Black_End_2_2.png",
+    "ch7_Black_End_2_3": "ch7_Black_End_2_3.png",
+    "ch7_Black_End_3": "ch7_Black_End_3.png",
+    "ch7_Black_End_3_1": "ch7_Black_End_3_1.png",
+    "ch7_Black_End_3_2": "ch7_Black_End_3_2.png",
+    "ch7_Blue_3_1": "ch7_Blue_3_1.png",
+    "ch7_Blue_3_2": "ch7_Blue_3_2.png",
+    "ch7_Blue_3_3": "ch7_Blue_3_3.png",
+    "ch7_Blue_3_4": "ch7_Blue_3_4.png"
+   }
+  },
+  "keter": {
+   "scenes": [
+    "AY_",
+    "PG205"
+   ],
+   "default": "ch8_Keter_0.png",
+   "map": {
+    "story_floor of history": "ch8_Keter_0.png",
+    "white": "ch8_Keter_1.png",
+    "blackbg": "ch8_Keter_2.png",
+    "Dark_Forest": "ch8_Keter_3.png",
+    "story_lobotomy_lastF": "ch8_Keter_4.png",
+    "story_lobotomy_dungeon": "ch8_Keter_5.png",
+    "story_Carmen": "ch8_Keter_6.png"
+   }
   }
  }
 }

@@ -29,9 +29,10 @@ def colorize(img, spec, pma=False):
 
 
 def _frame_rects(env, ids):
-    """{page path_id: [(kind, (x, y, w, h) bottom-up, packing turn)]}: where each of the body's own
-    frames (not its effect sprites) sits on a page - its own copy and its atlas's. A copy turned
-    90 degrees in its atlas is left out."""
+    """{page path_id: [(kind, (x, y, w, h) bottom-up, packing turn, pivot x, pivot y)]}: where each
+    of the body's own frames (not its effect sprites) sits on a page - its own copy and its atlas's -
+    and where its pivot (the point the game stands it on) falls in that rect, in pixels from its
+    left and from its bottom, as the sprite is drawn. A copy turned 90 degrees in its atlas is left out."""
     from .repaint import fx_like, kind_of
     amap = {}
     for o in env.objects:
@@ -54,9 +55,13 @@ def _frame_rects(env, ids):
             r = rd["textureRect"]
             rect = (round(r["x"]), round(r["y"]), round(r["width"]), round(r["height"]))
             page = rd["texture"]["m_PathID"]
+            off = rd.get("textureRectOffset") or {}
+            px = t["m_Pivot"]["x"] * t["m_Rect"]["width"] - off.get("x", 0)
+            py = t["m_Pivot"]["y"] * t["m_Rect"]["height"] - off.get("y", 0)
             if rect[2] > 0 and rect[3] > 0 and (page, rect) not in seen:
                 seen.add((page, rect))
-                out.setdefault(page, []).append((kind, rect, turn))
+                out.setdefault(page, []).append((kind, rect, turn, max(0.0, min(float(rect[2]), px)),
+                                                 max(0.0, min(float(rect[3]), py))))
     return out
 
 
@@ -86,7 +91,7 @@ def stick_pages(env, ids, spec, prepare=None):
         images = {pid: prepare(pid, img) for pid, img in images.items()}
     stand = 0
     for pid, items in rects.items():
-        for kind, rect, turn in items:
+        for kind, rect, turn, _, _ in items:
             if kind == "idle":
                 box = _turn(images[pid].crop(_crop(images[pid], rect)), turn).getchannel("A").getbbox()
                 if box:
@@ -97,14 +102,123 @@ def stick_pages(env, ids, spec, prepare=None):
     color = tuple(spec.get("color", (60, 60, 60)))
     lower = tuple(spec["lower"]) if spec.get("lower") else None
     skip = spec.get("skip", 0.12) * stand
+    def upright_pivot(rect, turn, px, py):
+        """The pivot as the upright picture has it: (x from its left, y from its top)."""
+        if FLIPS.get(turn) in ("FLIP_LEFT_RIGHT", "ROTATE_180"):
+            px = rect[2] - px
+        top = rect[3] - py
+        if FLIPS.get(turn) in ("FLIP_TOP_BOTTOM", "ROTATE_180"):
+            top = py
+        return px, top
+
+    def drawn(upright, px, art=None):
+        return stick.stickify(upright, head, width, color, skip, lower, spec.get("hip", 0.5), art,
+                              spec.get("slim"), px, bool(spec.get("keep_head")), spec.get("fill"))
+
+    if spec.get("still"):
+        # one drawing for every motion (Greencliff: "he doesn't need to be really animated"): the
+        # idle drawing, made over once, stood on each frame's own pivot - no swing to cut apart
+        pid0, (kind0, rect0, turn0, px0, py0) = next((p, it) for p, its in rects.items() for it in its if it[0] == "idle")
+        box0 = _crop(images[pid0], rect0)
+        fx0, fy0 = upright_pivot(rect0, turn0, px0, py0)
+        fig = drawn(_turn(images[pid0].crop(box0), turn0), fx0)
+        bb = fig.getchannel("A").getbbox()
+        if not bb:
+            raise ValueError("stick: the idle drawing came out empty")
+        piece, dx, dy = fig.crop(bb), bb[0] - fx0, bb[1] - fy0
+        from PIL import Image
+        for pid, items in rects.items():
+            img = images[pid]
+            for _, rect, turn, px, py in items:
+                box = _crop(img, rect)
+                fx, fy = upright_pivot(rect, turn, px, py)
+                canvas = Image.new("RGBA", (rect[2], rect[3]), (0, 0, 0, 0))
+                canvas.paste(piece, (round(fx + dx), round(fy + dy)), piece)
+                img.paste(_turn(canvas, turn), box[:2])         # the frame's old drawing goes
+        return images
     for pid, items in rects.items():
         img = images[pid]
-        for _, rect, turn in items:
+        for _, rect, turn, px, py in items:
             box = _crop(img, rect)
             upright = _turn(img.crop(box), turn)
+            fx, _ = upright_pivot(rect, turn, px, py)
             art = _turn(stock[pid].crop(box), turn) if pid in stock else None
-            img.paste(_turn(stick.stickify(upright, head, width, color, skip, lower, spec.get("hip", 0.5), art), turn), box[:2])
+            img.paste(_turn(drawn(upright, fx, art), turn), box[:2])
     return images
+
+
+def islands_off(img, share=0.02):
+    """img with every separate speck smaller than `share` of its drawn pixels taken out (a sliver of
+    a neighbouring drawing, a crumb the squeeze left)."""
+    from PIL import Image
+    a = img.getchannel("A")
+    w, h = a.size
+    k = max(1, max(w, h) // 160)                        # found at a low resolution, cut at the full one
+    low = a.resize((max(1, w // k), max(1, h // k)), Image.BILINEAR).load()
+    lw, lh = max(1, w // k), max(1, h // k)
+    on = {(x, y) for y in range(lh) for x in range(lw) if low[x, y] > 20}
+    blobs, left = [], set(on)
+    while left:
+        seed = left.pop()
+        blob, todo = {seed}, [seed]
+        while todo:
+            x, y = todo.pop()
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    q = (x + dx, y + dy)
+                    if q in left:
+                        left.discard(q)
+                        blob.add(q)
+                        todo.append(q)
+        blobs.append(blob)
+    small = [b for b in blobs if len(b) < share * len(on)]
+    if not small:
+        return img
+    mask = Image.new("L", (lw, lh), 255)
+    for b in small:
+        for q in b:
+            mask.putpixel(q, 0)
+    mask = mask.resize((w, h), Image.NEAREST)
+    out = img.copy()
+    out.putalpha(Image.composite(a, Image.new("L", a.size, 0), mask))
+    return out
+
+
+STILL_KINDS = ("idle", "move", "gud", "miss", "dmg", "dead", "S1", "S2", "S3")
+
+
+def still_body(target, locate, spec, stick, aura=None):
+    """target's body as one still drawing for every motion (stick "still": Greencliff, "he doesn't
+    need to be really animated"): its own idle frame, recoloured (spec) and drawn over by stick.py
+    (the body squeezed, its own head kept, one colour), handed to repaint as a body's only pose -
+    repaint packs it and gives every frame its size and pivot. Made from the game's files on this
+    machine, never shipped. Returns (bundle bytes, notes)."""
+    from . import repaint, stick as stickmod
+    from .repaint import prefab_objects
+    UnityPy = unitypy()
+    env = UnityPy.load(locate(target))
+    ids, _ = prefab_objects(env, target, forms=True)
+    idle = next((o for o in env.objects if o.type.name == "Sprite" and o.path_id in ids
+                 and o.read_typetree()["m_Name"] == "idle"), None)
+    if idle is None:
+        raise ValueError("still: the body has no idle frame")
+    sp = idle.read()                                  # the sprite as the game cuts it: its whole rect
+    img = sp.image.convert("RGBA")
+    t = idle.read_typetree()
+    px, py = t["m_Pivot"]["x"] * img.width, t["m_Pivot"]["y"] * img.height
+    rect = (0, 0, img.width, img.height)
+    img = colorize(img, spec)
+    box = img.getchannel("A").getbbox()
+    stand = (box[3] - box[1]) if box else img.height
+    fig = stickmod.stickify(img, stick.get("head", 0.25) * stand, 2.0, skip_px=stick.get("skip", 0.12) * stand,
+                            slim=stick.get("slim", 0.06), pivot_x=px, keep_head=bool(stick.get("keep_head", True)),
+                            fill=stick.get("fill"))
+    fig = islands_off(fig)
+    lor_spec = {"bundle": "self", "prefab": target, "_poses": {"Default": (fig, (px / rect[2], py / rect[3]))},
+                "map": {k: ["Default"] for k in STILL_KINDS}, "motion": False, "idle_time": 2.0}
+    raw, notes = repaint.repaint(target, locate, lor=lor_spec, aura=aura, mirror=False)
+    return raw, ["one still drawing for every motion: its own idle, the body squeezed to "
+                 f"{stick.get('slim', 0.06):.0%} of its width"] + notes
 
 
 def tint(target, locate, spec, stick=None, aura=None):
