@@ -81,6 +81,24 @@ def profile_square(img, box, folder=""):
     return img.crop((x, y, x + n, y + n))
 
 
+def profile_tall(img, box, aspect, folder=""):
+    """A tall card (width/height = aspect) from the pfp's picture, framed on its square: box
+    [x, y, size] as for profile_square (else the middle) - the square's middle across, its top a
+    quarter of the square above the square's, as tall as the picture lets it be up to 2.6 squares
+    (the head in the top third); pulled inside the picture, never padded."""
+    sq = profile_square(img, box, folder)       # checks the box
+    if box is None:
+        n = min(img.size)
+        box = [(img.width - n) // 2, (img.height - n) // 2, n]
+    x, y, n = (int(v) for v in box)
+    h = min(img.height, int(n * 2.6), int(img.width / aspect))
+    w = max(1, min(img.width, round(h * aspect)))
+    left = min(max(0, x + n // 2 - w // 2), img.width - w)
+    top = min(max(0, y - n // 4), img.height - h)
+    del sq
+    return img.crop((left, top, left + w, top + h))
+
+
 def is_cutout(img):
     """A figure on transparency (rather than a whole picture)?"""
     a = img.getchannel("A")

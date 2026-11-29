@@ -319,6 +319,17 @@ def pfps(data_dir, live):
     return sorted(out)
 
 
+def stock_pfps(data_dir):
+    """([identity id], {file name: path}) - the game's own identities with the player's pictures
+    (built/pfps/, build.stock_pfps): pfps.txt lists them, their files go in covers/."""
+    m = _json(os.path.join(data_dir, "built", "pfps", "manifest.json"))
+    pics = os.path.join(data_dir, "built", "pfps", "pics")
+    ids = sorted(i for i in m.get("ids") or [] if isinstance(i, int) and 0 < i < 10 ** 9)
+    files = {f: os.path.join(pics, f) for f in m.get("files") or []
+             if isinstance(f, str) and COVER.fullmatch(f) and os.path.isfile(os.path.join(pics, f))}
+    return ids, files
+
+
 def covers(data_dir, ids, live=frozenset()):
     """{file name: path} of the cover pictures built for the identities ids (built/*.cover); a
     skin's pfp only while that skin is in live (two skins of one identity: the one that's on)."""
@@ -514,7 +525,9 @@ def configure(folder, data_dir, on=True):
     named_ids = {i for i, _, name in ours if name}
     words = wordings(data_dir, live) if on else {}
     _replace(os.path.join(folder, "allynames.txt"), allynames_file({i: w for i, w in words.items() if i in named_ids}))
-    _sync(os.path.join(folder, "covers"), covers(data_dir, {i for i, _, _ in ours}, live))
+    stock_ids, stock_files = stock_pfps(data_dir) if on else ([], {})
+    _replace(os.path.join(folder, "pfps.txt"), "".join(f"{i}\n" for i in stock_ids))
+    _sync(os.path.join(folder, "covers"), dict(stock_files, **covers(data_dir, {i for i, _, _ in ours}, live)))
     music = fight_music(data_dir, live) if on else []
     _replace(os.path.join(folder, "fights.txt"),
              "".join(f"{r}\t{d}\tmusic\\{n}" + (f"\tmusic\\{s2[0]}\t{s2[2]}" if s2 else "") + "\n" for r, d, n, _, s2 in music))

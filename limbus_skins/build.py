@@ -17,7 +17,7 @@ from . import art, audit, bundle, cards, covers, game, helpers, lortext, ownbody
 FORMS = ".forms"  # built/<skin>.forms: another body a skin turns into, swapped in apart from it
 CARD = ".card"    # built/<skin>.card: the identity's card pictures, when they aren't in its body's file
 COVER = ".cover"  # built/<ally>.cover: an identity of our own's own card pictures (covers.py), not swapped in
-FORMAT = 43      # bump when built skins change shape: older builds are rebuilt on apply
+FORMAT = 44      # bump when built skins change shape: older builds are rebuilt on apply
 
 
 def catalog():
@@ -802,7 +802,17 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                     unit_rec = next(r for rs in units.values() for r in rs if r.get("id") == base_id and "appearance" in r)
                     # whose skills it fights with: its unit's own, or an identity's ("skills_of": the one
                     # whose body it is drawn on - each coin a hit of that body's animation)
-                    base_rec = pers[int(kit_["skills_of"])] if kit_.get("skills_of") else unit_rec
+                    if not kit_.get("skills_of"):
+                        base_rec = unit_rec
+                    elif int(kit_["skills_of"]) in pers:
+                        base_rec = pers[int(kit_["skills_of"])]
+                    else:                               # an identity of our own (built above): its base's record
+                        of_ = int(kit_["skills_of"])    # with its own skills - Argalia's pages, the Black Silence's
+                        own_ = record_edits.get("personality", {}).get(of_, {})
+                        if of_ not in clones or "attributeList" not in own_:
+                            raise KeyError(f"skills_of {of_}: no such identity, of the game's or ours")
+                        base_rec = dict(pers[clones[of_]], id=of_, attributeList=list(own_["attributeList"]),
+                                        defenseSkillIDList=list(own_.get("defenseSkillIDList") or []))
                     ids_ = helpers.own_skill_ids(base_rec, e_id, set(skills) | set(new_skills))
                     mine_ = {}
                     for old_, new_ in ids_.items():
@@ -827,7 +837,10 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                     if new_ in said_:                   # words of its own: not its base's text
                         rec_ = {k_: v_ for k_, v_ in rec_.items() if k_ != "textID"}
                     skills[new_] = skill_swaps[new_] = rec_
-                    new_skills[new_] = ids_inv = {v_: k_ for k_, v_ in ids_.items()}[new_]
+                    ids_inv = {v_: k_ for k_, v_ in ids_.items()}[new_]
+                    while ids_inv in new_skills:        # a copy of a skill of our own (skills_of one of our
+                        ids_inv = new_skills[ids_inv]   # identities): the game's own skill it began as
+                    new_skills[new_] = ids_inv
                     fight_skills.add(new_)
                     record_edits.setdefault("skill", {})[new_] = {helpers.CLONE: ids_inv}
                 texts.update(said_)
@@ -1120,7 +1133,7 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
             s, out = skins[k], os.path.join(built_root, k + COVER)
             try:
                 portrait, idle = found.get(s.get("cover")), idles.get(body_of.get(k))
-                face, zoom, bg, pfp_face, pfp_art = s.get("cover_face"), s.get("cover_zoom"), None, None, None
+                face, zoom, bg, pfp_face, pfp_art, pfp_info = s.get("cover_face"), s.get("cover_zoom"), None, None, None, None
                 if s.get("cover_art"):                  # <data dir>/art/cards/<name>/, else the shipped one
                     mine = cards.load_art(cards.art_dir(data_dir, s["cover_art"]))
                     portrait, bg = mine["normal"], mine["bg"]
@@ -1143,6 +1156,8 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                 if s.get("pfp"):                        # a pfp picture of its own, over whatever else it has
                     try:                                # (the player's own: none here is no reason to lose the rest)
                         pfp_art = covers.pfp_picture(data_dir, s["pfp"], s.get("pfp_box"))
+                        # and the tall card the identity select list shows, from the same picture
+                        pfp_info = covers.pfp_card(data_dir, s["pfp"], s.get("pfp_box"))
                     except covers.CoverError as e:
                         log(f"  cover {k}: {e}")
                 overlay = {}
@@ -1153,6 +1168,8 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                     stock = covers.stock_pictures(game_dir, cache, s.get("folder") or s["base"])
                     if pfp_art is not None:
                         shipped = dict(shipped, _profile=pfp_art.convert("RGB"))
+                    if pfp_info is not None:
+                        shipped = dict(shipped, _info=pfp_info)
                     shutil.rmtree(out, ignore_errors=True)
                     os.makedirs(os.path.join(out, "pics"))
                     files = []
@@ -1186,6 +1203,11 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                     from PIL import Image
                     with open(os.path.join(out, "pics", files[0]), "wb") as f:
                         f.write(covers.dxt1_file(pfp_art.convert("RGB").resize(size, Image.LANCZOS)))
+                    if pfp_info is not None:            # the identity select list's tall card too
+                        files.append(covers.file_name(s["identity"], "_info"))
+                        info_size = stock["_info"].size if stock.get("_info") is not None else covers.SIZES["_info"]
+                        with open(os.path.join(out, "pics", files[-1]), "wb") as f:
+                            f.write(covers.dxt1_file(pfp_info.resize(info_size, Image.LANCZOS)))
                     with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as f:
                         json.dump({"format": FORMAT, "kind": "cover", "skins": [k], "identity": s["identity"],
                                    "from": f"pfp {s['pfp']}", "files": files}, f, indent=1)
@@ -1205,8 +1227,11 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                                         pfp=idle, bg=bg if portrait is not None else None,
                                         pfp_face=pfp_face if portrait is not None else None,
                                         theme=theme_of(s), pfp_art=pfp_art)
+                if pfp_info is not None:                # the identity select list's card: from the pfp's picture
+                    from PIL import Image
+                    pics_["_info"] = pfp_info.resize(pics_["_info"].size, Image.LANCZOS)
                 for suffix_, im_ in overlay.items():    # what its mod drew anew (a pfp of its own still wins)
-                    if suffix_ == "_profile" and pfp_art is not None:
+                    if (suffix_ == "_profile" and pfp_art is not None) or (suffix_ == "_info" and pfp_info is not None):
                         continue
                     from PIL import Image
                     pics_[suffix_] = im_.convert("RGB").resize(pics_[suffix_].size, Image.LANCZOS)
@@ -1231,6 +1256,7 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
     # every other skin's pfp: its body standing idle in a fight
     if static:
         _pfps(keys, skins, results, ids, helper_units, set(boss), game_dir, cache, data_dir, built_root, log)
+        stock_pfps(game_dir, cache, data_dir, built_root, log)
     # the name each skin's identity shows in game: the character it became, not the identity it
     # borrowed (Matthias, not "Ring Pointillist Student") - names.json, read by client.names
     # (a build of some skins keeps the names of the others it didn't build)
@@ -1254,6 +1280,52 @@ NAME_KINDS = ("repaint", "tint", "helper", "boss", "kit")    # skins that make a
 
 
 PFP_KINDS = ("repaint", "tint", "helper", "boss")    # a kit changes moves only: it looks as it did
+
+
+STOCK_PFPS = "pfps"   # built/pfps/: the player's pictures for the game's own identities (skins.json "pfps")
+
+
+def stock_pfp_list():
+    """{identity id: {"pfp": picture name, "pfp_box": [x, y, size]}} - skins.json "pfps": the
+    player's pictures for the game's own identities (their pfp and their tall card)."""
+    with resources.files("limbus_skins").joinpath("data/skins.json").open(encoding="utf-8") as f:
+        want = json.load(f).get("pfps") or {}
+    out = {}
+    for ident, e in want.items():
+        if str(ident).isdigit() and 0 < int(ident) < 10 ** 9 and isinstance(e, dict) and e.get("pfp"):
+            out[int(ident)] = e
+    return out
+
+
+def stock_pfps(game_dir, cache, data_dir, built_root, log=print):
+    """built/pfps/: for each of skins.json "pfps", the identity's pfp ("_profile") and tall card
+    ("_info", the identity select list's) cut from the player's picture, at the sizes of the
+    identity's own; manifest.json lists the ids that have them (client.stock_pfps -> pfps.txt)."""
+    from PIL import Image
+    out = os.path.join(built_root, STOCK_PFPS)
+    shutil.rmtree(out, ignore_errors=True)
+    want = stock_pfp_list()
+    if not want:
+        return
+    os.makedirs(os.path.join(out, "pics"))
+    done, files = [], []
+    for ident, e in sorted(want.items()):
+        try:
+            square = covers.pfp_picture(data_dir, e["pfp"], e.get("pfp_box"))
+            tall = covers.pfp_card(data_dir, e["pfp"], e.get("pfp_box"))
+        except covers.CoverError as err:
+            log(f"  pfp {ident}: {err}: the game's own")
+            continue
+        stock = covers.stock_pictures(game_dir, cache, ident)
+        for suffix, im in (("_profile", square), ("_info", tall)):
+            size = stock[suffix].size if stock.get(suffix) is not None else covers.SIZES[suffix]
+            files.append(covers.file_name(ident, suffix))
+            with open(os.path.join(out, "pics", files[-1]), "wb") as f:
+                f.write(covers.dxt1_file(im.convert("RGB").resize(size, Image.LANCZOS)))
+        done.append(ident)
+        log(f"  pfp {ident}: {e['pfp']} (pfp + identity select card)")
+    with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as f:
+        json.dump({"format": FORMAT, "kind": "pfps", "ids": done, "files": files}, f, indent=1)
 
 
 def pfp_body(key, skin, ids, helper_units, boss=()):

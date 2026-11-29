@@ -9,7 +9,13 @@
    "tested": true,
    "cover": "Araya_Twenties",
    "name": "Ryōshū",
-   "game_title": "Arayashiki"
+   "game_title": "Arayashiki",
+   "pfp": "nishikujic-6",
+   "pfp_box": [
+    130,
+    110,
+    520
+   ]
   },
   "certain-sinclair": {
    "identity": 11001,
@@ -33,7 +39,13 @@
    "helper": 400003,
    "becomes": "Queen of Hatred (Walpurgis Night 6)",
    "tested": true,
-   "title": "The Queen of Hatred (Walpurgis Night) - Don Quixote"
+   "title": "The Queen of Hatred (Walpurgis Night) - Don Quixote",
+   "pfp": "nishikujic-17",
+   "pfp_box": [
+    960,
+    170,
+    370
+   ]
   },
   "lin-daiyu": {
    "identity": 10413,
@@ -8899,6 +8911,667 @@
     "98807": "WhiteNight",
     "98808": "Apostle"
    }
+  },
+  "blue-reverberation": {
+   "title": "The Blue Reverberation vs. the Black Silence (EXP Luxcavation, stage 15's tab, every day)",
+   "becomes": "EXP Luxcavation's stage 15 becomes Library of Ruina's Keter confrontation on the Library's Floor of History: Argalia, the Blue Reverberation, with Roland of Ruina fighting at your side; at his half the mask goes on - Twisted Argalia, the Black Silence beside you; Argalia dead, the Black Silence turns on you. Every line Ruina's own (the player's script, voices/announcer the player's own)",
+   "tested": false,
+   "records": {
+    "battle-exp-dungeon": {
+     "15": {
+      "waveList": [
+       {
+        "battleMapInfo": {
+         "mapName": "Walpu10_FloorOfHistory"
+        },
+        "unitList": [
+         {
+          "unitID": 98810,
+          "unitCount": 1,
+          "unitLevel": 63
+         }
+        ],
+        "bgmList": [
+         "Battle_Cp10_Enemy_1"
+        ],
+        "enemyPositionID": 251,
+        "allyPositionID": 252,
+        "assistantUnitList": [
+         {
+          "unitID": 400110,
+          "unitCount": 1,
+          "unitLevel": 63
+         }
+        ]
+       },
+       {
+        "battleMapInfo": {
+         "mapName": "Walpu10_FloorOfHistory"
+        },
+        "unitList": [
+         {
+          "unitID": 98811,
+          "unitCount": 1,
+          "unitLevel": 63
+         }
+        ],
+        "bgmList": [
+         "Battle_Cp10_Enemy_1"
+        ],
+        "enemyPositionID": 251,
+        "allyPositionID": 252,
+        "assistantUnitList": [
+         {
+          "unitID": 400111,
+          "unitCount": 1,
+          "unitLevel": 63
+         }
+        ]
+       },
+       {
+        "battleMapInfo": {
+         "mapName": "Walpu10_FloorOfHistory"
+        },
+        "unitList": [
+         {
+          "unitID": 98812,
+          "unitCount": 1,
+          "unitLevel": 63
+         }
+        ],
+        "bgmList": [
+         "Battle_Cp10_Enemy_1"
+        ],
+        "enemyPositionID": 251,
+        "allyPositionID": 252
+       }
+      ],
+      "stageScriptList": [
+       "Refill"
+      ],
+      "participantInfo": {
+       "min": 1,
+       "max": 7
+      }
+     }
+    },
+    "exp-dungeon": {
+     "15": {
+      "daysofweek": [
+       "MON",
+       "TUE",
+       "WED",
+       "THU",
+       "FRI",
+       "SAT",
+       "SUN"
+      ],
+      "uiConfig.tabLabel": "BLUE\nREVERBERATION"
+     }
+    },
+    "enemy": {
+     "98810": {
+      "=clone": 90142,
+      "appearance": "10630_ArgaliaAppearance",
+      "hp": {
+       "defaultStat": 900,
+       "incrementByLevel": 12
+      },
+      "minSpeedList": [
+       5
+      ],
+      "maxSpeedList": [
+       8
+      ],
+      "startActionSlotNumList": [
+       2,
+       2,
+       3
+      ],
+      "maxActionSlotNum": 3
+     },
+     "98811": {
+      "=clone": 90143,
+      "appearance": "10630_ArgaliaDistortedAppearance",
+      "hp": {
+       "defaultStat": 900,
+       "incrementByLevel": 12
+      },
+      "minSpeedList": [
+       6
+      ],
+      "maxSpeedList": [
+       9
+      ],
+      "startActionSlotNumList": [
+       3,
+       3,
+       3
+      ],
+      "maxActionSlotNum": 3
+     },
+     "98812": {
+      "=clone": 90143,
+      "appearance": "10151_RolandAppearance",
+      "hp": {
+       "defaultStat": 1600,
+       "incrementByLevel": 20
+      },
+      "minSpeedList": [
+       6
+      ],
+      "maxSpeedList": [
+       10
+      ],
+      "startActionSlotNumList": [
+       3,
+       3,
+       4
+      ],
+      "maxActionSlotNum": 4
+     }
+    },
+    "assistant": {
+     "400110": {
+      "=clone": 400010,
+      "appearance": "10130_RolandAppearance",
+      "unitScriptID": "=drop",
+      "passiveSet": "=drop",
+      "hp": {
+       "defaultStat": 400,
+       "incrementByLevel": 6
+      },
+      "minSpeedList": [
+       4
+      ],
+      "maxSpeedList": [
+       8
+      ],
+      "startActionSlotNumList": [
+       2
+      ],
+      "maxActionSlotNum": 2,
+      "attributeList": [
+       {
+        "skillId": 1013001,
+        "number": 0
+       },
+       {
+        "skillId": 1013002,
+        "number": 0
+       },
+       {
+        "skillId": 1013003,
+        "number": 0
+       }
+      ],
+      "defenseSkillIDList": [
+       1013004
+      ],
+      "patternList": [
+       {
+        "slotList": [
+         {
+          "skillParentList": [
+           {
+            "skillChildList": [
+             {
+              "skillID": 1013001,
+              "chance": 1
+             }
+            ],
+            "chance": 1
+           }
+          ]
+         },
+         {
+          "skillParentList": [
+           {
+            "skillChildList": [
+             {
+              "skillID": 1013002,
+              "chance": 1
+             }
+            ],
+            "chance": 1
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "slotList": [
+         {
+          "skillParentList": [
+           {
+            "skillChildList": [
+             {
+              "skillID": 1013002,
+              "chance": 1
+             }
+            ],
+            "chance": 1
+           }
+          ]
+         },
+         {
+          "skillParentList": [
+           {
+            "skillChildList": [
+             {
+              "skillID": 1013003,
+              "chance": 1
+             }
+            ],
+            "chance": 1
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "slotList": [
+         {
+          "skillParentList": [
+           {
+            "skillChildList": [
+             {
+              "skillID": 1013001,
+              "chance": 1
+             },
+             {
+              "skillID": 1013002,
+              "chance": 1
+             }
+            ],
+            "chance": 1
+           }
+          ]
+         },
+         {
+          "skillParentList": [
+           {
+            "skillChildList": [
+             {
+              "skillID": 1013003,
+              "chance": 1
+             }
+            ],
+            "chance": 1
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "400111": {
+      "=clone": 400010,
+      "appearance": "10151_RolandAppearance",
+      "unitScriptID": "=drop",
+      "passiveSet": "=drop",
+      "hp": {
+       "defaultStat": 600,
+       "incrementByLevel": 8
+      },
+      "minSpeedList": [
+       6
+      ],
+      "maxSpeedList": [
+       10
+      ],
+      "startActionSlotNumList": [
+       3
+      ],
+      "maxActionSlotNum": 3,
+      "attributeList": [
+       {
+        "skillId": 1015101,
+        "number": 0
+       },
+       {
+        "skillId": 1015102,
+        "number": 0
+       },
+       {
+        "skillId": 1015124,
+        "number": 0
+       },
+       {
+        "skillId": 1015125,
+        "number": 0
+       },
+       {
+        "skillId": 1015126,
+        "number": 0
+       },
+       {
+        "skillId": 1015127,
+        "number": 0
+       },
+       {
+        "skillId": 1015130,
+        "number": 0
+       }
+      ],
+      "defenseSkillIDList": [
+       1015104
+      ],
+      "patternList": [
+       {
+        "slotList": [
+         {
+          "skillParentList": [
+           {
+            "skillChildList": [
+             {
+              "skillID": 1015101,
+              "chance": 1
+             },
+             {
+              "skillID": 1015102,
+              "chance": 1
+             },
+             {
+              "skillID": 1015124,
+              "chance": 1
+             },
+             {
+              "skillID": 1015125,
+              "chance": 1
+             },
+             {
+              "skillID": 1015126,
+              "chance": 1
+             },
+             {
+              "skillID": 1015127,
+              "chance": 1
+             }
+            ],
+            "chance": 1
+           }
+          ]
+         },
+         {
+          "skillParentList": [
+           {
+            "skillChildList": [
+             {
+              "skillID": 1015101,
+              "chance": 1
+             },
+             {
+              "skillID": 1015102,
+              "chance": 1
+             },
+             {
+              "skillID": 1015124,
+              "chance": 1
+             },
+             {
+              "skillID": 1015125,
+              "chance": 1
+             },
+             {
+              "skillID": 1015126,
+              "chance": 1
+             },
+             {
+              "skillID": 1015127,
+              "chance": 1
+             }
+            ],
+            "chance": 1
+           }
+          ]
+         },
+         {
+          "skillParentList": [
+           {
+            "skillChildList": [
+             {
+              "skillID": 1015101,
+              "chance": 1
+             },
+             {
+              "skillID": 1015102,
+              "chance": 1
+             },
+             {
+              "skillID": 1015124,
+              "chance": 1
+             },
+             {
+              "skillID": 1015125,
+              "chance": 1
+             },
+             {
+              "skillID": 1015126,
+              "chance": 1
+             },
+             {
+              "skillID": 1015127,
+              "chance": 1
+             }
+            ],
+            "chance": 1
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "slotList": [
+         {
+          "skillParentList": [
+           {
+            "skillChildList": [
+             {
+              "skillID": 1015101,
+              "chance": 1
+             },
+             {
+              "skillID": 1015102,
+              "chance": 1
+             },
+             {
+              "skillID": 1015124,
+              "chance": 1
+             },
+             {
+              "skillID": 1015125,
+              "chance": 1
+             },
+             {
+              "skillID": 1015126,
+              "chance": 1
+             },
+             {
+              "skillID": 1015127,
+              "chance": 1
+             }
+            ],
+            "chance": 1
+           }
+          ]
+         },
+         {
+          "skillParentList": [
+           {
+            "skillChildList": [
+             {
+              "skillID": 1015101,
+              "chance": 1
+             },
+             {
+              "skillID": 1015102,
+              "chance": 1
+             },
+             {
+              "skillID": 1015124,
+              "chance": 1
+             },
+             {
+              "skillID": 1015125,
+              "chance": 1
+             },
+             {
+              "skillID": 1015126,
+              "chance": 1
+             },
+             {
+              "skillID": 1015127,
+              "chance": 1
+             }
+            ],
+            "chance": 1
+           }
+          ]
+         },
+         {
+          "skillParentList": [
+           {
+            "skillChildList": [
+             {
+              "skillID": 1015101,
+              "chance": 1
+             },
+             {
+              "skillID": 1015102,
+              "chance": 1
+             },
+             {
+              "skillID": 1015124,
+              "chance": 1
+             },
+             {
+              "skillID": 1015125,
+              "chance": 1
+             },
+             {
+              "skillID": 1015126,
+              "chance": 1
+             },
+             {
+              "skillID": 1015127,
+              "chance": 1
+             }
+            ],
+            "chance": 1
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "slotList": [
+         {
+          "skillParentList": [
+           {
+            "skillChildList": [
+             {
+              "skillID": 1015101,
+              "chance": 1
+             },
+             {
+              "skillID": 1015102,
+              "chance": 1
+             },
+             {
+              "skillID": 1015124,
+              "chance": 1
+             },
+             {
+              "skillID": 1015125,
+              "chance": 1
+             },
+             {
+              "skillID": 1015126,
+              "chance": 1
+             },
+             {
+              "skillID": 1015127,
+              "chance": 1
+             }
+            ],
+            "chance": 1
+           }
+          ]
+         },
+         {
+          "skillParentList": [
+           {
+            "skillChildList": [
+             {
+              "skillID": 1015101,
+              "chance": 1
+             },
+             {
+              "skillID": 1015102,
+              "chance": 1
+             },
+             {
+              "skillID": 1015124,
+              "chance": 1
+             },
+             {
+              "skillID": 1015125,
+              "chance": 1
+             },
+             {
+              "skillID": 1015126,
+              "chance": 1
+             },
+             {
+              "skillID": 1015127,
+              "chance": 1
+             }
+            ],
+            "chance": 1
+           }
+          ]
+         },
+         {
+          "skillParentList": [
+           {
+            "skillChildList": [
+             {
+              "skillID": 1015130,
+              "chance": 1
+             }
+            ],
+            "chance": 1
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "kits": {
+    "98810": {
+     "skills_of": 10630
+    },
+    "98811": {
+     "skills_of": 10630
+    },
+    "98812": {
+     "skills_of": 10151
+    }
+   },
+   "enemy_names": {
+    "98810": "Argalia",
+    "98811": "Argalia",
+    "98812": "Roland"
+   },
+   "music": {
+    "request": "EnterExpDungeon",
+    "dungeon": 15,
+    "file": "blue-2.ogg"
+   }
   }
  },
  "rules": {
@@ -8943,6 +9616,48 @@
      }
     }
    }
+  }
+ },
+ "pfps": {
+  "10614": {
+   "pfp": "nishikujic-9",
+   "pfp_box": [
+    470,
+    60,
+    460
+   ]
+  },
+  "10301": {
+   "pfp": "nishikujic-10",
+   "pfp_box": [
+    455,
+    110,
+    410
+   ]
+  },
+  "11115": {
+   "pfp": "nishikujic-11",
+   "pfp_box": [
+    590,
+    70,
+    420
+   ]
+  },
+  "10913": {
+   "pfp": "nishikujic-17",
+   "pfp_box": [
+    580,
+    130,
+    420
+   ]
+  },
+  "11114": {
+   "pfp": "nishikujic-14",
+   "pfp_box": [
+    1010,
+    120,
+    380
+   ]
   }
  }
 }

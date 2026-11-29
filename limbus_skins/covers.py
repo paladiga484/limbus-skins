@@ -154,11 +154,8 @@ def changed(pics, stock, tolerance=1.0):
     return out
 
 
-def pfp_picture(data_dir, name, box=None):
-    """A skin's "pfp": <data dir>/art/pfps/<name>.png (the player's own), else the one shipped in
-    data/art/pfps/, cut down to box [x, y, size] (a square in its pixels; else its middle).
-    CoverError when there's no such picture."""
-    from PIL import Image
+def _pfp_path(data_dir, name):
+    """<data dir>/art/pfps/<name>.png (the player's own), else the one shipped in data/art/pfps/."""
     if not isinstance(name, str) or not name or "/" in name or "\\" in name or name.startswith("."):
         raise CoverError(f"pfp {name!r} isn't a picture name")
     mine = os.path.join(data_dir, "art", "pfps", name + ".png")
@@ -166,10 +163,32 @@ def pfp_picture(data_dir, name, box=None):
     path = mine if os.path.isfile(mine) else shipped
     if not os.path.isfile(path):
         raise CoverError(f"no pfp picture: put {name}.png in {os.path.dirname(mine)}")
+    return path
+
+
+def pfp_picture(data_dir, name, box=None):
+    """A skin's "pfp": <data dir>/art/pfps/<name>.png (the player's own), else the one shipped in
+    data/art/pfps/, cut down to box [x, y, size] (a square in its pixels; else its middle).
+    CoverError when there's no such picture."""
+    from PIL import Image
+    path = _pfp_path(data_dir, name)
     try:
         return cards.profile_square(Image.open(path).convert("RGBA"), box, os.path.dirname(path))
     except cards.CardError as e:
         raise CoverError(str(e))
+
+
+def pfp_card(data_dir, name, box=None, size=None):
+    """The tall card ("_info": what the identity select list shows) cut from a skin's "pfp" picture,
+    framed on its pfp square (cards.profile_tall), at size (else the game's usual)."""
+    from PIL import Image
+    size = size or SIZES["_info"]
+    path = _pfp_path(data_dir, name)
+    try:
+        tall = cards.profile_tall(Image.open(path).convert("RGBA"), box, size[0] / size[1], os.path.dirname(path))
+    except cards.CardError as e:
+        raise CoverError(str(e))
+    return tall.convert("RGB").resize(size, Image.LANCZOS)
 
 
 SPRITE_ZOOM = 0.5      # a battle sprite's pfp wider than a portrait's: the whole head, hat and all
