@@ -17,6 +17,8 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from limbus_skins import art, bundle, cli, mods, paths, repaint, spine  # noqa: E402
 
+os.environ.pop("LIMBUS_SKINS_PATCHLC", None)        # as players have it, whoever runs the tests (patchlc sets it)
+
 HDR = {"ver": 8, "uver": "5.x.x", "urev": "6000.3.12f1", "flags": 0}
 
 
