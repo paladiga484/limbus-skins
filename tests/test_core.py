@@ -2167,7 +2167,7 @@ class SkinPfps(unittest.TestCase):
         own.assert_not_called()
         self.assertEqual(results["rep"], (False, "audit: wrong"))
         self.assertIn("hel", out)
-        self.assertEqual(build.FORMAT, 79)                             # 79: black coins at grade 9 (break everything, never broken), Purgatorio stages carry their mid-battle scenes in story "others"; 78: Canto IV staged like the game's stories (sprites talk, Ruina CGs fade in through GetCG); 77: Roland and Argalia voiced in the story only (friend); 76: voices in the fight (enter/half/one moments); 75: voiced stories (poem, Argalia), story assets shipped; 74: Greencliff a still, very thin green drawing (tint.still_body, islands_off); 73: hair-thin; 72: balanced then buffed (buffs.json), Canto IV in three stages, Greencliff keeps his head, Ayin sinner-sized; 71: Ayin measured to his drawn top (full size), Roland v1 99/30 without Ruina dice; 70: story characters smaller and facing each other; 69: Roland overwhelming, gold coins until StrikeCoin's black; 68: review fixes (boss-form guards kept, broken pass on new ids only, black coins on own skills); 67: every Black Silence motion of Ruina's, his own story standing; 66: black coins are Muga's purple coins tinted black; 65: Ayin's stage on Keter's floor (story backgrounds of our own); 64: the Black Silence boss's coins black too; 63: Roland v2 back to its own moves with his icons, v1 friend's pfp; 62: the Ayin kit no longer shares the Ayin fight's key; 61: Roland v2 gets v1's kit and icons, v1 its own pfp; 60: the Black Silence's black coins and -45 SP; 59: songs on Purgatorio's stages, Ayin's own; 58: standings carry their words for the client; 57: Ayin stands on the ground (workshop pivots); 56: story characters of our own (standings); 55: fights play story scenes mid-battle; 54: no story pictures at all (Twilight keeps its fusion); 53: Ayin in five phases, bosses of their own (no T Corp. passives, guard or badge); 52: no pop-up story pictures on Blue Reverberation and Ayin (their stories are Purgatorio's); 51: Purgatorio in Cantos; 50: Purgatorio (a map part of its own, stages with stories); 49: Ayin panels use his story standings; 48: Roland the assistant named in Blue Reverberation; 47: Blue Reverberation and Ayin carry written stories; 46: the yellow girl on In the Name of Love and Hate (10312), none on 10913; 45: pfp crops swapped (Vespa/Ezra, the magical girls); 44: pfp pictures also cut the identity select card, the game's own identities get them (built/pfps); 43: donor effects stripped whole (meshes, marks, numbered effect frames), pfp pictures, skills past three (hidden, chained, dealt), mod icons per skill; 42: enemy patterns on their own skills, fight bodies of their own, a skin spared the broken pass; 41: mod bodies fitted to another kit, mid-fight forms, skill icons, kept texts; 40: own identities made broken; 39: fight enemies' own sounds; 38: Twilight back to its working setup; 37: Nothing There speaks, no entrance cards for it or WhiteNight; 36: boss entrances, boss hits, cards in colour, map changes; 35: shorter burning pages, bosses at their bodies' size; 34: Ruina bodies move like Limbus (motion.py); 33: a fight carries its enemies' burning pages; 32: identities with skills of their own; 31: a fight carries its story and its enemies of its own; 28: the shared build records bodies with no death of their own
+        self.assertEqual(build.FORMAT, 80)                             # 80: story standings laid out as the game's pages (whole figure 70% of 2048, feet on the foot), Argalia's whole Ruina story sprites, the Black Forest's birds as Twilight's story illustrations; 79: black coins at grade 9 (break everything, never broken), Purgatorio stages carry their mid-battle scenes in story "others"; 78: Canto IV staged like the game's stories (sprites talk, Ruina CGs fade in through GetCG); 77: Roland and Argalia voiced in the story only (friend); 76: voices in the fight (enter/half/one moments); 75: voiced stories (poem, Argalia), story assets shipped; 74: Greencliff a still, very thin green drawing (tint.still_body, islands_off); 73: hair-thin; 72: balanced then buffed (buffs.json), Canto IV in three stages, Greencliff keeps his head, Ayin sinner-sized; 71: Ayin measured to his drawn top (full size), Roland v1 99/30 without Ruina dice; 70: story characters smaller and facing each other; 69: Roland overwhelming, gold coins until StrikeCoin's black; 68: review fixes (boss-form guards kept, broken pass on new ids only, black coins on own skills); 67: every Black Silence motion of Ruina's, his own story standing; 66: black coins are Muga's purple coins tinted black; 65: Ayin's stage on Keter's floor (story backgrounds of our own); 64: the Black Silence boss's coins black too; 63: Roland v2 back to its own moves with his icons, v1 friend's pfp; 62: the Ayin kit no longer shares the Ayin fight's key; 61: Roland v2 gets v1's kit and icons, v1 its own pfp; 60: the Black Silence's black coins and -45 SP; 59: songs on Purgatorio's stages, Ayin's own; 58: standings carry their words for the client; 57: Ayin stands on the ground (workshop pivots); 56: story characters of our own (standings); 55: fights play story scenes mid-battle; 54: no story pictures at all (Twilight keeps its fusion); 53: Ayin in five phases, bosses of their own (no T Corp. passives, guard or badge); 52: no pop-up story pictures on Blue Reverberation and Ayin (their stories are Purgatorio's); 51: Purgatorio in Cantos; 50: Purgatorio (a map part of its own, stages with stories); 49: Ayin panels use his story standings; 48: Roland the assistant named in Blue Reverberation; 47: Blue Reverberation and Ayin carry written stories; 46: the yellow girl on In the Name of Love and Hate (10312), none on 10913; 45: pfp crops swapped (Vespa/Ezra, the magical girls); 44: pfp pictures also cut the identity select card, the game's own identities get them (built/pfps); 43: donor effects stripped whole (meshes, marks, numbered effect frames), pfp pictures, skills past three (hidden, chained, dealt), mod icons per skill; 42: enemy patterns on their own skills, fight bodies of their own, a skin spared the broken pass; 41: mod bodies fitted to another kit, mid-fight forms, skill icons, kept texts; 40: own identities made broken; 39: fight enemies' own sounds; 38: Twilight back to its working setup; 37: Nothing There speaks, no entrance cards for it or WhiteNight; 36: boss entrances, boss hits, cards in colour, map changes; 35: shorter burning pages, bosses at their bodies' size; 34: Ruina bodies move like Limbus (motion.py); 33: a fight carries its enemies' burning pages; 32: identities with skills of their own; 31: a fight carries its story and its enemies of its own; 28: the shared build records bodies with no death of their own
         # 29: identities of our own moved off ids two of them shared (10593, 10894, 10796), and the
         # builds word each named identity for the client patch (title, and the folder's own text)
         # 30: an identity with art of its own takes its pfp from that art, not the sinner's body it wears
@@ -2931,6 +2931,43 @@ class FightVoices(unittest.TestCase):
                 json.dump({"format": build.FORMAT, "kind": "fight", "skins": ["blue"], "files": [], "story": lines}, f)
             got = client.fight_stories(tmp, {"blue"})
             self.assertEqual([(w, u, n) for w, u, n, _, _ in got], [("enter", 98810, "blue-argalia-greet.ogg")])
+
+
+class StandingPages(unittest.TestCase):
+    """Story standings are laid out as the game's own pages: drawn 2048 tall whatever their pixels,
+    so the whole figure must take 70% of the page from its head, feet on the page's foot."""
+
+    def test_a_figure_is_seventy_percent_of_its_page_feet_down(self):
+        from PIL import Image
+        fig = Image.new("RGBA", (100, 500), (0, 0, 0, 0))
+        fig.paste((200, 0, 0, 255), (10, 60, 90, 500))      # body, head top at row 60
+        fig.paste((200, 0, 0, 255), (48, 0, 52, 60))        # a spear over the head
+        from limbus_skins import build
+        page = build.standing_page(fig)
+        box = page.getbbox()
+        self.assertAlmostEqual((box[3] - (box[1] + 60)) / page.height, build.STAND_FIGURE, delta=0.01)
+        self.assertLessEqual(page.height - box[3], 3)
+        self.assertEqual(build.standing_head({}), [0.0, 289])
+        self.assertEqual(build.standing_head({"head": [5, 300]}), [5.0, 300.0])
+
+
+class BackgroundsFromAFolder(unittest.TestCase):
+    """A background group with "dir" reads its pictures from there (the Black Forest's birds, shipped
+    in data/art/twilight) and names them <group>_<stem>.pic; a dir that isn't a plain path is refused."""
+
+    def test_dir_pictures_and_names(self):
+        import tempfile
+        from PIL import Image
+        from limbus_skins import build
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "art", "birds"))
+            Image.new("RGB", (16, 9), (1, 2, 3)).save(os.path.join(d, "art", "birds", "big.png"))
+            lines, missing = build.build_backgrounds({"tw": {"scenes": ["TW_"], "dir": "art/birds", "map": {"tw_big": "big.png"}}},
+                                                     d, os.path.join(d, "out"))
+            self.assertEqual((lines, missing), ([("TW_", "tw_big", "tw_big.pic")], []))
+            self.assertTrue(os.path.isfile(os.path.join(d, "out", "tw_big.pic")))
+            with self.assertRaises(ValueError):
+                build.build_backgrounds({"tw": {"dir": "../x", "map": {}}}, d, os.path.join(d, "out"))
 
 
 class ShippedStories(unittest.TestCase):

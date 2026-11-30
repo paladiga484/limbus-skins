@@ -10372,12 +10372,6 @@
    "nick": "The Librarian",
    "file": "angela.png",
    "color": "#4a7fb5",
-   "height": 1100,
-   "head": [
-    0,
-    560
-   ],
-   "bottom": 0,
    "side": ""
   },
   "pg_roland": {
@@ -10385,38 +10379,20 @@
    "nick": "The Black Silence",
    "file": "roland-1.png",
    "color": "#3c3c3c",
-   "height": 1100,
-   "head": [
-    0,
-    560
-   ],
-   "bottom": 0,
    "side": "left"
   },
   "pg_argalia": {
    "name": "Argalia",
    "nick": "The Blue Reverberation",
-   "file": "argalia.png",
+   "file": "argalia-full.png",
    "color": "#3d5aa8",
-   "height": 600,
-   "head": [
-    0,
-    300
-   ],
-   "bottom": 300,
    "side": "left"
   },
   "pg_argalia_twisted": {
    "name": "Argalia",
    "nick": "The Blue Reverberation",
-   "file": "D_argalia.png",
+   "file": "argalia-twisted-full.png",
    "color": "#2a3f7a",
-   "height": 600,
-   "head": [
-    0,
-    300
-   ],
-   "bottom": 300,
    "side": ""
   },
   "pg_ayin_abel": {
@@ -10424,12 +10400,6 @@
    "nick": "Poor Screenwriter's Note",
    "file": "ayin-1.png",
    "color": "#b8b8b8",
-   "height": 1100,
-   "head": [
-    0,
-    560
-   ],
-   "bottom": 0,
    "side": "left"
   },
   "pg_ayin_abram": {
@@ -10437,12 +10407,6 @@
    "nick": "The Dreaming Current",
    "file": "ayin-2.png",
    "color": "#6f9fc0",
-   "height": 1100,
-   "head": [
-    0,
-    560
-   ],
-   "bottom": 0,
    "side": "left"
   },
   "pg_ayin_x": {
@@ -10450,12 +10414,6 @@
    "nick": "[CENSORED]",
    "file": "ayin-3.png",
    "color": "#7a2a3a",
-   "height": 1100,
-   "head": [
-    0,
-    560
-   ],
-   "bottom": 0,
    "side": "left"
   },
   "pg_ayin_adam": {
@@ -10463,12 +10421,6 @@
    "nick": "WhiteNight",
    "file": "ayin-4.png",
    "color": "#e0d6a0",
-   "height": 1100,
-   "head": [
-    0,
-    560
-   ],
-   "bottom": 0,
    "side": "left"
   },
   "pg_ayin": {
@@ -10476,12 +10428,6 @@
    "nick": "???",
    "file": "ayin-1.png",
    "color": "#d8d8d8",
-   "height": 1100,
-   "head": [
-    0,
-    560
-   ],
-   "bottom": 0,
    "side": "left"
   }
  },
@@ -10524,6 +10470,25 @@
     "story_lobotomy_lastF": "ch8_Keter_4.png",
     "story_lobotomy_dungeon": "ch8_Keter_5.png",
     "story_Carmen": "ch8_Keter_6.png"
+   }
+  },
+  "twilight": {
+   "_comment": "the Black Forest's own story pictures (the birds), as illustrations in Twilight's story (cg tw_<name>)",
+   "scenes": [
+    "PG201",
+    "TW_"
+   ],
+   "dir": "art/twilight",
+   "map": {
+    "tw_forest": "forest.png",
+    "tw_big": "big.png",
+    "tw_small": "small.png",
+    "tw_long": "long.png",
+    "tw_monster": "monster.png",
+    "tw_blinded": "blinded.png",
+    "tw_shut": "shut.png",
+    "tw_lowered": "lowered.png",
+    "tw_red": "red.png"
    }
   }
  }

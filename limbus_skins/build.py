@@ -18,7 +18,7 @@ from . import art, audit, bundle, cards, covers, game, helpers, lortext, ownbody
 FORMS = ".forms"  # built/<skin>.forms: another body a skin turns into, swapped in apart from it
 CARD = ".card"    # built/<skin>.card: the identity's card pictures, when they aren't in its body's file
 COVER = ".cover"  # built/<ally>.cover: an identity of our own's own card pictures (covers.py), not swapped in
-FORMAT = 79      # bump when built skins change shape: older builds are rebuilt on apply
+FORMAT = 80      # bump when built skins change shape: older builds are rebuilt on apply
 
 
 def _no_repeats(pairs):
@@ -332,20 +332,63 @@ def standing_records(spec):
     for code, c in sorted(spec.items()):
         if not re.fullmatch(r"pg_[a-z0-9_]{1,40}", code):
             raise ValueError(f"standing {code}: a code of ours is pg_<letters>")
-        head = c.get("head") or [0, 500]
+        head = standing_head(c)
         out.append({"name": code, "krname": c["name"], "jpname": c["name"], "enname": c["name"], "fileName": code,
                     "nickName": c.get("nick", ""), "jpNickName": c.get("nick", ""), "enNickName": c.get("nick", ""),
                     "staringSide": c.get("side", ""), "headPosX": float(head[0]), "headPosY": float(head[1]),
-                    "bottomYPos": float(c.get("bottom", 0)), "scale": float(c.get("scale", 1.0)),
+                    "bottomYPos": float(c.get("bottom", STAND_BOTTOM)), "scale": float(c.get("scale", 1.0)),
                     "portraitSpritePath": "", "nameTagColor": c.get("color", "#8a8a8a"), "nameFontColor": "",
                     "cropForLog": [], "bloodDust": {}, "autoGlitch": {}})
     return out
 
 
+# The game draws a story standing as a page 2048 tall whatever its pixels (StandingAsset._pngHeight),
+# keeping its shape; its own Sinners stand on the page's foot, head to toe about 70% of it (Yi Sang
+# 1426, Faust 1404, Heathcliff 1487 of 2048), so the scene shows them to the thigh above the text box.
+STAND_PAGE = 2048
+STAND_FIGURE = 0.70
+STAND_FOOT = 8            # the page's pixels under the feet (2048 scale)
+STAND_BOTTOM = 10         # bottomYPos, as the Sinners' (10-20)
+
+
+def standing_head(c):
+    """Where the head is on the page, from its middle (2048 scale): the face's emotion bubble and the
+    scene's focus. A head is about 9% of the figure down from its top."""
+    if c.get("head"):
+        return [float(c["head"][0]), float(c["head"][1])]
+    top = STAND_FOOT + STAND_FIGURE * STAND_PAGE
+    return [0.0, round(top - 0.09 * STAND_FIGURE * STAND_PAGE - STAND_PAGE / 2)]
+
+
+def standing_page(img, top=None):
+    """A picture of a whole figure (head to toe, any size) laid out as the game's standings are: the
+    figure STAND_FIGURE of the page's height from its head (top: that row of the picture; else the
+    first row as wide as a head - a spear or a scythe over it doesn't count), feet on the foot,
+    centred. Kept at its own pixels (only a page past 2048 is scaled down)."""
+    from PIL import Image
+    img = img.crop(img.getbbox() or (0, 0, img.width, img.height))
+    if top is None:
+        a = img.getchannel("A")
+        need = max(10, img.width // 20)
+        top = next((y for y in range(img.height) if sum(a.crop((0, y, img.width, y + 1)).histogram()[129:]) >= need), 0)
+    body = max(1, img.height - int(top))
+    page_h = round(body / STAND_FIGURE)
+    foot = round(STAND_FOOT * page_h / STAND_PAGE)
+    page_h = max(page_h, img.height + foot)              # what pokes over the head stays on the page
+    page_w = img.width + 2 * max(8, img.width // 20)
+    page = Image.new("RGBA", (page_w, page_h), (0, 0, 0, 0))
+    page.alpha_composite(img, ((page_w - img.width) // 2, page_h - foot - img.height))
+    if page_h > STAND_PAGE:
+        k = STAND_PAGE / page_h
+        page = page.resize((max(1, round(page_w * k)), STAND_PAGE), Image.LANCZOS)
+    return page
+
+
 def build_standings(spec, data_dir, out, log=print):
-    """Each story character's picture (data_dir/standings/src/<file>) into out/<code>.pic, as the
-    client patch reads it; a green one ("green": true) recoloured like Greencliff. Returns
-    [(code, file name)] built and the codes left out (no picture)."""
+    """Each story character's picture (data_dir/standings/src/<file>, a whole figure) into
+    out/<code>.pic as a standing page (standing_page), as the client patch reads it; a green one
+    ("green": true) recoloured like Greencliff. Returns [(code, file name, ...)] built and the codes
+    left out (no picture)."""
     from PIL import Image
     os.makedirs(out, exist_ok=True)
     done, missing = [], []
@@ -359,16 +402,12 @@ def build_standings(spec, data_dir, out, log=print):
             if c.get("green"):
                 from . import tint
                 img = tint.colorize(img, {"hue": 84, "saturation": 0.5, "lightness": 0.3, "highlight": 150})
-            if c.get("height") and img.height != int(c["height"]):   # drawn as tall as the game's own standings
-                k = int(c["height"]) / img.height
-                img = img.resize((max(1, round(img.width * k)), int(c["height"])), Image.LANCZOS)
-            if max(img.size) > 4096:
-                img.thumbnail((4096, 4096))
+            img = standing_page(img, c.get("top"))
             with open(os.path.join(out, code + ".pic"), "wb") as f:
                 f.write(covers.rgba_file(img))
-        head = c.get("head") or [0, 500]
+        head = standing_head(c)
         done.append((code, code + ".pic", c["name"], c.get("nick", ""), c.get("color", "#8a8a8a"),
-                     float(c.get("bottom", 0)), float(head[0]), float(head[1]), float(c.get("scale", 1.0)), c.get("side", "")))
+                     float(c.get("bottom", STAND_BOTTOM)), head[0], head[1], float(c.get("scale", 1.0)), c.get("side", "")))
     return done, missing
 
 
@@ -393,24 +432,30 @@ def backgrounds_spec():
 
 
 def build_backgrounds(spec, data_dir, out):
-    """Each background picture (data_dir/backgrounds/src/<file>) into out/<file stem>.pic; returns the
-    client's lines [(scene prefix, the game's name or "*", file)] and the pictures missing."""
+    """Each background picture (data_dir/backgrounds/src/<file>, or <data dir>/<"dir">/<file> - the
+    copy shipped in data/<"dir"> else) into out/<file stem>.pic (<name>_<stem>.pic from a "dir");
+    returns the client's lines [(scene prefix, the game's name or "*", file)] and the pictures missing."""
     from PIL import Image
     os.makedirs(out, exist_ok=True)
     lines, missing, made = [], [], set()
     for name, b in sorted(spec.items()):
+        folder = b.get("dir")
+        if folder is not None and not re.fullmatch(r"[a-z]+(/[a-z0-9_-]+){0,3}", folder):
+            raise ValueError(f"background {name}: dir {folder!r} isn't one")
         pairs = list((b.get("map") or {}).items()) + ([("*", b["default"])] if b.get("default") else [])
         for game_name, file in pairs:
             if not (game_name == "*" or re.fullmatch(r"[A-Za-z0-9_. -]{1,80}", game_name)) or not re.fullmatch(r"[A-Za-z0-9_-]{1,60}\.png", file):
                 raise ValueError(f"background {name}: {game_name!r} -> {file!r} isn't one")
-            src = story_asset(data_dir, "backgrounds", "src", file)
+            src = story_asset(data_dir, *(folder.split("/") if folder else ("backgrounds", "src")), file)
             if not os.path.isfile(src):
                 missing.append(file)
                 continue
-            pic = file[:-4] + ".pic"
+            pic = (f"{name}_" if folder else "") + file[:-4] + ".pic"
             if pic not in made:
                 with Image.open(src) as img:
                     img = img.convert("RGBA")
+                    if img.width < 1920:             # as big as the game's own (1920x1080): a smaller one may be drawn small
+                        img = img.resize((1920, max(1, round(img.height * 1920 / img.width))), Image.LANCZOS)
                     if max(img.size) > 2048:
                         img.thumbnail((2048, 2048))
                     with open(os.path.join(out, pic), "wb") as f:
