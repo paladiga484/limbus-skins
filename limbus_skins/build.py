@@ -1356,8 +1356,7 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                         mine_[new_] = helpers.own_skill(helpers.as_written(old_, skills, skill_swaps), new_)
                         if old_ in texts:               # an identity of ours: its pages' words come with them
                             texts[new_] = texts[old_]
-                    ident = dict(base_rec, id=e_id, attributeList=[a for a in helpers.with_own_skills(base_rec, ids_)["attributeList"]
-                                                                    if a.get("number", 1) or not kit_.get("skills_of")])
+                    ident = helpers.kit_identity(base_rec, e_id, ids_, bool(kit_.get("skills_of")))
                     moved = helpers.move_skills(ident, {**skills, **mine_}, kit_.get("moves") or {}, mine_)
                     mine_.update(moved)
                     if kit_.get("boost"):               # every skill of it, past the pages' own numbers

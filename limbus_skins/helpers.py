@@ -699,6 +699,14 @@ def as_written(sid, skills, swaps):
     return swaps[sid] if sid in swaps else skills[sid]
 
 
+def kit_identity(base_rec, boss, ids, dealt_only):
+    """base_rec's skills as boss's own (ids: {old: new}), attacks and guards alike; dealt_only leaves
+    out a skill only a card turning brings."""
+    own = with_own_skills(base_rec, ids)
+    return dict(base_rec, id=boss, defenseSkillIDList=list(own.get("defenseSkillIDList") or []),
+                attributeList=[a for a in own["attributeList"] if a.get("number", 1) or not dealt_only])
+
+
 def own_skill(rec, new, own_text=False):
     """Skill record `rec` as skill `new`, a copy: it shows the old skill's icon, and - unless it
     has words of its own - the old skill's text (the game's own "iconID" and "textID")."""

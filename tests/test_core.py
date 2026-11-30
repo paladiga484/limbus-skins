@@ -1442,6 +1442,16 @@ class BossSkills(unittest.TestCase):
         self.assertIs(self.h.as_written(1, {1: plain}, {1: moved}), moved)      # not the kit it began as
         self.assertIs(self.h.as_written(1, {1: plain}, {}), plain)
 
+    def test_a_boss_rewrites_its_own_guard_too(self):
+        base = {"id": 10630, "attributeList": [{"skillId": 1063001, "number": 3}, {"skillId": 1063005, "number": 0}], "defenseSkillIDList": [1063004]}
+        ids = {1063001: 9881001, 1063004: 9881004, 1063005: 9881005}
+        boss = self.h.kit_identity(base, 98810, ids, True)
+        self.assertEqual((boss["id"], boss["defenseSkillIDList"]), (98810, [9881004]))
+        self.assertEqual([a["skillId"] for a in boss["attributeList"]], [9881001])          # what a card turns into isn't dealt
+        self.assertEqual(len(self.h.kit_identity(base, 98810, ids, False)["attributeList"]), 2)
+        skills = {i: {"id": i, "skillData": [{"coinList": [{"scale": 1}]}]} for i in ids.values()}
+        self.assertEqual(set(self.h.move_skills(boss, skills, {"1": {"coins": [5]}, "defense": {"coins": [5]}})), {9881001, 9881004})
+
     def test_a_move_may_strike_several_targets(self):
         skills = {1: {"id": 1, "skillData": [{"coinList": [{"scale": 1}], "targetNum": 1, "defaultValue": 1}]}}
         who = {"attributeList": [{"skillId": 1}], "defenseSkillIDList": []}
