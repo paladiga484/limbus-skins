@@ -278,7 +278,9 @@ class Session:
                     shutil.rmtree(os.path.join(f, MODCACHE), ignore_errors=True)
             os.remove(self.live)
             n += len(doc.get("files") or [])
-        return n + self.heal_leftovers(log)               # and nothing modded in the game's own files
+        # and nothing modded in the game's own files - but a mod of the player's own that kept its original:
+        # the session is over, and it comes back as the game closes (a build or a session puts it away first)
+        return n + self.heal_leftovers(log, leave_kept=True)
 
     def watch(self, appear_timeout=600, log=print):
         """Wait for the game to start, then to exit, then restore."""

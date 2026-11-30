@@ -642,7 +642,7 @@ def _main(argv, held):
     g, c = paths.find()
     sess = Session(c, data, game=g)
     if cmd in ("build", "audit", "apply", "run", "restore", "watch"):
-        _check_game_files(sess)             # a build from a modded copy, or a session beside one, leaks
+        _check_game_files(sess, looking=cmd in ("restore", "watch"))     # a build from a modded copy, or a session beside one, leaks
 
     if cmd == "build":
         refuse_locked(args, locked, allskins)
