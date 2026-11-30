@@ -48,10 +48,11 @@ def _files(env):
     return main[0], names
 
 
-def own(raw, donor, appearance, edit=None):
+def own(raw, donor, appearance, edit=None, voiceless=False):
     """The bundle bytes of body `donor` (uncompressed, as repaint returns them) made
     `appearance`'s own. Returns the new bundle's bytes (LZ4). edit(env, appearance): changes made to
-    the body before it is written (fit_kit)."""
+    the body before it is written (fit_kit). voiceless: every voice its moves say goes (drop_voices) -
+    an identity with a voice of its own."""
     if not NAME.fullmatch(appearance):
         raise OwnBodyError(f"{appearance!r}: an appearance name is letters, digits and _")
     UnityPy = unitypy()
@@ -96,6 +97,8 @@ def own(raw, donor, appearance, edit=None):
         t["charInfo"]["appearanceID"] = ""
         o.save_typetree(t)
     drop_empty_clips(env)
+    if voiceless:
+        drop_voices(env)
     if edit is not None:
         edit(env, root)
     out = env.file.save(packer="lz4")
@@ -121,6 +124,26 @@ def drop_empty_clips(env):
         if len(left) != len(t["m_Clips"]):
             n += len(t["m_Clips"]) - len(left)
             t["m_Clips"] = left
+            o.save_typetree(t)
+    return n
+
+
+def drop_voices(env):
+    """Take every clip off the body's voice tracks (FMOD Custom Track_Voice: whoever it was drawn for
+    speaking, coin by coin, out of the animation itself - no voice pack sees those lines). Its other
+    sounds stay. Returns how many went."""
+    tracks = []
+    for o in env.objects:
+        if o.type.name == "MonoBehaviour":
+            t = o.read_typetree()
+            if isinstance(t.get("m_Clips"), list) and "m_Parent" in t:
+                tracks.append((o, t))
+    kinds = {(t["m_Script"]["m_FileID"], t["m_Script"]["m_PathID"]) for _, t in tracks if "Track_Voice" in t.get("m_Name", "")}
+    n = 0
+    for o, t in tracks:                             # one a modder renamed is of the same class
+        if t["m_Clips"] and (t["m_Script"]["m_FileID"], t["m_Script"]["m_PathID"]) in kinds:
+            n += len(t["m_Clips"])
+            t["m_Clips"] = []
             o.save_typetree(t)
     return n
 

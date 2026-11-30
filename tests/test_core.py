@@ -1423,9 +1423,25 @@ class BossSkills(unittest.TestCase):
         self.assertEqual(skill["skillData"][0]["defaultValue"], 25)
         self.assertEqual([c["scale"] for c in skill["skillData"][0]["coinList"]], [12] * 4)
 
-    def test_rolands_second_version_keeps_his_own_sp(self):
+    def test_rolands_second_version_is_roland_not_rien(self):
         from limbus_skins import build
-        self.assertNotIn("fixed_sp", build.catalog()["black-silence-elite-redux-v2"])
+        s = build.catalog()["black-silence-elite-redux-v2"]
+        self.assertNotIn("fixed_sp", s)
+        self.assertIs(s["script"], False)                       # no unit script of Rien's: it says Rien's lines
+        self.assertTrue(s["own_skills"])
+        self.assertFalse({1011501, 1011502, 1011503, 1011504, 1011505, 1011506, 1011511} & set(s["passives"]["battle"]))
+        buffs = {b["buff"] for lvl in s["record"]["initBuffList"] for b in lvl["list"]}
+        self.assertFalse({b for b in buffs if "Index" in b and b != "Ryoshu_IndexFightBuff" or "Yisang" in b}, buffs)
+        motions = [m["motion"] for k, m in s["moves"].items() if k != "defense"]
+        self.assertEqual(len(set(motions)), len(motions))       # each page on its own weapon
+        v1 = build.catalog()["black-silence-elite-redux"]
+        self.assertEqual(set(s["moves"]), set(v1["moves"]))
+
+    def test_all_three_rolands_have_the_voice(self):
+        from limbus_skins import build
+        c = build.catalog()
+        self.assertEqual({c[k].get("voices") for k in ("roland-ruina", "black-silence-elite-redux", "black-silence-elite-redux-v2")},
+                         {"roland-black-silence-elite-redux"})
 
     def test_moved_coins_keep_the_hosts_animation_cues(self):
         self.skills[2]["skillData"][0]["coinList"] = [{"scale": 1, "actionIndex": 1, "color": "x", "grade": 2},
@@ -2211,7 +2227,7 @@ class SkinPfps(unittest.TestCase):
         own.assert_not_called()
         self.assertEqual(results["rep"], (False, "audit: wrong"))
         self.assertIn("hel", out)
-        self.assertEqual(build.FORMAT, 81)                             # 81: Purgatorio stages may play songs of their own (Canto IV: Argalia's, Gone Angels, the distorted Ensemble), named on a card as the fight opens; 80: story standings laid out as the game's pages (whole figure 70% of 2048, feet on the foot), Argalia's whole Ruina story sprites, the Black Forest's birds as Twilight's story illustrations; 79: black coins at grade 9 (break everything, never broken), Purgatorio stages carry their mid-battle scenes in story "others"; 78: Canto IV staged like the game's stories (sprites talk, Ruina CGs fade in through GetCG); 77: Roland and Argalia voiced in the story only (friend); 76: voices in the fight (enter/half/one moments); 75: voiced stories (poem, Argalia), story assets shipped; 74: Greencliff a still, very thin green drawing (tint.still_body, islands_off); 73: hair-thin; 72: balanced then buffed (buffs.json), Canto IV in three stages, Greencliff keeps his head, Ayin sinner-sized; 71: Ayin measured to his drawn top (full size), Roland v1 99/30 without Ruina dice; 70: story characters smaller and facing each other; 69: Roland overwhelming, gold coins until StrikeCoin's black; 68: review fixes (boss-form guards kept, broken pass on new ids only, black coins on own skills); 67: every Black Silence motion of Ruina's, his own story standing; 66: black coins are Muga's purple coins tinted black; 65: Ayin's stage on Keter's floor (story backgrounds of our own); 64: the Black Silence boss's coins black too; 63: Roland v2 back to its own moves with his icons, v1 friend's pfp; 62: the Ayin kit no longer shares the Ayin fight's key; 61: Roland v2 gets v1's kit and icons, v1 its own pfp; 60: the Black Silence's black coins and -45 SP; 59: songs on Purgatorio's stages, Ayin's own; 58: standings carry their words for the client; 57: Ayin stands on the ground (workshop pivots); 56: story characters of our own (standings); 55: fights play story scenes mid-battle; 54: no story pictures at all (Twilight keeps its fusion); 53: Ayin in five phases, bosses of their own (no T Corp. passives, guard or badge); 52: no pop-up story pictures on Blue Reverberation and Ayin (their stories are Purgatorio's); 51: Purgatorio in Cantos; 50: Purgatorio (a map part of its own, stages with stories); 49: Ayin panels use his story standings; 48: Roland the assistant named in Blue Reverberation; 47: Blue Reverberation and Ayin carry written stories; 46: the yellow girl on In the Name of Love and Hate (10312), none on 10913; 45: pfp crops swapped (Vespa/Ezra, the magical girls); 44: pfp pictures also cut the identity select card, the game's own identities get them (built/pfps); 43: donor effects stripped whole (meshes, marks, numbered effect frames), pfp pictures, skills past three (hidden, chained, dealt), mod icons per skill; 42: enemy patterns on their own skills, fight bodies of their own, a skin spared the broken pass; 41: mod bodies fitted to another kit, mid-fight forms, skill icons, kept texts; 40: own identities made broken; 39: fight enemies' own sounds; 38: Twilight back to its working setup; 37: Nothing There speaks, no entrance cards for it or WhiteNight; 36: boss entrances, boss hits, cards in colour, map changes; 35: shorter burning pages, bosses at their bodies' size; 34: Ruina bodies move like Limbus (motion.py); 33: a fight carries its enemies' burning pages; 32: identities with skills of their own; 31: a fight carries its story and its enemies of its own; 28: the shared build records bodies with no death of their own
+        self.assertEqual(build.FORMAT, 82)                             # 82: bodies with a voice of their own say none of their donor's lines, Roland v2 on Roland's pages; 81: Purgatorio stages may play songs of their own (Canto IV: Argalia's, Gone Angels, the distorted Ensemble), named on a card as the fight opens; 80: story standings laid out as the game's pages (whole figure 70% of 2048, feet on the foot), Argalia's whole Ruina story sprites, the Black Forest's birds as Twilight's story illustrations; 79: black coins at grade 9 (break everything, never broken), Purgatorio stages carry their mid-battle scenes in story "others"; 78: Canto IV staged like the game's stories (sprites talk, Ruina CGs fade in through GetCG); 77: Roland and Argalia voiced in the story only (friend); 76: voices in the fight (enter/half/one moments); 75: voiced stories (poem, Argalia), story assets shipped; 74: Greencliff a still, very thin green drawing (tint.still_body, islands_off); 73: hair-thin; 72: balanced then buffed (buffs.json), Canto IV in three stages, Greencliff keeps his head, Ayin sinner-sized; 71: Ayin measured to his drawn top (full size), Roland v1 99/30 without Ruina dice; 70: story characters smaller and facing each other; 69: Roland overwhelming, gold coins until StrikeCoin's black; 68: review fixes (boss-form guards kept, broken pass on new ids only, black coins on own skills); 67: every Black Silence motion of Ruina's, his own story standing; 66: black coins are Muga's purple coins tinted black; 65: Ayin's stage on Keter's floor (story backgrounds of our own); 64: the Black Silence boss's coins black too; 63: Roland v2 back to its own moves with his icons, v1 friend's pfp; 62: the Ayin kit no longer shares the Ayin fight's key; 61: Roland v2 gets v1's kit and icons, v1 its own pfp; 60: the Black Silence's black coins and -45 SP; 59: songs on Purgatorio's stages, Ayin's own; 58: standings carry their words for the client; 57: Ayin stands on the ground (workshop pivots); 56: story characters of our own (standings); 55: fights play story scenes mid-battle; 54: no story pictures at all (Twilight keeps its fusion); 53: Ayin in five phases, bosses of their own (no T Corp. passives, guard or badge); 52: no pop-up story pictures on Blue Reverberation and Ayin (their stories are Purgatorio's); 51: Purgatorio in Cantos; 50: Purgatorio (a map part of its own, stages with stories); 49: Ayin panels use his story standings; 48: Roland the assistant named in Blue Reverberation; 47: Blue Reverberation and Ayin carry written stories; 46: the yellow girl on In the Name of Love and Hate (10312), none on 10913; 45: pfp crops swapped (Vespa/Ezra, the magical girls); 44: pfp pictures also cut the identity select card, the game's own identities get them (built/pfps); 43: donor effects stripped whole (meshes, marks, numbered effect frames), pfp pictures, skills past three (hidden, chained, dealt), mod icons per skill; 42: enemy patterns on their own skills, fight bodies of their own, a skin spared the broken pass; 41: mod bodies fitted to another kit, mid-fight forms, skill icons, kept texts; 40: own identities made broken; 39: fight enemies' own sounds; 38: Twilight back to its working setup; 37: Nothing There speaks, no entrance cards for it or WhiteNight; 36: boss entrances, boss hits, cards in colour, map changes; 35: shorter burning pages, bosses at their bodies' size; 34: Ruina bodies move like Limbus (motion.py); 33: a fight carries its enemies' burning pages; 32: identities with skills of their own; 31: a fight carries its story and its enemies of its own; 28: the shared build records bodies with no death of their own
         # 29: identities of our own moved off ids two of them shared (10593, 10894, 10796), and the
         # builds word each named identity for the client patch (title, and the folder's own text)
         # 30: an identity with art of its own takes its pfp from that art, not the sinner's body it wears
@@ -3922,7 +3938,7 @@ class Sturdy(unittest.TestCase):
 
     def test_a_dress_brings_its_voices(self):
         from limbus_skins import build, client
-        doc = {"mute": True, "skills": {"1011505": ["a.ogg"], "1015130": ["b.ogg"]}, "lines": {"battle_kill_{id}": ["kill.ogg"], "formation_10115": ["a.ogg", "b.ogg"]}, "sp": {"at": -45, "files": ["a.ogg"]}}
+        doc = {"mute": True, "skills": {"1011505": ["a.ogg"], "1015130": ["b.ogg"]}, "attacks": {"1011501": ["b.ogg"], "1015101": ["b.ogg"]}, "lines": {"battle_kill_{id}": ["kill.ogg"], "formation_10115": ["a.ogg", "b.ogg"]}, "sp": {"at": -45, "files": ["a.ogg"]}}
         s = {"key": "r", "identity": 10115, "kind": "dress", "voices": "pack", "mod": {"folder": "pack"}}
         with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"LIMBUS_SKINS_MODS": os.path.join(tmp, "mods")}):
             src, body = os.path.join(tmp, "mods", "pack", "voices"), os.path.join(tmp, "built", "r.body")
@@ -3942,7 +3958,7 @@ class Sturdy(unittest.TestCase):
             self.assertTrue(build.voices_there(s, os.path.join(tmp, "mods")))
             self.assertIn("3 voice lines", build.voice_pack(s, tmp, os.path.join(tmp, "built")))
             text, files = client.voice_packs(tmp, {"r"})
-            self.assertEqual(text, "mute\t10115\nsay\t10115\tbattle_kill_10115\tkill.ogg\nsay\t10115\tformation_10115\ta.ogg|b.ogg\nskill\t10115\t1011505\ta.ogg\nsp\t10115\t-45\ta.ogg\n")
+            self.assertEqual(text, "mute\t10115\nsay\t10115\tbattle_kill_10115\tkill.ogg\nsay\t10115\tformation_10115\ta.ogg|b.ogg\nskill\t10115\t1011505\ta.ogg\nattack\t10115\t1011501\tb.ogg\nsp\t10115\t-45\ta.ogg\n")
             self.assertEqual(sorted(files), ["a.ogg", "b.ogg", "kill.ogg"])
             self.assertEqual(client.voice_packs(tmp, set()), ("", {}))                # off: the game's own voice
             for bad in ({"lines": {"../x": ["a.ogg"]}}, {"lines": {"k": ["../a.ogg"]}}, {"sp": {"at": -450, "files": ["a.ogg"]}}, {"lines": {"k": ["a.exe"]}}):
@@ -4008,4 +4024,12 @@ class Sturdy(unittest.TestCase):
         self.assertEqual(ownbody.drop_empty_clips(env), 2)
         self.assertEqual(track.tree["m_Clips"], [clip(0, 2), clip(1, 99)])
         self.assertEqual(len(other.tree["m_Clips"]), 1)                 # not a track
+
+        def named(i, name, script, n):
+            return Obj(i, "MonoBehaviour", {"m_Name": name, "m_Parent": {}, "m_Clips": [clip(0, 2)] * n,
+                                            "m_Script": {"m_FileID": 1, "m_PathID": script}})
+        voice, renamed, sound = named(1, "FMOD Custom Track_Voice (1)", 7, 2), named(2, "barks", 7, 1), named(3, "FMOD Custom Track", 8, 3)
+        env = type("E", (), {"objects": [voice, renamed, sound, Obj(4, "Sprite", {})]})
+        self.assertEqual(ownbody.drop_voices(env), 3)                   # its donor's voice, whatever the track is called
+        self.assertEqual((voice.tree["m_Clips"], renamed.tree["m_Clips"], len(sound.tree["m_Clips"])), ([], [], 3))
 

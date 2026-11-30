@@ -18,7 +18,7 @@ from . import art, audit, bundle, cards, covers, game, helpers, lor, lortext, ow
 FORMS = ".forms"  # built/<skin>.forms: another body a skin turns into, swapped in apart from it
 CARD = ".card"    # built/<skin>.card: the identity's card pictures, when they aren't in its body's file
 COVER = ".cover"  # built/<ally>.cover: an identity of our own's own card pictures (covers.py), not swapped in
-FORMAT = 81      # bump when built skins change shape: older builds are rebuilt on apply
+FORMAT = 82      # bump when built skins change shape: older builds are rebuilt on apply
 
 
 def _no_repeats(pairs):
@@ -760,6 +760,12 @@ def voices_there(skin, root):
     return not skin.get("voices") or os.path.isfile(os.path.join(root, skin["voices"], "voices", "voices.json"))
 
 
+def own_voice(s, data_dir):
+    """Does s speak with a voice of its own here? Its body then says none of its donor's lines (a mod's
+    body may even say those of the enemy it was drawn over)."""
+    return s["kind"] in ("identity", "dress") and bool(s.get("voices")) and voices_there(s, mods_dir(data_dir))
+
+
 def lacking(skins, data_dir):
     """{skin: mod folder} for the skins made from someone else's mod that isn't on this machine. The
     mods are their makers' and never shipped: without one its identity would wear the body of the
@@ -828,7 +834,7 @@ def mod_body(s, data_dir, built_root, log=print):
             fit["paint"] = jobs
         bundle = ownbody.own(raw, body, name, ownbody.fit_kit(fit.get("states"), fit.get("motions"), fit.get("replace"),
                                                               fit.get("redraw"), fit.get("timelines"), fit.get("paint"))
-                             if fit else None)
+                             if fit else None, voiceless=own_voice(s, data_dir))
         del raw
         with open(os.path.join(out, name + ".bundle"), "wb") as f:
             f.write(bundle)
@@ -878,7 +884,8 @@ def voice_pack(s, data_dir, built_root):
     """A dress's or an identity's voice ("voices": a mods/ folder): its voices.json and the recordings it names, into
     built/<skin>.body/voices/, for the client patch (client.voice_packs). Returns what to say of it.
     voices.json: {"mute": true, "lines": {"<voice key, or the start of one>": ["a.ogg", ...]},
-    "sp": {"at": -45, "files": [...]}, "skills": {"<skill id>": [...]}} - several files: one at random each
+    "sp": {"at": -45, "files": [...]}, "skills": {"<skill id>": [...]}, "attacks": {the same: everyday skills,
+    said only when it was quiet a while}} - several files: one at random each
     time. "{id}" in a key is the identity's; a skill is said by the identity it belongs to (<identity><nn>)."""
     folder = s.get("voices")
     if not folder:
@@ -887,8 +894,9 @@ def voice_pack(s, data_dir, built_root):
     with open(os.path.join(src, "voices.json"), encoding="utf-8") as f:
         doc = json.load(f)
     lines, sp = {k.replace("{id}", str(s["identity"])): v for k, v in (doc.get("lines") or {}).items()}, doc.get("sp") or {}
-    spoken = {k: v for k, v in (doc.get("skills") or {}).items() if re.fullmatch(r"[0-9]{7,9}", k) and int(k) // 100 == s["identity"]}
-    names = [n for fs in [*lines.values(), *spoken.values()] for n in fs] + list(sp.get("files") or [])
+    spoken, everyday = ({k: v for k, v in (doc.get(kind) or {}).items() if re.fullmatch(r"[0-9]{7,9}", k) and int(k) // 100 == s["identity"]}
+                        for kind in ("skills", "attacks"))
+    names = [n for fs in [*lines.values(), *spoken.values(), *everyday.values()] for n in fs] + list(sp.get("files") or [])
     for k in lines:
         if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", k):
             raise ValueError(f"voices.json: {k!r} isn't a voice key")
@@ -903,7 +911,7 @@ def voice_pack(s, data_dir, built_root):
         shutil.copyfile(os.path.join(src, n), os.path.join(out, "voices", n))
     with open(os.path.join(out, "manifest.json"), encoding="utf-8") as f:
         man = json.load(f)
-    man["voices"] = {"identity": s["identity"], "mute": bool(doc.get("mute")), "lines": lines, "skills": spoken,
+    man["voices"] = {"identity": s["identity"], "mute": bool(doc.get("mute")), "lines": lines, "skills": spoken, "attacks": everyday,
                      "sp": {"at": sp["at"], "files": sp["files"]} if sp.get("files") else None}
     with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as f:
         json.dump(man, f, indent=1)
@@ -942,7 +950,7 @@ def own_body(s, skins, game_dir, cache, data_dir, built_root, log=print):
         if findings:
             raise repaint.RepaintError("audit: " + "; ".join(findings))
         with open(os.path.join(out, name + ".bundle"), "wb") as f:
-            f.write(ownbody.own(raw, donor, name))
+            f.write(ownbody.own(raw, donor, name, voiceless=own_voice(s, data_dir)))
         return name, notes
 
     word = s.get("name") or s["key"]

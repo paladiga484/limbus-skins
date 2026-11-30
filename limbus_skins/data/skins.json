@@ -4009,7 +4009,8 @@
      "lor_card": 702002
     }
    },
-   "pfp": "roland-plush"
+   "pfp": "roland-plush",
+   "voices": "roland-black-silence-elite-redux"
   },
   "argalia-ruina": {
    "identity": 10630,
@@ -6777,7 +6778,7 @@
    "identity": 10152,
    "base": 10115,
    "folder": 10101,
-   "becomes": "Yi Sang as Roland, the Black Silence (Zhu Mo's second Roland: the mod's body and its own moves), far past the game's own numbers: seven times the HP, nearly nothing hurts or staggers him, every slot a unit can hold, Unlock III and Furioso from the first turn, +20 power and +8 on every coin; the Black Silence's skill icons and black coins, his SP his own",
+   "becomes": "Roland, the Black Silence (Zhu Mo's second Roland), an identity of his own with nothing of Rien's kit: each page on the mod body's own weapon - Allas, Mook, Atelier Logic, Old Boys, Zelkova, Ranga, Wheels, Crystal Atelier, Durandal - and Furioso through all of them; far past the game's own numbers: seven times the HP, nearly nothing hurts him, nothing staggers him, every slot a unit can hold, +20 power and +8 on every coin; black coins, his SP his own",
    "tested": false,
    "title": "Black Silence Elite Redux V2 - Yi Sang (mod by zhumo)",
    "name": "Roland",
@@ -6790,7 +6791,39 @@
      "01": "../black-silence-elite-redux/SpriteIcon/skill_26071009.png",
      "02": "../black-silence-elite-redux/SpriteIcon/skill_26071007.png",
      "03": "../black-silence-elite-redux/SpriteIcon/skill_26071004.png",
-     "04": "../black-silence-elite-redux/SpriteIcon/skill_26071015.png"
+     "04": "../black-silence-elite-redux/SpriteIcon/skill_26071015.png",
+     "24": "../black-silence-elite-redux/SpriteIcon/skill_26071006.png",
+     "25": "../black-silence-elite-redux/SpriteIcon/skill_26071014.png",
+     "26": "../black-silence-elite-redux/SpriteIcon/skill_26071003.png",
+     "27": "../black-silence-elite-redux/SpriteIcon/skill_26071008.png",
+     "28": "../black-silence-elite-redux/SpriteIcon/skill_26071002.png",
+     "29": "../black-silence-elite-redux/SpriteIcon/skill_26071005.png",
+     "30": "../black-silence-elite-redux/SpriteIcon/skill_26071010.png"
+    },
+    "bufficons": {
+     "BlackNightmare": "../black-silence-elite-redux/SpriteIcon/buffIcon_BlackRoland.png",
+     "StackRienSpecialSkill": "../black-silence-elite-redux/SpriteIcon/buffIcon_StackRolandSpecialSkill.png",
+     "RyoshuParrySoji": "../black-silence-elite-redux/SpriteIcon/buffIcon_RolandWeapon07Lance.png",
+     "RyoshuParrySojiTwo": "../black-silence-elite-redux/SpriteIcon/buffIcon_RolandWeapon03Greatsword.png",
+     "RyoshuParrySojiThree": "../black-silence-elite-redux/SpriteIcon/buffIcon_RolandWeapon05Sledgehammer.png",
+     "RyoshuSlotPlusA1C9": "../black-silence-elite-redux/SpriteIcon/buffIcon_RolandWeapon08Chain.png",
+     "RyoshuStartA1C9P2": "../black-silence-elite-redux/SpriteIcon/buffIcon_RolandWeapon09Scythe.png",
+     "Ryoshu_IndexFightBuff": "../black-silence-elite-redux/SpriteIcon/buffIcon_RolandWeapon010Gun.png"
+    },
+    "fit": {
+     "timelines": {
+      "S11": [
+       "S6",
+       "S7",
+       "S2",
+       "S4",
+       "S9",
+       "S8",
+       "S1",
+       "S5",
+       "S10"
+      ]
+     }
     }
    },
    "credit": "Roland Skin Mod 290, zhumo",
@@ -6806,22 +6839,17 @@
     "stagger": "none"
    },
    "record": {
+    "associationList": [
+     "LIMBUS_COMPANY",
+     "LIMBUS_COMPANY_LCB"
+    ],
+    "unitKeywordList": [
+     "SMALL"
+    ],
     "initBuffList": [
      {
       "level": 1,
       "list": [
-       {
-        "buff": "BlessingOfIndexPrescriptAlly",
-        "stack": 9
-       },
-       {
-        "buff": "UnlockBuffAlly_3",
-        "stack": 1
-       },
-       {
-        "buff": "StackYisangSpecialSkill",
-        "stack": 9
-       },
        {
         "buff": "RyoshuParrySoji",
         "stack": 1
@@ -6845,11 +6873,367 @@
        {
         "buff": "Ryoshu_IndexFightBuff",
         "stack": 1
+       },
+       {
+        "buff": "StackRienSpecialSkill",
+        "stack": 3
        }
       ]
      }
+    ],
+    "skillKeywordList": [
+     "Laceration",
+     "Vibration"
+    ],
+    "season": 0,
+    "uniqueAttribute": "VIOLET"
+   },
+   "moves": {
+    "1": {
+     "lor_dice": 702001,
+     "motion": "S6",
+     "attributeType": "AZURE",
+     "coins": [
+      0,
+      0
+     ],
+     "dealt": 1,
+     "onUse": [
+      {
+       "buffKeyword": "Paralysis",
+       "stack": 2,
+       "activeRound": 0,
+       "target": "Target"
+      },
+      {
+       "buffKeyword": "StackRienSpecialSkill",
+       "stack": 1,
+       "activeRound": 0
+      },
+      {
+       "buffKeyword": "BlackNightmare",
+       "stack": 1,
+       "activeRound": 0
+      }
+     ]
+    },
+    "2": {
+     "lor_dice": 702005,
+     "motion": "S9",
+     "attributeType": "SCARLET",
+     "coins": [
+      0
+     ],
+     "dealt": 1,
+     "onUse": [
+      {
+       "buffKeyword": "StackRienSpecialSkill",
+       "stack": 1,
+       "activeRound": 0
+      },
+      {
+       "buffKeyword": "BlackNightmare",
+       "stack": 1,
+       "activeRound": 0
+      }
+     ],
+     "onHit": [
+      {
+       "buffKeyword": "Laceration",
+       "stack": 3,
+       "turn": 1,
+       "activeRound": 0
+      }
+     ],
+     "becomes": {
+      "skill": "3",
+      "buff": "StackRienSpecialSkill",
+      "stack": 6
+     }
+    },
+    "3": {
+     "lor_dice": 702008,
+     "motion": "S5",
+     "attributeType": "AZURE",
+     "coins": [
+      0,
+      0,
+      0
+     ],
+     "dealt": 0,
+     "onUse": [
+      {
+       "buffKeyword": "StackRienSpecialSkill",
+       "stack": 1,
+       "activeRound": 0
+      },
+      {
+       "buffKeyword": "BlackNightmare",
+       "stack": 1,
+       "activeRound": 0
+      }
+     ]
+    },
+    "4": {
+     "lor_dice": 702002,
+     "motion": "S7",
+     "attributeType": "CRIMSON",
+     "coins": [
+      0
+     ],
+     "dealt": 1,
+     "onUse": [
+      {
+       "buffKeyword": "StackRienSpecialSkill",
+       "stack": 1,
+       "activeRound": 0
+      },
+      {
+       "buffKeyword": "BlackNightmare",
+       "stack": 1,
+       "activeRound": 0
+      }
+     ],
+     "onHit": [
+      {
+       "buffKeyword": "Paralysis",
+       "stack": 1,
+       "activeRound": 1
+      }
+     ],
+     "copy": "1"
+    },
+    "5": {
+     "lor_dice": 702003,
+     "motion": "S2",
+     "attributeType": "SCARLET",
+     "coins": [
+      0,
+      0
+     ],
+     "dealt": 1,
+     "onUse": [
+      {
+       "buffKeyword": "StackRienSpecialSkill",
+       "stack": 1,
+       "activeRound": 0
+      },
+      {
+       "buffKeyword": "BlackNightmare",
+       "stack": 1,
+       "activeRound": 0
+      }
+     ],
+     "copy": "1"
+    },
+    "6": {
+     "lor_dice": 702004,
+     "motion": "S4",
+     "attributeType": "CRIMSON",
+     "coins": [
+      0
+     ],
+     "dealt": 1,
+     "onUse": [
+      {
+       "buffKeyword": "StackRienSpecialSkill",
+       "stack": 1,
+       "activeRound": 0
+      },
+      {
+       "buffKeyword": "BlackNightmare",
+       "stack": 1,
+       "activeRound": 0
+      }
+     ],
+     "copy": "1",
+     "becomes": {
+      "skill": "9",
+      "buff": "StackRienSpecialSkill",
+      "stack": 9
+     }
+    },
+    "7": {
+     "lor_dice": 702006,
+     "motion": "S8",
+     "attributeType": "AZURE",
+     "coins": [
+      0,
+      0,
+      0
+     ],
+     "dealt": 1,
+     "onUse": [
+      {
+       "buffKeyword": "StackRienSpecialSkill",
+       "stack": 1,
+       "activeRound": 0
+      },
+      {
+       "buffKeyword": "BlackNightmare",
+       "stack": 1,
+       "activeRound": 0
+      }
+     ],
+     "onHit": [
+      {
+       "buffKeyword": "Laceration",
+       "stack": 2,
+       "turn": 1,
+       "activeRound": 1
+      }
+     ],
+     "copy": "2",
+     "becomes": {
+      "skill": "8",
+      "buff": "StackRienSpecialSkill",
+      "stack": 3
+     }
+    },
+    "8": {
+     "lor_dice": 702007,
+     "motion": "S1",
+     "attributeType": "SCARLET",
+     "coins": [
+      0,
+      0
+     ],
+     "dealt": 0,
+     "onUse": [
+      {
+       "buffKeyword": "StackRienSpecialSkill",
+       "stack": 1,
+       "activeRound": 0
+      },
+      {
+       "buffKeyword": "BlackNightmare",
+       "stack": 1,
+       "activeRound": 0
+      }
+     ],
+     "copy": "2"
+    },
+    "9": {
+     "lor_dice": 702009,
+     "motion": "S3",
+     "attributeType": "CRIMSON",
+     "coins": [
+      0,
+      0
+     ],
+     "dealt": 0,
+     "onUse": [
+      {
+       "buffKeyword": "AttackDmgUp",
+       "stack": 1,
+       "activeRound": 1,
+       "target": "Self"
+      },
+      {
+       "buffKeyword": "StackRienSpecialSkill",
+       "stack": 1,
+       "activeRound": 0
+      },
+      {
+       "buffKeyword": "BlackNightmare",
+       "stack": 1,
+       "activeRound": 0
+      }
+     ],
+     "copy": "3"
+    },
+    "10": {
+     "motion": "S11",
+     "attributeType": "CRIMSON",
+     "atkType": "SLASH",
+     "defaultValue": 20,
+     "coins": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      3
+     ],
+     "super": true,
+     "copy": "3",
+     "dealt": 1,
+     "onUse": [
+      {
+       "buffKeyword": "BlackNightmare",
+       "stack": 1,
+       "activeRound": 0
+      }
+     ]
+    },
+    "defense": {
+     "attributeType": "VIOLET",
+     "defaultValue": 8,
+     "coins": [
+      3
+     ],
+     "onUse": [
+      {
+       "buffKeyword": "BlackNightmare",
+       "stack": 1,
+       "activeRound": 0
+      }
+     ]
+    }
+   },
+   "texts": {
+    "1": {
+     "lor_card": 702001
+    },
+    "2": {
+     "lor_card": 702005,
+     "note": "[TurnStart] With 6+ Furioso stacks, becomes Atelier Logic"
+    },
+    "3": {
+     "lor_card": 702008
+    },
+    "4": {
+     "lor_card": 702002
+    },
+    "5": {
+     "lor_card": 702003
+    },
+    "6": {
+     "lor_card": 702004,
+     "note": "[TurnStart] With 9 Furioso stacks, becomes Durandal"
+    },
+    "7": {
+     "lor_card": 702006,
+     "note": "[TurnStart] With 3+ Furioso stacks, becomes Crystal Atelier"
+    },
+    "8": {
+     "lor_card": 702007
+    },
+    "9": {
+     "lor_card": 702009
+    },
+    "10": {
+     "lor_card": 702010,
+     "note": "Unbreakable coins"
+    },
+    "defense": {
+     "name": "Black Silence",
+     "flavor": "Crystal Atelier · Evade 8-11"
+    }
+   },
+   "passives": {
+    "battle": [
+     1010101
+    ],
+    "support": [
+     1010121
     ]
-   }
+   },
+   "script": false,
+   "hidden": false
   },
   "faust-bari": {
    "identity": 10251,
@@ -9173,17 +9557,24 @@
    "kits": {
     "98810": {
      "skills_of": 10630,
-     "wears": ["argalia-ruina"],
+     "wears": [
+      "argalia-ruina"
+     ],
      "own": true
     },
     "98811": {
      "skills_of": 10630,
-     "wears": ["argalia-ruina"],
+     "wears": [
+      "argalia-ruina"
+     ],
      "own": true
     },
     "98812": {
      "skills_of": 10151,
-     "wears": ["black-silence-elite-redux", "roland-ruina"],
+     "wears": [
+      "black-silence-elite-redux",
+      "roland-ruina"
+     ],
      "own": true,
      "black_coins": true
     }
@@ -10576,7 +10967,11 @@
  "dresses": {
   "roland-elite-redux-v1": {
    "pfp": "roland-v1",
-   "pfp_box": [40, 0, 420],
+   "pfp_box": [
+    40,
+    0,
+    420
+   ],
    "identity": 10115,
    "becomes": "Roland (The Black Silence) Elite Redux, v1 body: Rien Yi Sang, his own kit, Roland's voice",
    "title": "Roland (The Black Silence) Elite Redux v1 - Rien Yi Sang",
@@ -10662,7 +11057,11 @@
   },
   "roland-elite-redux-v2": {
    "pfp": "roland-v1",
-   "pfp_box": [40, 0, 420],
+   "pfp_box": [
+    40,
+    0,
+    420
+   ],
    "identity": 10115,
    "becomes": "Roland (The Black Silence) Elite Redux, v2 body: Rien Yi Sang, his own kit, Roland's voice",
    "title": "Roland (The Black Silence) Elite Redux v2 - Rien Yi Sang",

@@ -435,10 +435,11 @@ def voice_packs(data_dir, live):
             takes = ready(names)
             if takes and re.fullmatch(r"[A-Za-z0-9_-]{1,80}", key):
                 text += f"say\t{i}\t{key}\t{takes}\n"
-        for skill, names in sorted((v.get("skills") or {}).items()):
-            takes = ready(names)
-            if takes and re.fullmatch(r"[0-9]{7,9}", skill):
-                text += f"skill\t{i}\t{skill}\t{takes}\n"
+        for word, kind in (("skill", "skills"), ("attack", "attacks")):
+            for skill, names in sorted((v.get(kind) or {}).items()):
+                takes = ready(names)
+                if takes and re.fullmatch(r"[0-9]{7,9}", skill):
+                    text += f"{word}\t{i}\t{skill}\t{takes}\n"
         sp = v.get("sp")
         takes = ready(sp.get("files")) if isinstance(sp, dict) else ""
         if takes and isinstance(sp.get("at"), int):
