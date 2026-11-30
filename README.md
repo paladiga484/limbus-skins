@@ -11,12 +11,14 @@ It builds everything from your own copy of the game and never goes online.
 
 > Use it only on a private server. Changed game files on the official servers can get you banned.
 
+[Discord](https://discord.gg/bZYeBAWdxH)
+
 ## Install
 
 Easiest: install the [Limbus Private Server](https://github.com/paladiga484/myosotis-server/releases),
 which includes this.
 
-By hand (needs Python 3.9+ and Limbus started once):
+By hand (needs Python 3.10+ and Limbus started once):
 
 ```
 pipx install ./limbus_skins-<version>-py3-none-any.whl

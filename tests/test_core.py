@@ -435,6 +435,23 @@ class CacheLeftovers(unittest.TestCase):
             self.assertEqual(sess.heal_leftovers(log=said.append), 1)
             self.assertFalse(os.path.exists(os.path.join(c, *self.B)))
 
+    def test_a_kept_original_goes_back_instead_of_being_downloaded_again(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            c = self.cache(tmp, {self.A: 100, self.C: 999})
+            self.put_catalog(tmp, fake_catalog([(*self.A, 100), (*self.C, 300)]))
+            data, orig = os.path.join(tmp, "data"), os.path.join(tmp, "orig")
+            os.makedirs(data)
+            with open(orig, "wb") as f:
+                f.write(b"O" * 300)
+            with open(os.path.join(data, "kept.json"), "w") as f:
+                json.dump({"/".join(self.C): orig}, f)
+            sess = mods.Session(c, data)
+            self.assertEqual(sess.heal_leftovers(log=lambda *a: None, leave_kept=True), 0)      # only looking
+            self.assertEqual(os.path.getsize(os.path.join(c, *self.C, "__data")), 999)
+            self.assertEqual(sess.heal_leftovers(log=lambda *a: None), 1)
+            with open(os.path.join(c, *self.C, "__data"), "rb") as f:
+                self.assertEqual(f.read(), b"O" * 300)
+
     def test_status_and_restore_check_the_game_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             c = self.cache(tmp, {self.A: 100, self.B: 200, self.C: 999})
@@ -3881,4 +3898,71 @@ class Sturdy(unittest.TestCase):
                 bodies, _ = game.body_index("g", os.path.join(tmp, "c"), os.path.join(tmp, "d", "bodies.json"), log=said.append)
             self.assertEqual(bodies, {"B1": "1" * 32, "B2": "2" * 32})
             self.assertIn("one at a time", said[-1])
+
+    def test_a_dress_brings_its_voices(self):
+        from limbus_skins import build, client
+        doc = {"mute": True, "lines": {"battle_kill_10115": ["kill.ogg"], "formation_10115": ["a.ogg", "b.ogg"]}, "sp": {"at": -45, "files": ["a.ogg"]}}
+        s = {"key": "r", "identity": 10115, "kind": "dress", "voices": "pack", "mod": {"folder": "pack"}}
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"LIMBUS_SKINS_MODS": os.path.join(tmp, "mods")}):
+            src, body = os.path.join(tmp, "mods", "pack", "voices"), os.path.join(tmp, "built", "r.body")
+            os.makedirs(src)
+            os.makedirs(body)
+            self.assertEqual(build.lacking({"r": s}, tmp), {"r": "pack"})
+            for n in ("kill.ogg", "a.ogg", "b.ogg"):
+                with open(os.path.join(src, n), "w") as f:
+                    f.write(n)
+
+            def put(d):
+                with open(os.path.join(src, "voices.json"), "w") as f:
+                    json.dump(d, f)
+                with open(os.path.join(body, "manifest.json"), "w") as f:
+                    json.dump({"kind": "body", "skins": ["r"], "bodies": []}, f)
+            put(doc)
+            self.assertTrue(build.voices_there(s, os.path.join(tmp, "mods")))
+            self.assertIn("3 voice lines", build.voice_pack(s, tmp, os.path.join(tmp, "built")))
+            text, files = client.voice_packs(tmp, {"r"})
+            self.assertEqual(text, "mute\t10115\nsay\t10115\tbattle_kill_10115\tkill.ogg\nsay\t10115\tformation_10115\ta.ogg|b.ogg\nsp\t10115\t-45\ta.ogg\n")
+            self.assertEqual(sorted(files), ["a.ogg", "b.ogg", "kill.ogg"])
+            self.assertEqual(client.voice_packs(tmp, set()), ("", {}))                # off: the game's own voice
+            for bad in ({"lines": {"../x": ["a.ogg"]}}, {"lines": {"k": ["../a.ogg"]}}, {"sp": {"at": -450, "files": ["a.ogg"]}}, {"lines": {"k": ["a.exe"]}}):
+                put(bad)
+                with self.assertRaises(ValueError):
+                    build.voice_pack(s, tmp, os.path.join(tmp, "built"))
+
+    def test_the_two_rolands_are_one_choice(self):
+        from limbus_skins.build import catalog
+        sk = catalog()
+        st = {"on": ["roland-elite-redux-v1"], "boss": []}
+        self.assertEqual({sk[k]["identity"] for k in ("roland-elite-redux-v1", "roland-elite-redux-v2", "roland")}, {10115})
+        self.assertEqual(cli.one_each(["roland-elite-redux-v1", "roland-elite-redux-v2"], sk), ["roland-elite-redux-v1", "roland-elite-redux-v2"])
+        self.assertTrue(st)
+
+    def test_every_identity_may_be_on_at_once_in_the_dev_build(self):
+        sk = {"ahab": {"identity": 10808, "kind": "repaint", "dupe_of": "ahab-id"}, "ahab-id": {"identity": 10898, "kind": "identity"},
+              "ahab-two": {"identity": 10899, "kind": "identity", "dupe_of": "ahab-id"}}
+        with mock.patch.dict(os.environ, {"LIMBUS_SKINS_PATCHLC": ""}):
+            self.assertEqual(cli.one_each(["ahab-id", "ahab-two"], sk), ["ahab-id"])
+        with mock.patch.dict(os.environ, {"LIMBUS_SKINS_PATCHLC": "1"}):
+            self.assertEqual(cli.one_each(["ahab-id", "ahab-two"], sk), ["ahab-id", "ahab-two"])
+            self.assertEqual(len(cli.one_each(["ahab-id", "ahab"], sk)), 1)         # a skin and its identity: one still
+
+    def test_changing_the_dress_rebuilds_nothing(self):
+        from limbus_skins import client
+        from limbus_skins.build import FORMAT, broken_setting, buffs_key
+        sk = {"v1": {"identity": 10115, "kind": "dress"}, "v2": {"identity": 10115, "kind": "dress"}, "kira": {"identity": 10814, "kind": "helper"}}
+        with tempfile.TemporaryDirectory() as tmp:
+            cache, data = os.path.join(tmp, "cache"), os.path.join(tmp, "data")
+            os.makedirs(os.path.join(cache, "a", "b"))
+            for d in ("helpers", "v1.body", "v2.body"):
+                os.makedirs(os.path.join(data, "built", d))
+                with open(os.path.join(data, "built", d, "manifest.json"), "w") as f:
+                    json.dump({"format": FORMAT, "files": ["a/b"], "skins": ["v1", "kira"], "skills": [], "dresses": {"10115": "v1"},
+                               "buffs": buffs_key(broken_setting())}, f)
+            for on in (["v1", "kira"], ["v2", "kira"]):
+                cli.note_dresses(on, sk, data)
+                self.assertEqual(cli._need_build(on, sk, data, cache), [])
+                self.assertEqual(client.session_skins(data, {"helpers"}) - {"helpers"}, set(on))
+            self.assertEqual(sorted(cli._need_build(["kira"], sk, data, cache)), ["kira"])          # off: it must leave the file
+            os.remove(os.path.join(data, "built", "v2.body", "manifest.json"))
+            self.assertEqual(sorted(cli._need_build(["v2", "kira"], sk, data, cache)), ["kira", "v2"])
 

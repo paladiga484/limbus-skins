@@ -107,7 +107,7 @@ SINNER_IDS.update({"don": 3, "heath": 7})
 
 
 GROUPS = {"repaints": "repaint", "helpers": "helper", "tints": "tint", "bosses": "boss", "identities": "identity",
-          "kits": "kit"}
+          "kits": "kit", "dresses": "dress", "fights": "fight", "rules": "rule"}
 
 
 def select(words, skins):
@@ -124,14 +124,23 @@ def select(words, skins):
     return keys
 
 
+def who(skins, key):
+    """The character a skin is, of which one copy is on at a time (build.character). On the machine
+    patchlc runs on every identity of our own is one by itself: each has an id of its own, so
+    nothing but the rule kept them apart (friend: "every id and boss in the dev build")."""
+    from .build import character
+    if os.environ.get("LIMBUS_SKINS_PATCHLC") == "1" and skins.get(key, {}).get("kind") == "identity":
+        return key
+    return character(skins, key)
+
+
 def one_each(keys, skins):
     """keys with one copy of each character (build.character): an identity with a body and
     skills of its own when it is among them (it needs nothing of its character's skin), else the
     character's own skin, else the newest (last) named."""
-    from .build import character
     pick = {}
     for k in keys:
-        c = character(skins, k)
+        c = who(skins, k)
         whole = lambda x: bool(skins.get(x, {}).get("own_body") and skins[x].get("own_skills"))  # noqa: E731
         if c not in pick or whole(k) or (not whole(pick[c]) and pick[c] != c):
             pick[c] = k
@@ -248,9 +257,19 @@ def mod_folder(skin):
     return m.get("folder") if skin.get("kind") == "identity" and isinstance(m, dict) else None
 
 
+def note_dresses(on, skins, data):
+    """dress.json: {identity: the dress it wears} of those on, for the client patch (client.session_skins)."""
+    doc = {str(skins[k]["identity"]): k for k in on if skins.get(k, {}).get("kind") == "dress"}
+    os.makedirs(data, exist_ok=True)
+    path = os.path.join(data, "dress.json")
+    with open(path + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(doc, f)
+    os.replace(path + ".tmp", path)
+
+
 def _need_build(keys, skins, data_dir, cache, boss=()):
     """Enabled skins with no build, or built for an older game version."""
-    from .build import FORMAT, boss_form, shares_static
+    from .build import BODY, FORMAT, boss_form, shares_static
     root = os.path.join(data_dir, "built")
     out = []
     try:
@@ -264,7 +283,13 @@ def _need_build(keys, skins, data_dir, cache, boss=()):
             helper_built, failed = set(), set()             # the buffs changed: the shared file rebuilds
     except (OSError, ValueError, KeyError):
         helper_built, boss_built, failed = set(), set(), set()
-    want_helpers = {k for k in keys if shares_static(skins[k])}
+    refused = set(failed)
+    def slot(k):                                        # an identity's dresses are one entry of the shared file
+        s = skins.get(k) or {}
+        return f"dress {s['identity']}" if s.get("kind") == "dress" else k
+    helper_built, failed = {slot(k) for k in helper_built}, {slot(k) for k in failed}
+    want_helpers = {slot(k) for k in keys if shares_static(skins[k])}
+    static_keys = [k for k in keys if shares_static(skins[k])]
     from .build import skill_edits
     want_boss = skill_edits(keys, skins, boss)
     for k in keys:
@@ -286,23 +311,27 @@ def _need_build(keys, skins, data_dir, cache, boss=()):
             if not all(os.path.isdir(os.path.join(cache, r)) for r in files):
                 out.append(k)                               # game updated: bundle replaced
                 break
+            if skins[k]["kind"] == "dress" and k not in refused \
+                    and not os.path.isfile(os.path.join(root, k + BODY, "manifest.json")):
+                out.append(k)                               # its body wasn't made
+                break
     # helpers and skill edits share one file, swapped in whenever any of them is on: rebuild it
     # unless it holds exactly what is on now (a dropped helper or boss choice must leave it too)
     if (want_helpers or want_boss) and (helper_built - failed != want_helpers - failed
                                         or boss_built - failed != want_boss - failed
                                         or not want_helpers <= helper_built or not want_boss <= boss_built):
-        out += [k for k in want_boss | want_helpers if k not in out]
+        out += [k for k in dict.fromkeys(list(want_boss) + static_keys) if k not in out]
     if any(shares_static(skins[k]) or k in want_boss for k in out):   # the static bundle rebuilds as one set
-        out += [k for k in want_helpers | want_boss if k not in out]
+        out += [k for k in dict.fromkeys(static_keys + list(want_boss)) if k not in out]
     return out
 
 
-def _check_game_files(sess):
+def _check_game_files(sess, looking=False):
     """No modded copy may stay in the game's own files (Session.heal_leftovers) - checked before a
     build or a session, and after one; while the game runs it waits."""
     from .mods import ModError
     try:
-        sess.heal_leftovers(log=lambda line: print(line, file=sys.stderr))
+        sess.heal_leftovers(log=lambda line: print(line, file=sys.stderr), leave_kept=looking)
     except ModError as e:
         print(f"warning: the game's own files weren't checked - {e}", file=sys.stderr)
 
@@ -433,7 +462,7 @@ def _main(argv, held):
         print(f"game:  {g}\ncache: {c}")
         return 0
 
-    from .build import boss_form, build, built_dirs, catalog, character, shares_static
+    from .build import boss_form, build, built_dirs, catalog, shares_static
     from .mods import ModError, Session, game_running
     st, _, data = _state()
     if cmd in LOCKED:
@@ -469,7 +498,7 @@ def _main(argv, held):
         try:
             g, c = paths.find()
             s = Session(c, data, game=g)
-            _check_game_files(s)
+            _check_game_files(s, looking=True)
             sess = s.current()
             print("in a session right now: " + (", ".join(sess.get("mods") or []) if sess else "nothing")
                   + " (the game's own files are never changed)")
@@ -505,10 +534,10 @@ def _main(argv, held):
         if cmd == "on":
             # one skin per identity and one copy per character: the newest choice wins
             for k in one_each(keys, allskins):
-                c = character(allskins, k)
-                copies += [x for x in st["on"] if x != k and character(allskins, x) == c and x not in copies]
+                c = who(allskins, k)
+                copies += [x for x in st["on"] if x != k and who(allskins, x) == c and x not in copies]
                 st["on"] = [x for x in st["on"] if (not skins[k]["identity"] or skins[x]["identity"] != skins[k]["identity"])
-                            and character(allskins, x) != c] + [k]      # a fight (no identity) shares none
+                            and who(allskins, x) != c] + [k]      # a fight (no identity) shares none
             copies = [x for x in copies if x not in st["on"]]
         else:
             st["on"] = [x for x in st["on"] if x not in keys]
@@ -769,6 +798,7 @@ def _main(argv, held):
                              f"can't load ({old[0]}): update the Limbus Private Server package (build 6 or "
                              f"later), or `limbus-skins off {' '.join(bosses)}`")
         sess.restore()
+        note_dresses(st["on"], skins, data)
         stale = _need_build(st["on"], skins, data, c, set(st["boss"]))
         if stale:
             print(f"building {len(stale)} skin(s) for this game version...")

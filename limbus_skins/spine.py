@@ -154,10 +154,10 @@ def skins_list(doc):
 
 def find_attachment(doc, slot, name, skin=None):
     for s in skins_list(doc):
-        if s["name"] == skin and name in s["attachments"].get(slot, {}):
+        if s["name"] == skin and name in s.get("attachments", {}).get(slot, {}):
             return s["attachments"][slot][name]
     for s in skins_list(doc):
-        if s["name"] == "default" and name in s["attachments"].get(slot, {}):
+        if s["name"] == "default" and name in s.get("attachments", {}).get(slot, {}):
             return s["attachments"][slot][name]
     return None
 

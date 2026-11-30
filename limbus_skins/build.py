@@ -37,7 +37,7 @@ def catalog():
         doc = json.load(f, object_pairs_hook=_no_repeats)
     skins = {}
     for kind, one in (("helpers", "helper"), ("repaints", "repaint"), ("tints", "tint"), ("identities", "identity"),
-                      ("bosses", "boss"), ("kits", "kit"), ("fights", "fight"), ("rules", "rule")):
+                      ("bosses", "boss"), ("kits", "kit"), ("fights", "fight"), ("rules", "rule"), ("dresses", "dress")):
         for key, e in doc.get(kind, {}).items():
             if one == "fight" and not re.fullmatch(r"[a-z0-9-]{1,60}", key):
                 raise ValueError(f"skins.json: fight {key!r}: a fight's name is lower-case letters, digits and -")
@@ -481,7 +481,7 @@ def build_backgrounds(spec, data_dir, out):
 def shares_static(skin):
     """Built into the one shared static-data file (helpers, boss skins, identities of our own, and
     kits: an identity's moves and text, its body left as it is - for a body mod's character)."""
-    return skin["kind"] in ("helper", "identity", "boss", "kit", "fight", "rule")
+    return skin["kind"] in ("helper", "identity", "boss", "kit", "fight", "rule", "dress")
 
 
 def boss_form(key, skin, boss=()):
@@ -749,6 +749,11 @@ def mods_needed(skin):
     return files, poses
 
 
+def voices_there(skin, root):
+    """The mods/ folder of the voices a skin brings is there (or it brings none)."""
+    return not skin.get("voices") or os.path.isfile(os.path.join(root, skin["voices"], "voices", "voices.json"))
+
+
 def lacking(skins, data_dir):
     """{skin: mod folder} for the skins made from someone else's mod that isn't on this machine. The
     mods are their makers' and never shipped: without one its identity would wear the body of the
@@ -758,6 +763,8 @@ def lacking(skins, data_dir):
         files, poses = mods_needed(s)
         gone = [f for f in sorted(files) if not glob.glob(os.path.join(glob.escape(os.path.join(root, f)), "files", "*", "*", "__data"))]
         gone += [f for f in sorted(poses) if not lor.mod_poses_dir(f).joinpath("poses.json").is_file()]
+        if not voices_there(s, root):
+            gone.append(s["voices"])
         if gone:
             out[k] = gone[0]
     return out
@@ -861,6 +868,40 @@ def mod_body(s, data_dir, built_root, log=print):
     return bodies_[0]["appearance"]
 
 
+def voice_pack(s, data_dir, built_root):
+    """A dress's voice ("voices": a mods/ folder): its voices.json and the recordings it names, into
+    built/<skin>.body/voices/, for the client patch (client.voice_packs). Returns what to say of it.
+    voices.json: {"mute": true, "lines": {"<voice key, or the start of one>": ["a.ogg", ...]},
+    "sp": {"at": -45, "files": [...]}} - several files: one at random each time."""
+    folder = s.get("voices")
+    if not folder:
+        return ""
+    src = os.path.join(mods_dir(data_dir), folder, "voices")
+    with open(os.path.join(src, "voices.json"), encoding="utf-8") as f:
+        doc = json.load(f)
+    lines, sp = doc.get("lines") or {}, doc.get("sp") or {}
+    names = [n for fs in lines.values() for n in fs] + list(sp.get("files") or [])
+    for k in lines:
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", k):
+            raise ValueError(f"voices.json: {k!r} isn't a voice key")
+    for n in names:
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,60}\.(ogg|mp3|wav)", n):
+            raise ValueError(f"voices.json: {n!r} isn't a recording's name")
+    if sp and not (isinstance(sp.get("at"), int) and -45 <= sp["at"] <= 45):
+        raise ValueError("voices.json: sp's \"at\" is an SP, -45 to 45")
+    out = os.path.join(built_root, s["key"] + BODY)
+    os.makedirs(os.path.join(out, "voices"), exist_ok=True)
+    for n in sorted(set(names)):
+        shutil.copyfile(os.path.join(src, n), os.path.join(out, "voices", n))
+    with open(os.path.join(out, "manifest.json"), encoding="utf-8") as f:
+        man = json.load(f)
+    man["voices"] = {"identity": s["identity"], "mute": bool(doc.get("mute")), "lines": lines,
+                     "sp": {"at": sp["at"], "files": sp["files"]} if sp.get("files") else None}
+    with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as f:
+        json.dump(man, f, indent=1)
+    return f"{len(set(names))} voice lines"
+
+
 def own_body(s, skins, game_dir, cache, data_dir, built_root, log=print):
     """Build identity s's own body (built/<key>.body): its character's Library of Ruina drawings
     on its base's body, under its own appearance name (ownbody), or a cache mod's body (mod_body).
@@ -942,6 +983,7 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
     want_fights = [skins[k] for k in keys if static and skins[k]["kind"] == "fight"]
     want_rules = [skins[k] for k in keys if static and skins[k]["kind"] == "rule"]
     # bodies of their own, first: an identity whose body didn't build keeps its base's
+    want_dress = []
     own_apps, made = {}, {}                         # {identity: its body's name}; {skin: the bodies it got}
     for s_ in [x for x in want_ids if x.get("own_body")]:
         try:
@@ -950,6 +992,27 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
         except Exception as e:                          # whatever one skin does, the rest still build
             shutil.rmtree(os.path.join(built_root, s_["key"] + BODY), ignore_errors=True)
             log(f"  FAIL {s_['key']}: its own body: {failure(data_dir, s_['key'], e)} (it wears its base's)")
+    # a game identity in a body from a mod, its moves and all else the game's ("dress"), and maybe its voice
+    # - with its other dresses (v1, v2...) made too, under the same name: which of them is worn is only
+    # which body the client patch is handed (dress.json), so changing it rebuilds nothing
+    worn = [skins[k] for k in keys if static and skins[k]["kind"] == "dress"]
+    gone = lacking({s_["key"]: s_ for s_ in skins.values() if s_["kind"] == "dress"}, data_dir) if worn else {}
+    for s_ in worn:
+        for d_ in [s_] + [x for x in skins.values() if x["kind"] == "dress" and x["identity"] == s_["identity"]
+                          and x is not s_ and x["key"] not in gone]:
+            try:
+                name_ = mod_body(d_, data_dir, built_root, log)
+                said_ = voice_pack(d_, data_dir, built_root)
+            except Exception as e:
+                shutil.rmtree(os.path.join(built_root, d_["key"] + BODY), ignore_errors=True)
+                log(f"  FAIL {d_['key']}: {failure(data_dir, d_['key'], e)}")
+                if d_ is s_:
+                    results[s_["key"]] = (False, str(e) or type(e).__name__)
+                continue
+            if d_ is s_:
+                own_apps[s_["identity"]] = name_
+                want_dress.append(s_)
+                results[s_["key"]] = (True, f"wears {name_}" + (f"; {said_}" if said_ else ""))
     # a fight whose enemies are identities of ours ("wears"): as whichever of them got its body, or not at all
     for s_ in list(want_fights):
         why = dress_fight(s_, skins, made)
@@ -968,7 +1031,7 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
         for table_, recs_ in purgatorio_records(r_["purgatorio"], {f["key"]: f for f in want_fights}).items():
             record_edits.setdefault(table_, {}).update(recs_)
     forms = [s for s in want_boss if s["kind"] == "boss"]     # boss skins: nothing but the static file
-    if want or want_boss or want_ids or want_fights or want_rules:
+    if want or want_boss or want_ids or want_fights or want_rules or want_dress:
         swaps, skill_swaps, bad, boss_ok, kit_notes, green, passives, texts, stats = {}, {}, [], [], {}, set(), {}, {}, {}
         black = set()                                   # skills whose coins draw black (the Black Silence)
         form_skills = set()                             # a boss form's own copies (on a game identity: kept too)
@@ -1333,6 +1396,7 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                     attrs_, helpers.lit(h_.get("defenseSkillIDList")), {**skills, **skill_swaps})
             broken_ = broken_setting()
             spare_ = {s_["identity"] for s_ in want + want_ids + want_boss if s_.get("broken") is False}
+            spare_ |= {s_["identity"] for s_ in want_dress}     # a dress changes how he looks and sounds, nothing else
             raw, done, _ = helpers.rewrite_static(static_path, swaps, skill_swaps, clones, passives, stats, folders,
                                                   record_edits, {i_: m_ for i_, m_ in skill_maps.items() if i_ in clones},
                                                   broken=broken_, black=black, **({"spare": spare_} if spare_ else {}))
@@ -1344,8 +1408,9 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                            # refused: not rebuilt at every launch just to be refused again
                            "failed": sorted({k_ for k_, (ok_, _) in results.items() if not ok_} | set(bad)
                                             | {k_["key"] for k_ in want_boss if k_["key"] not in boss_ok}),
-                           "skins": [s["key"] for s in want + want_ids + forms + want_fights + want_rules + [k_ for k_ in want_boss if k_["kind"] == "kit" and k_["key"] in boss_ok]
+                           "skins": [s["key"] for s in want + want_ids + forms + want_fights + want_rules + want_dress + [k_ for k_ in want_boss if k_["kind"] == "kit" and k_["key"] in boss_ok]
                                      if s["key"] not in bad],
+                           "dresses": {str(s["identity"]): s["key"] for s in want_dress},
                            "skills": boss_ok, "files": [rel], "green_skills": sorted(green), "black_skills": sorted(black),
                            "fixed_sp": {str(x["identity"]): int(x["fixed_sp"]) for x in want + want_ids
                                         if isinstance(x.get("fixed_sp"), int) and x.get("identity")},

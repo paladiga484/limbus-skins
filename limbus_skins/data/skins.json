@@ -10517,5 +10517,105 @@
     "tw_red": "red.png"
    }
   }
+ },
+ "dresses": {
+  "roland-elite-redux-v1": {
+   "identity": 10115,
+   "becomes": "Roland (The Black Silence) Elite Redux, v1 body: Rien Yi Sang, his own kit, Roland's voice",
+   "title": "Roland (The Black Silence) Elite Redux v1 - Rien Yi Sang",
+   "name": "Roland",
+   "tested": false,
+   "mod": {
+    "folder": "black-silence-elite-redux",
+    "body": "BRolandBase",
+    "fallback": "10115_YiSang_Index_FatherAppearance",
+    "fit": {
+     "timelines": {
+      "S11": [
+       "S6",
+       "S8",
+       "S2",
+       "S7",
+       "S9",
+       "S4",
+       "S1",
+       "S5",
+       "S10"
+      ]
+     },
+     "paint": [
+      {
+       "clip": "Index_father_Phase2_S5",
+       "mine": "roland_",
+       "mirror": true,
+       "frames": [
+        "Sprite8/GUN6.png",
+        "Sprite8/GUN16.png",
+        "Sprite8/GUN18.png"
+       ]
+      },
+      {
+       "clip": "Index_father_Phase2_S8",
+       "mine": "roland_",
+       "frames": [
+        "Sprite1/new/LPZG1.png",
+        "Sprite1/new/LPZG2.png",
+        "Sprite1/new/LPZG3.png",
+        "Sprite1/new/LPZG4.png"
+       ],
+       "mirror": true
+      },
+      {
+       "clip": "Index_father_Phase2_S9",
+       "mine": "roland_",
+       "frames": [
+        "Sprite7/new/MGF1.png",
+        "Sprite7/new/MGF2.png",
+        "Sprite7/new/MGF3.png",
+        "Sprite7/new/MGF4.png",
+        "Sprite7/new/MGF5.png",
+        "Sprite7/new/MGF6.png",
+        "Sprite7/new/MGF7.png"
+       ]
+      },
+      {
+       "clip": "Index_father_Phase2_S3",
+       "mine": "roland_",
+       "frames": [
+        "Sprite9/DLDR1.png",
+        "Sprite9/DLDR2.png",
+        "Sprite9/DLDR3.png",
+        "Sprite9/DLDR4.png",
+        "Sprite9/DLDR5.png",
+        "Sprite9/DLDR6.png",
+        "Sprite9/DLDR7.png",
+        "Sprite9/DLDR8.png"
+       ]
+      }
+     ],
+     "redraw": {
+      "mine": "roland_",
+      "Index_father_Phase2_Special": "Index_father_Phase2_Default",
+      "Index_father_Phase2_Dead": "Index_father_Phase2_Damaged"
+     }
+    }
+   },
+   "voices": "roland-black-silence-elite-redux",
+   "credit": "Bodies: Black Silence Elite Redux by zhumo (art) and MVsir (program). Discord: https://discord.gg/bZYeBAWdxH"
+  },
+  "roland-elite-redux-v2": {
+   "identity": 10115,
+   "becomes": "Roland (The Black Silence) Elite Redux, v2 body: Rien Yi Sang, his own kit, Roland's voice",
+   "title": "Roland (The Black Silence) Elite Redux v2 - Rien Yi Sang",
+   "name": "Roland",
+   "tested": false,
+   "mod": {
+    "folder": "black-silence-elite-redux-v2",
+    "body": "10115_YiSang_Index_FatherAppearance",
+    "fallback": "10115_YiSang_Index_FatherAppearance"
+   },
+   "voices": "roland-black-silence-elite-redux",
+   "credit": "Bodies: Black Silence Elite Redux by zhumo (art) and MVsir (program). Discord: https://discord.gg/bZYeBAWdxH"
+  }
  }
 }

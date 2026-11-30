@@ -138,7 +138,7 @@ class Session:
         self.live = os.path.join(data_dir, "session.json")
         self.clean = os.path.join(data_dir, "clean.json")      # the cache as it was when last found clean
 
-    def heal_leftovers(self, log=print):
+    def heal_leftovers(self, log=print, leave_kept=False):
         """Remove every cached bundle that isn't as the game ships it (game.leftovers) - whatever
         left it, whether or not anything wrote it down - so the official game downloads its own
         again. Skipped while nothing in the cache changed since it was last found clean. Returns
@@ -153,7 +153,18 @@ class Session:
         if rows is None:
             log("warning: the game's catalog couldn't be read, so its files weren't checked for leftovers")
             return 0
+        kept = self._load(os.path.join(self.data, "kept.json")) or {}
+        if leave_kept and any(r[0] in kept for r in rows):
+            rows = [r for r in rows if r[0] not in kept]
+            for rel, _, _ in rows:
+                shutil.rmtree(os.path.join(self.cache, *rel.split("/")), ignore_errors=True)
+            return len(rows)                        # not "clean": checked in full before a build or a session
         for rel, real, stock in rows:
+            orig = kept.get(rel)
+            if isinstance(orig, str) and os.path.isfile(orig) and os.path.getsize(orig) == stock:
+                clone(orig, os.path.join(self.cache, *rel.split("/"), "__data"))     # a mod of the player's own that kept it
+                log(f"put back {rel}: a mod of the game's own files was on")
+                continue
             shutil.rmtree(os.path.join(self.cache, *rel.split("/")), ignore_errors=True)
             log(f"removed {rel} from the game's own files: {real} bytes where the game ships {stock} - a "
                 "modded copy something older left there; the game downloads its own again")

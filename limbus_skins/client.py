@@ -361,6 +361,7 @@ def enemy_names(data_dir, live):
     return out
 
 
+TAKE = re.compile(r"[A-Za-z0-9_-]{1,60}\.(ogg|mp3|wav)")
 BODY_NAME = re.compile(r"[A-Za-z0-9_]{1,96}")
 
 
@@ -413,6 +414,34 @@ def buff_icons(data_dir, live):
     return out
 
 
+def voice_packs(data_dir, live):
+    """(voicepack.txt's text, {file: path}) of the voices the skins in live give their identity
+    (built/<skin>.body's "voices"): the client patch's VoicePatch says them."""
+    text, files = "", {}
+    for man in sorted(glob.glob(os.path.join(data_dir, "built", "*.body", "manifest.json"))):
+        m = _json(man)
+        v = m.get("voices")
+        if m.get("kind") != "body" or not set(m.get("skins") or []) & live or not isinstance(v, dict) or not isinstance(v.get("identity"), int):
+            continue
+        i, here = v["identity"], os.path.join(os.path.dirname(man), "voices")
+
+        def ready(names):
+            got = [n for n in names or [] if isinstance(n, str) and TAKE.fullmatch(n) and os.path.isfile(os.path.join(here, n))]   # noqa: B023
+            files.update({n: os.path.join(here, n) for n in got})   # noqa: B023
+            return "|".join(got)
+        if v.get("mute"):
+            text += f"mute\t{i}\n"
+        for key, names in sorted((v.get("lines") or {}).items()):
+            takes = ready(names)
+            if takes and re.fullmatch(r"[A-Za-z0-9_-]{1,80}", key):
+                text += f"say\t{i}\t{key}\t{takes}\n"
+        sp = v.get("sp")
+        takes = ready(sp.get("files")) if isinstance(sp, dict) else ""
+        if takes and isinstance(sp.get("at"), int):
+            text += f"sp\t{i}\t{sp['at']}\t{takes}\n"
+    return text, files
+
+
 def bodies_file(entries):
     """bodies.txt: <appearance> TAB bodies\\<file> TAB <stock appearance to fall back on>."""
     return "".join(f"{a}\tbodies\\{f}\t{fb}\n" for a, f, _, fb in entries)
@@ -427,8 +456,16 @@ def allynames_file(entries):
 def session_skins(data_dir, done):
     """The skins swapped in this session: the folders applied, and the skins in the helpers build
     when it was (helpers and bosses share it)."""
-    helpers = _manifest(data_dir, "helpers").get("skins") if "helpers" in done else None
-    return set(done) | {k for k in helpers or [] if isinstance(k, str)}
+    if "helpers" not in done:
+        return set(done)
+    m = _manifest(data_dir, "helpers")
+    live = set(done) | {k for k in m.get("skins") or [] if isinstance(k, str)}
+    # which dress an identity wears is the player's latest choice (dress.json), not the build's
+    for identity, key in (m.get("dresses") or {}).items():
+        now = _json(os.path.join(data_dir, "dress.json")).get(identity)
+        if isinstance(now, str) and os.path.isfile(os.path.join(data_dir, "built", now + ".body", "manifest.json")):
+            live = (live - {key}) | {now}
+    return live
 
 
 def pfps(data_dir, live):
@@ -706,6 +743,9 @@ def configure(folder, data_dir, on=True):
              "".join(f"{c}\tstandings\\{f}\t{a[0]}\t{a[1]}\t{a[2]}\t{a[3]:g}\t{a[4]:g}\t{a[5]:g}\t{a[6]:g}\t{a[7]}\n"
                      for c, f, _, a in standing))
     _sync(os.path.join(folder, "voices", "story"), story_voices(data_dir) if on else {})
+    said, takes = voice_packs(data_dir, live) if on else ("", {})
+    _sync(os.path.join(folder, "voices", "pack"), takes)
+    _replace(os.path.join(folder, "voicepack.txt"), said)
     scenes, words_ = stage_scenes(data_dir, live) if on else ({}, [])
     _sync(os.path.join(folder, "stories"), scenes)
     _replace(os.path.join(folder, "stagetext.txt"), "".join("\t".join(t) + "\n" for t in words_))

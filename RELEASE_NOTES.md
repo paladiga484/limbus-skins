@@ -5,6 +5,10 @@
 - **Canto IV** (The Blue Reverberation) plays everywhere: its Black Silence is Library of Ruina's where
   the mod isn't. A fight whose characters aren't there is left out whole, and Purgatorio's Canto with it.
 
+- **Dresses:** a game identity in a mod's body, its own kit kept, with a voice of its own (random takes, the
+  rest muted, lines at an SP). Changing between them rebuilds nothing. `roland-elite-redux-v1`/`-v2`: Rien
+  Yi Sang as Roland (bodies by zhumo and MVsir; where the mod is).
+
 # limbus-skins 1.10.0
 
 Purgatorio, balanced identities, and buffs you set yourself
