@@ -18,7 +18,7 @@ from . import art, audit, bundle, cards, covers, game, helpers, lortext, ownbody
 FORMS = ".forms"  # built/<skin>.forms: another body a skin turns into, swapped in apart from it
 CARD = ".card"    # built/<skin>.card: the identity's card pictures, when they aren't in its body's file
 COVER = ".cover"  # built/<ally>.cover: an identity of our own's own card pictures (covers.py), not swapped in
-FORMAT = 75      # bump when built skins change shape: older builds are rebuilt on apply
+FORMAT = 76      # bump when built skins change shape: older builds are rebuilt on apply
 
 
 def _no_repeats(pairs):
@@ -451,7 +451,8 @@ def _head(skin, data_dir):
     return recipe
 
 
-STORY_WHEN = ("start", "half", "one", "fuse")
+STORY_WHEN = ("start", "half", "one", "fuse", "enter")   # enter: that enemy appearing
+VOICE_FILE = re.compile(r"[a-z0-9-]{1,60}")
 
 
 def story_pictures(s, out):
@@ -462,9 +463,23 @@ def story_pictures(s, out):
     lines, written = [], set()
     shown = s.get("pictures", True) is not False   # "pictures": false - the moments (a fusion) without pictures
     for line in s.get("story") or []:
+        if line.get("voice") is not None:          # a recorded line, said over the fight at that moment
+            when, unit, v = line.get("when"), line.get("unit", 0), line.get("voice")
+            if when not in STORY_WHEN or not isinstance(unit, int) or (unit > 0) != (when in ("half", "one", "enter")) \
+                    or not isinstance(v, str) or not VOICE_FILE.fullmatch(v):
+                raise ValueError(f"story line {line} isn't one (when, unit for half/one/enter, voice)")
+            src = next((p for p in (story_asset(os.path.dirname(os.path.dirname(out)), "voices", "fight", v + e)
+                                    for e in (".ogg", ".mp3", ".wav")) if os.path.isfile(p)), None)
+            if src is None:
+                continue                           # not recorded on this machine nor shipped: the moment stays quiet
+            name = f"{s['key']}-{v}{os.path.splitext(src)[1]}"
+            os.makedirs(os.path.join(out, "story"), exist_ok=True)
+            shutil.copyfile(src, os.path.join(out, "story", name))
+            lines.append({"when": when, "unit": unit, "file": name})
+            continue
         if line.get("scene") is not None:          # a story scene, played by the game's own story player in the fight
             when, unit, sid = line.get("when"), line.get("unit", 0), line.get("scene")
-            if when not in STORY_WHEN or not isinstance(unit, int) or (unit > 0) != (when in ("half", "one")) \
+            if when not in STORY_WHEN or not isinstance(unit, int) or (unit > 0) != (when in ("half", "one", "enter")) \
                     or not isinstance(sid, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,40}", sid):
                 raise ValueError(f"story line {line} isn't one (when, unit for half/one, scene id)")
             src = story_asset(os.path.dirname(os.path.dirname(out)), "stories", sid)
@@ -482,7 +497,7 @@ def story_pictures(s, out):
             lines.append({"when": when, "unit": unit, "file": "@" + sid})
             continue
         when, unit, pic = line.get("when"), line.get("unit", 0), line.get("picture")
-        if when not in STORY_WHEN or not isinstance(unit, int) or (unit > 0) != (when in ("half", "one")) \
+        if when not in STORY_WHEN or not isinstance(unit, int) or (unit > 0) != (when in ("half", "one", "enter")) \
                 or not isinstance(pic, str) or not re.fullmatch(r"[a-z0-9-]{1,40}", pic):
             raise ValueError(f"story line {line} isn't one (when, unit for half/one, picture)")
         if not shown:

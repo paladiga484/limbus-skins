@@ -187,7 +187,7 @@ def fight_music(data_dir, live):
     return out
 
 
-STORY_FILE = re.compile(r"[a-z0-9-]{1,80}\.pic")
+STORY_FILE = re.compile(r"[a-z0-9-]{1,80}\.(pic|ogg|mp3|wav)")
 
 
 def _fights(data_dir, live):
@@ -206,8 +206,8 @@ def fight_stories(data_dir, live):
         fight = os.path.basename(folder)
         for line in m.get("story") if isinstance(m.get("story"), list) else []:
             when, unit, name = (line.get("when"), line.get("unit"), line.get("file")) if isinstance(line, dict) else (None,) * 3
-            if when not in ("start", "half", "one", "fuse") or not isinstance(unit, int) or not 0 <= unit < 10 ** 9 \
-                    or (unit > 0) != (when in ("half", "one")) or not isinstance(name, str) or not (name == "-" or STORY_FILE.fullmatch(name)
+            if when not in ("start", "half", "one", "fuse", "enter") or not isinstance(unit, int) or not 0 <= unit < 10 ** 9 \
+                    or (unit > 0) != (when in ("half", "one", "enter")) or not isinstance(name, str) or not (name == "-" or STORY_FILE.fullmatch(name)
                                                                       or (name[:1] == "@" and SCENE_ID.fullmatch(name[1:]))):
                 continue
             if (name == "-" or name[:1] == "@") and re.fullmatch(r"[a-z0-9-]{1,60}", fight):   # no picture: a fusion, a scene
