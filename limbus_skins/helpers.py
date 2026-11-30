@@ -253,6 +253,7 @@ def move_skills(identity, skills, moves, base=None):
     it (ValueError) - unless the move names its "motion", one its body was made for coin by coin
     (ownbody.fit_kit's timelines): then any count, coin n on that motion's timeline n. "super": true
     (or a list of coins) makes coins unbreakable, as the game's own super coins.
+    "weight": n - it strikes up to n targets (1-9; the game's attack weight).
     "becomes": {"skill": m, "buff": keyword, "stack": k} - before a turn, with k or more of that
     buff on the unit, the card in hand turns into skill m (the game's own
     ChangeSkillOnBeforeTurnViaBuffCheck: a chain of skills, each one step on). "clears": [keyword...]
@@ -283,6 +284,8 @@ def move_skills(identity, skills, moves, base=None):
                 raise ValueError(f"skill {n}: becomes needs a skill of its own (1-{len(mine)}, not itself), a buff and a stack")
         if not all(isinstance(k, str) and k for k in m.get("clears") or []):
             raise ValueError(f"skill {n}: clears is a list of buff keywords")
+        if "weight" in m and (not isinstance(m["weight"], int) or isinstance(m["weight"], bool) or not 1 <= m["weight"] <= 9):
+            raise ValueError(f"skill {n}: weight is 1-9 targets")
         rec = _record(guard[0] if n == "defense" else mine[int(n) - 1], skills, base)
         shell = rec["skillData"][0]
         own = len(shell.get("coinList") or [])
@@ -314,6 +317,8 @@ def move_skills(identity, skills, moves, base=None):
                                   abilityScriptList=([{"scriptName": "SuperCoin"}] if k in unbreakable else [])
                                   + [_buff(h, "GiveBuffOnSucceedAttack", "Target") for h in hits if k in _on(h, len(coins))])
                              for k, c in enumerate(coins, 1)]
+        if "weight" in m:
+            shell["targetNum"] = m["weight"]
         shell["gaksungLevel"] = 1
         rec["skillData"] = [shell]
         out[rec["id"]] = rec
@@ -686,6 +691,12 @@ def deal(own_rec, moves):
     if attrs and not any(a.get("number", 1) for a in attrs):
         raise ValueError("its deck holds no skill at all")
     own_rec["attributeList"] = attrs
+
+
+def as_written(sid, skills, swaps):
+    """Skill sid as this build has it: with the moves written onto it (swaps), else as it was. A boss
+    that fights with an identity's skills copies these - not the starter kit they began as."""
+    return swaps[sid] if sid in swaps else skills[sid]
 
 
 def own_skill(rec, new, own_text=False):

@@ -760,6 +760,11 @@ def voices_there(skin, root):
     return not skin.get("voices") or os.path.isfile(os.path.join(root, skin["voices"], "voices", "voices.json"))
 
 
+def mod_here(m, data_dir):
+    """Is this mod ({"folder", ...}) in the player's mods folder?"""
+    return bool(glob.glob(os.path.join(glob.escape(os.path.join(mods_dir(data_dir), m["folder"])), "files", "*", "*", "__data")))
+
+
 def own_voice(s, data_dir):
     """Does s speak with a voice of its own here? Its body then says none of its donor's lines (a mod's
     body may even say those of the enemy it was drawn over)."""
@@ -924,6 +929,8 @@ def own_body(s, skins, game_dir, cache, data_dir, built_root, log=print):
     Returns that name."""
     if s.get("mod"):
         return mod_body(s, data_dir, built_root, log)
+    if s.get("mod_if") and mod_here(s["mod_if"], data_dir):     # a mod's body where the player has it
+        return mod_body(dict(s, mod=s["mod_if"]), data_dir, built_root, log)
     src = skins[character(skins, s["key"])] if not s.get("lor") else s
     if not src.get("lor"):
         raise ValueError("a body of its own is drawn from Library of Ruina poses; its character has none")
@@ -1346,11 +1353,16 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                     ids_ = helpers.own_skill_ids(base_rec, e_id, set(skills) | set(new_skills))
                     mine_ = {}
                     for old_, new_ in ids_.items():
-                        mine_[new_] = helpers.own_skill(skills[old_], new_)
+                        mine_[new_] = helpers.own_skill(helpers.as_written(old_, skills, skill_swaps), new_)
+                        if old_ in texts:               # an identity of ours: its pages' words come with them
+                            texts[new_] = texts[old_]
                     ident = dict(base_rec, id=e_id, attributeList=[a for a in helpers.with_own_skills(base_rec, ids_)["attributeList"]
                                                                     if a.get("number", 1) or not kit_.get("skills_of")])
                     moved = helpers.move_skills(ident, {**skills, **mine_}, kit_.get("moves") or {}, mine_)
                     mine_.update(moved)
+                    if kit_.get("boost"):               # every skill of it, past the pages' own numbers
+                        for rec_ in mine_.values():
+                            helpers.break_skill(rec_, dict(helpers.buffs_valid(kit_["boost"]), balance=False))
                     said_ = helpers.skill_texts(ident, {**skills, **mine_}, kit_.get("texts") or {}, kit_.get("moves"))
                     # its pattern (the skills it reaches for, turn by turn) names its own copies too
                     if kit_.get("skills_of"):               # another's skills: its unit's, place by place
@@ -1364,7 +1376,7 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                     log(f"  FAIL {s['key']}: enemy {e_id}'s kit: {e} (its skills stay as they were)")
                     continue
                 for new_, rec_ in mine_.items():
-                    if new_ in said_:                   # words of its own: not its base's text
+                    if new_ in said_ or new_ in texts:  # words of its own: not its base's text
                         rec_ = {k_: v_ for k_, v_ in rec_.items() if k_ != "textID"}
                     skills[new_] = skill_swaps[new_] = rec_
                     ids_inv = {v_: k_ for k_, v_ in ids_.items()}[new_]

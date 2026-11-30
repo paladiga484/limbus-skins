@@ -1437,6 +1437,32 @@ class BossSkills(unittest.TestCase):
         v1 = build.catalog()["black-silence-elite-redux"]
         self.assertEqual(set(s["moves"]), set(v1["moves"]))
 
+    def test_a_boss_copies_a_skill_as_this_build_wrote_it(self):
+        plain, moved = {"id": 1, "skillData": [{"defaultValue": 2}]}, {"id": 1, "skillData": [{"defaultValue": 14}]}
+        self.assertIs(self.h.as_written(1, {1: plain}, {1: moved}), moved)      # not the kit it began as
+        self.assertIs(self.h.as_written(1, {1: plain}, {}), plain)
+
+    def test_a_move_may_strike_several_targets(self):
+        skills = {1: {"id": 1, "skillData": [{"coinList": [{"scale": 1}], "targetNum": 1, "defaultValue": 1}]}}
+        who = {"attributeList": [{"skillId": 1}], "defenseSkillIDList": []}
+        got = self.h.move_skills(who, skills, {"1": {"coins": [5], "weight": 7, "super": True}})[1]["skillData"][0]
+        self.assertEqual((got["targetNum"], got["coinList"][0]["grade"]), (7, 2))
+        self.assertEqual(self.h.move_skills(who, skills, {"1": {"coins": [5]}})[1]["skillData"][0]["targetNum"], 1)
+        for bad in (0, 10, "3", True):
+            with self.assertRaises(ValueError):
+                self.h.move_skills(who, skills, {"1": {"coins": [5], "weight": bad}})
+
+    def test_a_body_made_from_a_mod_where_the_player_has_it(self):
+        from limbus_skins import build
+        s = build.catalog()["roland-ruina"]
+        self.assertEqual(build.lacking({"roland-ruina": s}, "/nowhere"), {})    # without the mod: still there
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"LIMBUS_SKINS_MODS": tmp}):
+            self.assertFalse(build.mod_here(s["mod_if"], tmp))
+            at = os.path.join(tmp, s["mod_if"]["folder"], "files", "a", "b")
+            os.makedirs(at)
+            open(os.path.join(at, "__data"), "w").close()
+            self.assertTrue(build.mod_here(s["mod_if"], tmp))
+
     def test_all_three_rolands_have_the_voice(self):
         from limbus_skins import build
         c = build.catalog()

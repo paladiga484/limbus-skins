@@ -3888,14 +3888,16 @@
       "Revolver_S2",
       "Gauntlet_S5",
       "ShortSword_S7",
-      "Mace_S9"
+      "Mace_S9",
+      "Hit"
      ],
      "S2": [
       "LongSword_S3",
       "LongSword_S4",
       "Gauntlet_S6",
       "Axe_S8",
-      "ShotGun_S11"
+      "ShotGun_S11",
+      "Penetrate"
      ],
      "S3": [
       "GreatSword_S10",
@@ -4010,7 +4012,19 @@
     }
    },
    "pfp": "roland-plush",
-   "voices": "roland-black-silence-elite-redux"
+   "voices": "roland-black-silence-elite-redux",
+   "mod_if": {
+    "folder": "black-silence-elite-redux-v2",
+    "body": "10115_YiSang_Index_FatherAppearance",
+    "fallback": "10101_YiSang_BaseAppearance",
+    "fit": {
+     "replace": {
+      "S1": "S2",
+      "S2": "S6",
+      "S3": "S7"
+     }
+    }
+   }
   },
   "argalia-ruina": {
    "identity": 10630,
@@ -7778,7 +7792,7 @@
      "98801": {
       "=clone": 70070,
       "hp": {
-       "defaultStat": 300,
+       "defaultStat": 420,
        "incrementByLevel": 6
       },
       "+passives": [
@@ -7788,7 +7802,7 @@
      "98802": {
       "=clone": 90088,
       "hp": {
-       "defaultStat": 260,
+       "defaultStat": 364,
        "incrementByLevel": 5
       },
       "+passives": [
@@ -7798,7 +7812,7 @@
      "98803": {
       "=clone": 71007,
       "hp": {
-       "defaultStat": 260,
+       "defaultStat": 364,
        "incrementByLevel": 5
       },
       "+passives": [
@@ -7808,7 +7822,7 @@
      "98804": {
       "=clone": 91011,
       "hp": {
-       "defaultStat": 1400,
+       "defaultStat": 1960,
        "incrementByLevel": 25
       },
       "minSpeedList": [
@@ -8113,14 +8127,14 @@
       "1": {
        "attributeType": "VIOLET",
        "atkType": "HIT",
-       "defaultValue": 6,
+       "defaultValue": 11,
        "coins": [
-        9
+        12
        ],
        "onHit": [
         {
          "buffKeyword": "AttackDmgDown",
-         "stack": 2,
+         "stack": 3,
          "activeRound": 0
         }
        ]
@@ -8128,14 +8142,14 @@
       "2": {
        "attributeType": "SCARLET",
        "atkType": "PENETRATE",
-       "defaultValue": 7,
+       "defaultValue": 12,
        "coins": [
-        10
+        13
        ],
        "onHit": [
         {
          "buffKeyword": "Laceration",
-         "stack": 3,
+         "stack": 5,
          "activeRound": 0,
          "turn": 1
         }
@@ -8144,19 +8158,21 @@
       "3": {
        "attributeType": "VIOLET",
        "atkType": "HIT",
-       "defaultValue": 8,
+       "defaultValue": 14,
        "coins": [
-        5,
-        5
+        8,
+        8
        ],
        "onHit": [
         {
          "buffKeyword": "Vibration",
-         "stack": 2,
+         "stack": 3,
          "activeRound": 0,
          "turn": 2
         }
-       ]
+       ],
+       "super": true,
+       "weight": 3
       }
      },
      "texts": {
@@ -8176,15 +8192,15 @@
       "1": {
        "attributeType": "SCARLET",
        "atkType": "PENETRATE",
-       "defaultValue": 6,
+       "defaultValue": 11,
        "coins": [
-        4,
-        4
+        7,
+        7
        ],
        "onHit": [
         {
          "buffKeyword": "Laceration",
-         "stack": 2,
+         "stack": 3,
          "activeRound": 0,
          "turn": 1
         }
@@ -8193,14 +8209,14 @@
       "2": {
        "attributeType": "CRIMSON",
        "atkType": "PENETRATE",
-       "defaultValue": 9,
+       "defaultValue": 16,
        "coins": [
-        8
+        11
        ],
        "onHit": [
         {
          "buffKeyword": "Laceration",
-         "stack": 3,
+         "stack": 5,
          "activeRound": 0,
          "turn": 2
         }
@@ -8209,15 +8225,15 @@
       "3": {
        "attributeType": "SCARLET",
        "atkType": "HIT",
-       "defaultValue": 10,
+       "defaultValue": 17,
        "coins": [
-        5,
-        5
+        8,
+        8
        ],
        "onHit": [
         {
          "buffKeyword": "Laceration",
-         "stack": 3,
+         "stack": 5,
          "activeRound": 0,
          "turn": 1
         }
@@ -8226,15 +8242,15 @@
       "4": {
        "attributeType": "CRIMSON",
        "atkType": "HIT",
-       "defaultValue": 12,
+       "defaultValue": 20,
        "coins": [
-        6,
-        6
+        9,
+        9
        ],
        "onHit": [
         {
          "buffKeyword": "Laceration",
-         "stack": 4,
+         "stack": 6,
          "activeRound": 0,
          "turn": 2
         }
@@ -8242,11 +8258,13 @@
        "onUse": [
         {
          "buffKeyword": "AttackDmgUp",
-         "stack": 2,
+         "stack": 3,
          "activeRound": 0,
          "target": "Self"
         }
-       ]
+       ],
+       "super": true,
+       "weight": 3
       }
      },
      "texts": {
@@ -8269,14 +8287,14 @@
       "1": {
        "attributeType": "INDIGO",
        "atkType": "SLASH",
-       "defaultValue": 5,
+       "defaultValue": 10,
        "coins": [
-        8
+        11
        ],
        "onHit": [
         {
          "buffKeyword": "Sinking",
-         "stack": 2,
+         "stack": 3,
          "activeRound": 0,
          "turn": 1
         }
@@ -8285,14 +8303,14 @@
       "2": {
        "attributeType": "INDIGO",
        "atkType": "SLASH",
-       "defaultValue": 6,
+       "defaultValue": 11,
        "coins": [
-        9
+        12
        ],
        "onHit": [
         {
          "buffKeyword": "Sinking",
-         "stack": 2,
+         "stack": 3,
          "activeRound": 0,
          "turn": 1
         }
@@ -8301,14 +8319,14 @@
       "3": {
        "attributeType": "AZURE",
        "atkType": "HIT",
-       "defaultValue": 7,
+       "defaultValue": 12,
        "coins": [
-        6
+        9
        ],
        "onHit": [
         {
          "buffKeyword": "Binding",
-         "stack": 1,
+         "stack": 2,
          "activeRound": 0
         }
        ]
@@ -8316,14 +8334,14 @@
       "4": {
        "attributeType": "INDIGO",
        "atkType": "HIT",
-       "defaultValue": 8,
+       "defaultValue": 14,
        "coins": [
-        9
+        12
        ],
        "onHit": [
         {
          "buffKeyword": "Sinking",
-         "stack": 3,
+         "stack": 5,
          "activeRound": 0,
          "turn": 2
         }
@@ -8332,14 +8350,14 @@
       "5": {
        "attributeType": "INDIGO",
        "atkType": "HIT",
-       "defaultValue": 8,
+       "defaultValue": 14,
        "coins": [
-        8
+        11
        ],
        "onHit": [
         {
          "buffKeyword": "Sinking",
-         "stack": 3,
+         "stack": 5,
          "activeRound": 0,
          "turn": 2
         }
@@ -8348,35 +8366,37 @@
       "6": {
        "attributeType": "AZURE",
        "atkType": "HIT",
-       "defaultValue": 18,
+       "defaultValue": 29,
        "coins": [
-        6
+        9
        ],
        "onHit": [
         {
          "buffKeyword": "Sinking",
-         "stack": 5,
+         "stack": 8,
          "activeRound": 0,
          "turn": 2
         },
         {
          "buffKeyword": "Binding",
-         "stack": 2,
+         "stack": 3,
          "activeRound": 0
         }
-       ]
+       ],
+       "super": true,
+       "weight": 3
       },
       "8": {
        "attributeType": "AZURE",
        "atkType": "HIT",
-       "defaultValue": 8,
+       "defaultValue": 14,
        "coins": [
-        5
+        8
        ],
        "onHit": [
         {
          "buffKeyword": "Binding",
-         "stack": 1,
+         "stack": 2,
          "activeRound": 0
         }
        ]
@@ -8411,15 +8431,15 @@
       "1": {
        "attributeType": "SCARLET",
        "atkType": "PENETRATE",
-       "defaultValue": 7,
+       "defaultValue": 12,
        "coins": [
-        5,
-        5
+        8,
+        8
        ],
        "onHit": [
         {
          "buffKeyword": "Laceration",
-         "stack": 3,
+         "stack": 5,
          "activeRound": 0,
          "turn": 1
         }
@@ -8428,20 +8448,20 @@
       "2": {
        "attributeType": "INDIGO",
        "atkType": "PENETRATE",
-       "defaultValue": 12,
+       "defaultValue": 20,
        "coins": [
-        10
+        13
        ],
        "onHit": [
         {
          "buffKeyword": "Sinking",
-         "stack": 3,
+         "stack": 5,
          "activeRound": 0,
          "turn": 2
         },
         {
          "buffKeyword": "Binding",
-         "stack": 2,
+         "stack": 3,
          "activeRound": 0
         }
        ]
@@ -8449,17 +8469,17 @@
       "3": {
        "attributeType": "VIOLET",
        "atkType": "SLASH",
-       "defaultValue": 6,
+       "defaultValue": 11,
        "coins": [
-        4,
-        4,
-        4,
-        4
+        7,
+        7,
+        7,
+        7
        ],
        "onHit": [
         {
          "buffKeyword": "Vibration",
-         "stack": 2,
+         "stack": 3,
          "activeRound": 0,
          "turn": 1
         }
@@ -8468,14 +8488,14 @@
       "4": {
        "attributeType": "CRIMSON",
        "atkType": "PENETRATE",
-       "defaultValue": 16,
+       "defaultValue": 26,
        "coins": [
-        8
+        11
        ],
        "onHit": [
         {
          "buffKeyword": "Combustion",
-         "stack": 4,
+         "stack": 6,
          "activeRound": 0,
          "turn": 3
         }
@@ -8483,11 +8503,13 @@
        "onUse": [
         {
          "buffKeyword": "AttackDmgUp",
-         "stack": 3,
+         "stack": 5,
          "activeRound": 0,
          "target": "Self"
         }
-       ]
+       ],
+       "super": true,
+       "weight": 3
       }
      },
      "texts": {
@@ -8565,7 +8587,7 @@
      "98805": {
       "=clone": 90142,
       "hp": {
-       "defaultStat": 320,
+       "defaultStat": 448,
        "incrementByLevel": 7
       },
       "minSpeedList": [
@@ -8584,7 +8606,7 @@
      "98806": {
       "=clone": 90143,
       "hp": {
-       "defaultStat": 900,
+       "defaultStat": 1260,
        "incrementByLevel": 18
       },
       "minSpeedList": [
@@ -8623,15 +8645,15 @@
       "1": {
        "attributeType": "SCARLET",
        "atkType": "PENETRATE",
-       "defaultValue": 6,
+       "defaultValue": 11,
        "coins": [
-        4,
-        4
+        7,
+        7
        ],
        "onHit": [
         {
          "buffKeyword": "Laceration",
-         "stack": 2,
+         "stack": 3,
          "activeRound": 0,
          "turn": 1
         }
@@ -8640,17 +8662,17 @@
       "2": {
        "attributeType": "VIOLET",
        "atkType": "HIT",
-       "defaultValue": 7,
+       "defaultValue": 12,
        "coins": [
-        3,
-        3,
-        3,
-        3
+        6,
+        6,
+        6,
+        6
        ],
        "onHit": [
         {
          "buffKeyword": "Vulnerable",
-         "stack": 1,
+         "stack": 2,
          "activeRound": 0,
          "coins": [
           4
@@ -8661,16 +8683,16 @@
       "3": {
        "attributeType": "SCARLET",
        "atkType": "HIT",
-       "defaultValue": 8,
+       "defaultValue": 14,
        "coins": [
-        5,
-        5,
-        5
+        8,
+        8,
+        8
        ],
        "onHit": [
         {
          "buffKeyword": "Laceration",
-         "stack": 3,
+         "stack": 5,
          "activeRound": 0,
          "turn": 1
         }
@@ -8678,11 +8700,13 @@
        "onUse": [
         {
          "buffKeyword": "AttackDmgUp",
-         "stack": 2,
+         "stack": 3,
          "activeRound": 0,
          "target": "Self"
         }
-       ]
+       ],
+       "super": true,
+       "weight": 3
       }
      },
      "texts": {
@@ -8709,15 +8733,15 @@
       "1": {
        "attributeType": "VIOLET",
        "atkType": "SLASH",
-       "defaultValue": 10,
+       "defaultValue": 17,
        "coins": [
-        6,
-        6
+        9,
+        9
        ],
        "onHit": [
         {
          "buffKeyword": "Vulnerable",
-         "stack": 2,
+         "stack": 3,
          "activeRound": 0
         }
        ]
@@ -8725,17 +8749,17 @@
       "2": {
        "attributeType": "SCARLET",
        "atkType": "SLASH",
-       "defaultValue": 8,
+       "defaultValue": 14,
        "coins": [
-        5,
-        5,
-        5,
-        5
+        8,
+        8,
+        8,
+        8
        ],
        "onHit": [
         {
          "buffKeyword": "Laceration",
-         "stack": 2,
+         "stack": 3,
          "activeRound": 0,
          "turn": 1
         }
@@ -8743,25 +8767,27 @@
        "onUse": [
         {
          "buffKeyword": "AttackDmgUp",
-         "stack": 3,
+         "stack": 5,
          "activeRound": 0,
          "target": "Self"
         }
-       ]
+       ],
+       "super": true,
+       "weight": 3
       },
       "3": {
        "attributeType": "SCARLET",
        "atkType": "SLASH",
-       "defaultValue": 10,
+       "defaultValue": 17,
        "coins": [
-        6,
-        6,
-        6
+        9,
+        9,
+        9
        ],
        "onHit": [
         {
          "buffKeyword": "AttackDmgDown",
-         "stack": 2,
+         "stack": 3,
          "activeRound": 0
         }
        ]
@@ -9012,7 +9038,7 @@
      "98807": {
       "=clone": 70209,
       "hp": {
-       "defaultStat": 1200,
+       "defaultStat": 1680,
        "incrementByLevel": 22
       },
       "minSpeedList": [
@@ -9069,14 +9095,14 @@
       "1": {
        "attributeType": "INDIGO",
        "atkType": "PENETRATE",
-       "defaultValue": 15,
+       "defaultValue": 24,
        "coins": [
-        10
+        13
        ],
        "onHit": [
         {
          "buffKeyword": "Sinking",
-         "stack": 3,
+         "stack": 5,
          "activeRound": 0,
          "turn": 2
         }
@@ -9085,21 +9111,21 @@
       "2": {
        "attributeType": "AZURE",
        "atkType": "PENETRATE",
-       "defaultValue": 10,
+       "defaultValue": 17,
        "coins": [
-        6,
-        6
+        9,
+        9
        ],
        "onHit": [
         {
          "buffKeyword": "Sinking",
-         "stack": 2,
+         "stack": 3,
          "activeRound": 0,
          "turn": 1
         },
         {
          "buffKeyword": "Binding",
-         "stack": 1,
+         "stack": 2,
          "activeRound": 0,
          "coins": [
           2
@@ -9110,16 +9136,16 @@
       "3": {
        "attributeType": "VIOLET",
        "atkType": "PENETRATE",
-       "defaultValue": 10,
+       "defaultValue": 17,
        "coins": [
-        5,
-        5,
-        5
+        8,
+        8,
+        8
        ],
        "onHit": [
         {
          "buffKeyword": "Vibration",
-         "stack": 3,
+         "stack": 5,
          "activeRound": 0,
          "turn": 2
         }
@@ -9127,7 +9153,7 @@
        "onUse": [
         {
          "buffKeyword": "Protection",
-         "stack": 2,
+         "stack": 3,
          "activeRound": 0,
          "target": "EveryAlly"
         }
@@ -9136,15 +9162,15 @@
       "4": {
        "attributeType": "INDIGO",
        "atkType": "PENETRATE",
-       "defaultValue": 12,
+       "defaultValue": 20,
        "coins": [
-        9,
-        9
+        12,
+        12
        ],
        "onHit": [
         {
          "buffKeyword": "Sinking",
-         "stack": 3,
+         "stack": 5,
          "activeRound": 0,
          "turn": 2
         }
@@ -9152,11 +9178,13 @@
        "onUse": [
         {
          "buffKeyword": "AttackDmgUp",
-         "stack": 3,
+         "stack": 5,
          "activeRound": 0,
          "target": "Self"
         }
-       ]
+       ],
+       "super": true,
+       "weight": 3
       }
      },
      "texts": {
@@ -9191,10 +9219,10 @@
       "1": {
        "attributeType": "INDIGO",
        "atkType": "PENETRATE",
-       "defaultValue": 6,
+       "defaultValue": 7,
        "coins": [
-        4,
-        4
+        5,
+        5
        ],
        "onHit": [
         {
@@ -9208,10 +9236,10 @@
       "2": {
        "attributeType": "AZURE",
        "atkType": "HIT",
-       "defaultValue": 7,
+       "defaultValue": 8,
        "coins": [
-        4,
-        4
+        5,
+        5
        ],
        "onHit": [
         {
@@ -9227,11 +9255,11 @@
       "3": {
        "attributeType": "INDIGO",
        "atkType": "PENETRATE",
-       "defaultValue": 8,
+       "defaultValue": 9,
        "coins": [
-        5,
-        5,
-        5
+        6,
+        6,
+        6
        ],
        "onHit": [
         {
@@ -9496,48 +9524,8 @@
       "=clone": 90142,
       "appearance": "10630_ArgaliaAppearance",
       "hp": {
-       "defaultStat": 900,
+       "defaultStat": 1500,
        "incrementByLevel": 12
-      },
-      "minSpeedList": [
-       5
-      ],
-      "maxSpeedList": [
-       8
-      ],
-      "startActionSlotNumList": [
-       2,
-       2,
-       3
-      ],
-      "maxActionSlotNum": 3
-     },
-     "98811": {
-      "=clone": 90143,
-      "appearance": "10630_ArgaliaDistortedAppearance",
-      "hp": {
-       "defaultStat": 900,
-       "incrementByLevel": 12
-      },
-      "minSpeedList": [
-       6
-      ],
-      "maxSpeedList": [
-       9
-      ],
-      "startActionSlotNumList": [
-       3,
-       3,
-       3
-      ],
-      "maxActionSlotNum": 3
-     },
-     "98812": {
-      "=clone": 90143,
-      "appearance": "10151_RolandAppearance",
-      "hp": {
-       "defaultStat": 1600,
-       "incrementByLevel": 20
       },
       "minSpeedList": [
        6
@@ -9551,6 +9539,46 @@
        4
       ],
       "maxActionSlotNum": 4
+     },
+     "98811": {
+      "=clone": 90143,
+      "appearance": "10630_ArgaliaDistortedAppearance",
+      "hp": {
+       "defaultStat": 2100,
+       "incrementByLevel": 12
+      },
+      "minSpeedList": [
+       7
+      ],
+      "maxSpeedList": [
+       12
+      ],
+      "startActionSlotNumList": [
+       4,
+       4,
+       5
+      ],
+      "maxActionSlotNum": 5
+     },
+     "98812": {
+      "=clone": 90143,
+      "appearance": "10151_RolandAppearance",
+      "hp": {
+       "defaultStat": 2000,
+       "incrementByLevel": 20
+      },
+      "minSpeedList": [
+       7
+      ],
+      "maxSpeedList": [
+       12
+      ],
+      "startActionSlotNumList": [
+       4,
+       4,
+       5
+      ],
+      "maxActionSlotNum": 5
      }
     }
    },
@@ -9560,14 +9588,279 @@
      "wears": [
       "argalia-ruina"
      ],
-     "own": true
+     "own": true,
+     "moves": {
+      "1": {
+       "attributeType": "AZURE",
+       "atkType": "SLASH",
+       "defaultValue": 14,
+       "coins": [
+        12
+       ],
+       "super": true,
+       "weight": 2,
+       "onHit": [
+        {
+         "buffKeyword": "Vibration",
+         "stack": 5,
+         "activeRound": 0,
+         "turn": 2
+        },
+        {
+         "buffKeyword": "Sinking",
+         "stack": 3,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "2": {
+       "attributeType": "AZURE",
+       "atkType": "PENETRATE",
+       "defaultValue": 12,
+       "coins": [
+        8,
+        8
+       ],
+       "super": true,
+       "onHit": [
+        {
+         "buffKeyword": "Vibration",
+         "stack": 4,
+         "activeRound": 0,
+         "turn": 3,
+         "coins": [
+          1
+         ]
+        },
+        {
+         "buffKeyword": "Vulnerable",
+         "stack": 2,
+         "activeRound": 0,
+         "coins": [
+          2
+         ]
+        },
+        {
+         "buffKeyword": "Binding",
+         "stack": 2,
+         "activeRound": 0,
+         "coins": [
+          2
+         ]
+        }
+       ]
+      },
+      "3": {
+       "attributeType": "INDIGO",
+       "atkType": "HIT",
+       "defaultValue": 18,
+       "coins": [
+        12,
+        12
+       ],
+       "super": true,
+       "weight": 5,
+       "onUse": [
+        {
+         "buffKeyword": "AttackDmgUp",
+         "stack": 3,
+         "activeRound": 0,
+         "target": "Self"
+        },
+        {
+         "buffKeyword": "Protection",
+         "stack": 3,
+         "activeRound": 0,
+         "target": "Self"
+        }
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Vibration",
+         "stack": 6,
+         "activeRound": 0,
+         "turn": 3
+        },
+        {
+         "buffKeyword": "Sinking",
+         "stack": 5,
+         "activeRound": 0,
+         "turn": 3
+        }
+       ]
+      },
+      "defense": {
+       "attributeType": "AZURE",
+       "defaultValue": 10,
+       "coins": [
+        12
+       ]
+      }
+     },
+     "texts": {
+      "1": {
+       "name": "Pale Crescendo"
+      },
+      "2": {
+       "name": "Counterpoint"
+      },
+      "3": {
+       "name": "The Whole Orchestra"
+      },
+      "defense": {
+       "name": "Rest"
+      }
+     },
+     "resist": {
+      "AZURE": 0.5,
+      "INDIGO": 0.75,
+      "SLASH": 0.75,
+      "HIT": 1.25
+     }
     },
     "98811": {
      "skills_of": 10630,
      "wears": [
       "argalia-ruina"
      ],
-     "own": true
+     "own": true,
+     "moves": {
+      "1": {
+       "attributeType": "AZURE",
+       "atkType": "SLASH",
+       "defaultValue": 18,
+       "coins": [
+        14
+       ],
+       "super": true,
+       "weight": 3,
+       "onHit": [
+        {
+         "buffKeyword": "Vibration",
+         "stack": 7,
+         "activeRound": 0,
+         "turn": 3
+        },
+        {
+         "buffKeyword": "Sinking",
+         "stack": 4,
+         "activeRound": 0,
+         "turn": 2
+        }
+       ]
+      },
+      "2": {
+       "attributeType": "INDIGO",
+       "atkType": "PENETRATE",
+       "defaultValue": 16,
+       "coins": [
+        10,
+        10
+       ],
+       "super": true,
+       "weight": 2,
+       "onHit": [
+        {
+         "buffKeyword": "Vibration",
+         "stack": 5,
+         "activeRound": 0,
+         "turn": 3
+        },
+        {
+         "buffKeyword": "Vulnerable",
+         "stack": 3,
+         "activeRound": 0,
+         "coins": [
+          2
+         ]
+        },
+        {
+         "buffKeyword": "Binding",
+         "stack": 3,
+         "activeRound": 0,
+         "coins": [
+          2
+         ]
+        }
+       ]
+      },
+      "3": {
+       "attributeType": "INDIGO",
+       "atkType": "HIT",
+       "defaultValue": 24,
+       "coins": [
+        14,
+        14
+       ],
+       "super": true,
+       "weight": 7,
+       "onUse": [
+        {
+         "buffKeyword": "AttackDmgUp",
+         "stack": 5,
+         "activeRound": 0,
+         "target": "Self"
+        },
+        {
+         "buffKeyword": "Protection",
+         "stack": 4,
+         "activeRound": 0,
+         "target": "Self"
+        }
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Vibration",
+         "stack": 8,
+         "activeRound": 0,
+         "turn": 4
+        },
+        {
+         "buffKeyword": "Sinking",
+         "stack": 7,
+         "activeRound": 0,
+         "turn": 4
+        },
+        {
+         "buffKeyword": "Paralysis",
+         "stack": 2,
+         "activeRound": 0,
+         "coins": [
+          2
+         ]
+        }
+       ]
+      },
+      "defense": {
+       "attributeType": "AZURE",
+       "defaultValue": 14,
+       "coins": [
+        14
+       ]
+      }
+     },
+     "texts": {
+      "1": {
+       "name": "Second Movement"
+      },
+      "2": {
+       "name": "Broken Counterpoint"
+      },
+      "3": {
+       "name": "Finale Without an Audience"
+      },
+      "defense": {
+       "name": "Fermata"
+      }
+     },
+     "resist": {
+      "AZURE": 0.4,
+      "INDIGO": 0.5,
+      "SLASH": 0.75,
+      "PENETRATE": 0.75,
+      "HIT": 1.25
+     }
     },
     "98812": {
      "skills_of": 10151,
@@ -9576,7 +9869,11 @@
       "roland-ruina"
      ],
      "own": true,
-     "black_coins": true
+     "black_coins": true,
+     "boost": {
+      "power": 10,
+      "coin": 5
+     }
     }
    },
    "enemy_names": {
@@ -9726,7 +10023,7 @@
      "98820": {
       "=clone": 90143,
       "hp": {
-       "defaultStat": 700,
+       "defaultStat": 980,
        "incrementByLevel": 17
       },
       "minSpeedList": [
@@ -9746,7 +10043,7 @@
      "98821": {
       "=clone": 90143,
       "hp": {
-       "defaultStat": 900,
+       "defaultStat": 1260,
        "incrementByLevel": 22
       },
       "minSpeedList": [
@@ -9766,7 +10063,7 @@
      "98822": {
       "=clone": 90143,
       "hp": {
-       "defaultStat": 1100,
+       "defaultStat": 1540,
        "incrementByLevel": 27
       },
       "minSpeedList": [
@@ -9786,7 +10083,7 @@
      "98823": {
       "=clone": 90143,
       "hp": {
-       "defaultStat": 1400,
+       "defaultStat": 1960,
        "incrementByLevel": 34
       },
       "minSpeedList": [
@@ -9806,7 +10103,7 @@
      "98824": {
       "=clone": 90143,
       "hp": {
-       "defaultStat": 1800,
+       "defaultStat": 2520,
        "incrementByLevel": 45
       },
       "minSpeedList": [
@@ -9845,15 +10142,15 @@
       "1": {
        "attributeType": "INDIGO",
        "atkType": "SLASH",
-       "defaultValue": 6,
+       "defaultValue": 11,
        "coins": [
-        4,
-        4
+        7,
+        7
        ],
        "onHit": [
         {
          "buffKeyword": "Laceration",
-         "stack": 2,
+         "stack": 3,
          "activeRound": 0,
          "turn": 1
         }
@@ -9862,17 +10159,17 @@
       "2": {
        "attributeType": "VIOLET",
        "atkType": "PENETRATE",
-       "defaultValue": 7,
+       "defaultValue": 12,
        "coins": [
-        4,
-        4,
-        4,
-        4
+        7,
+        7,
+        7,
+        7
        ],
        "onHit": [
         {
          "buffKeyword": "Laceration",
-         "stack": 1,
+         "stack": 2,
          "activeRound": 0,
          "turn": 1
         }
@@ -9881,16 +10178,16 @@
       "3": {
        "attributeType": "AZURE",
        "atkType": "PENETRATE",
-       "defaultValue": 10,
+       "defaultValue": 17,
        "coins": [
-        6,
-        6,
-        6
+        9,
+        9,
+        9
        ],
        "onHit": [
         {
          "buffKeyword": "Sinking",
-         "stack": 3,
+         "stack": 5,
          "activeRound": 0,
          "turn": 1
         }
@@ -9898,11 +10195,13 @@
        "onUse": [
         {
          "buffKeyword": "AttackDmgUp",
-         "stack": 2,
+         "stack": 3,
          "activeRound": 0,
          "target": "Self"
         }
-       ]
+       ],
+       "super": true,
+       "weight": 3
       }
      },
      "texts": {
@@ -9933,15 +10232,15 @@
       "1": {
        "attributeType": "AZURE",
        "atkType": "PENETRATE",
-       "defaultValue": 6,
+       "defaultValue": 11,
        "coins": [
-        4,
-        4
+        7,
+        7
        ],
        "onHit": [
         {
          "buffKeyword": "Sinking",
-         "stack": 2,
+         "stack": 3,
          "activeRound": 0,
          "turn": 1
         }
@@ -9950,17 +10249,17 @@
       "2": {
        "attributeType": "AZURE",
        "atkType": "HIT",
-       "defaultValue": 6,
+       "defaultValue": 11,
        "coins": [
-        4,
-        4,
-        4,
-        4
+        7,
+        7,
+        7,
+        7
        ],
        "onHit": [
         {
          "buffKeyword": "Sinking",
-         "stack": 1,
+         "stack": 2,
          "activeRound": 0,
          "turn": 1
         }
@@ -9969,16 +10268,16 @@
       "3": {
        "attributeType": "SHAMROCK",
        "atkType": "HIT",
-       "defaultValue": 10,
+       "defaultValue": 17,
        "coins": [
-        6,
-        6,
-        6
+        9,
+        9,
+        9
        ],
        "onHit": [
         {
          "buffKeyword": "Sinking",
-         "stack": 4,
+         "stack": 6,
          "activeRound": 0,
          "turn": 1
         }
@@ -9986,11 +10285,13 @@
        "onUse": [
         {
          "buffKeyword": "AttackDmgUp",
-         "stack": 2,
+         "stack": 3,
          "activeRound": 0,
          "target": "Self"
         }
-       ]
+       ],
+       "super": true,
+       "weight": 3
       }
      },
      "texts": {
@@ -10021,15 +10322,15 @@
       "1": {
        "attributeType": "VIOLET",
        "atkType": "SLASH",
-       "defaultValue": 7,
+       "defaultValue": 12,
        "coins": [
-        5,
-        5
+        8,
+        8
        ],
        "onHit": [
         {
          "buffKeyword": "Burst",
-         "stack": 2,
+         "stack": 3,
          "activeRound": 0,
          "turn": 1
         }
@@ -10038,17 +10339,17 @@
       "2": {
        "attributeType": "VIOLET",
        "atkType": "PENETRATE",
-       "defaultValue": 7,
+       "defaultValue": 12,
        "coins": [
-        5,
-        5,
-        5,
-        5
+        8,
+        8,
+        8,
+        8
        ],
        "onHit": [
         {
          "buffKeyword": "Burst",
-         "stack": 1,
+         "stack": 2,
          "activeRound": 0,
          "turn": 1
         }
@@ -10057,16 +10358,16 @@
       "3": {
        "attributeType": "CRIMSON",
        "atkType": "PENETRATE",
-       "defaultValue": 11,
+       "defaultValue": 18,
        "coins": [
-        7,
-        7,
-        7
+        10,
+        10,
+        10
        ],
        "onHit": [
         {
          "buffKeyword": "Burst",
-         "stack": 4,
+         "stack": 6,
          "activeRound": 0,
          "turn": 1
         }
@@ -10074,11 +10375,13 @@
        "onUse": [
         {
          "buffKeyword": "AttackDmgUp",
-         "stack": 2,
+         "stack": 3,
          "activeRound": 0,
          "target": "Self"
         }
-       ]
+       ],
+       "super": true,
+       "weight": 3
       }
      },
      "texts": {
@@ -10110,15 +10413,15 @@
       "1": {
        "attributeType": "AMBER",
        "atkType": "SLASH",
-       "defaultValue": 7,
+       "defaultValue": 12,
        "coins": [
-        5,
-        5
+        8,
+        8
        ],
        "onHit": [
         {
          "buffKeyword": "Vibration",
-         "stack": 2,
+         "stack": 3,
          "activeRound": 0,
          "turn": 1
         }
@@ -10127,17 +10430,17 @@
       "2": {
        "attributeType": "AMBER",
        "atkType": "PENETRATE",
-       "defaultValue": 8,
+       "defaultValue": 14,
        "coins": [
-        5,
-        5,
-        5,
-        5
+        8,
+        8,
+        8,
+        8
        ],
        "onHit": [
         {
          "buffKeyword": "Vibration",
-         "stack": 1,
+         "stack": 2,
          "activeRound": 0,
          "turn": 1
         }
@@ -10146,16 +10449,16 @@
       "3": {
        "attributeType": "SCARLET",
        "atkType": "HIT",
-       "defaultValue": 12,
+       "defaultValue": 20,
        "coins": [
-        7,
-        7,
-        7
+        10,
+        10,
+        10
        ],
        "onHit": [
         {
          "buffKeyword": "Combustion",
-         "stack": 4,
+         "stack": 6,
          "activeRound": 0,
          "turn": 1
         }
@@ -10163,11 +10466,13 @@
        "onUse": [
         {
          "buffKeyword": "AttackDmgUp",
-         "stack": 2,
+         "stack": 3,
          "activeRound": 0,
          "target": "Self"
         }
-       ]
+       ],
+       "super": true,
+       "weight": 3
       }
      },
      "texts": {
@@ -10199,15 +10504,15 @@
       "1": {
        "attributeType": "INDIGO",
        "atkType": "SLASH",
-       "defaultValue": 8,
+       "defaultValue": 14,
        "coins": [
-        5,
-        5
+        8,
+        8
        ],
        "onHit": [
         {
          "buffKeyword": "Laceration",
-         "stack": 3,
+         "stack": 5,
          "activeRound": 0,
          "turn": 1
         }
@@ -10216,17 +10521,17 @@
       "2": {
        "attributeType": "CRIMSON",
        "atkType": "PENETRATE",
-       "defaultValue": 8,
+       "defaultValue": 14,
        "coins": [
-        5,
-        5,
-        5,
-        5
+        8,
+        8,
+        8,
+        8
        ],
        "onHit": [
         {
          "buffKeyword": "Burst",
-         "stack": 2,
+         "stack": 3,
          "activeRound": 0,
          "turn": 1
         }
@@ -10235,16 +10540,16 @@
       "3": {
        "attributeType": "INDIGO",
        "atkType": "HIT",
-       "defaultValue": 13,
+       "defaultValue": 22,
        "coins": [
-        8,
-        8,
-        8
+        11,
+        11,
+        11
        ],
        "onHit": [
         {
          "buffKeyword": "Combustion",
-         "stack": 5,
+         "stack": 8,
          "activeRound": 0,
          "turn": 1
         }
@@ -10252,11 +10557,13 @@
        "onUse": [
         {
          "buffKeyword": "AttackDmgUp",
-         "stack": 2,
+         "stack": 3,
          "activeRound": 0,
          "target": "Self"
         }
-       ]
+       ],
+       "super": true,
+       "weight": 3
       }
      },
      "texts": {
@@ -10849,7 +11156,7 @@
   "pg_roland": {
    "name": "Roland",
    "nick": "The Black Silence",
-   "file": "roland-1.png",
+   "file": "roland-masked.png",
    "color": "#3c3c3c",
    "side": "left"
   },
