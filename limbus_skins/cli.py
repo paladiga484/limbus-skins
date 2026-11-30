@@ -160,13 +160,19 @@ def here_only(skins):
     return {k for k, s in skins.items() if s.get("only") == PATCHLC_ONLY}
 
 
+def without_their_mod(skins):
+    """The skins made from a mod this machine hasn't got (build.lacking)."""
+    from .build import lacking
+    return lacking(skins, paths.home_dirs()[1])
+
+
 def unlocked(skins, st):
     """(the skins that can be used, the locked ones). A skin with "unlock" stays out of sight
     and is never swapped in until state["unlocked"] holds that word; a patchlc-only one, outside
-    patchlc. Locked ones are dropped from state["on"] in memory, so nothing locked is built or
-    applied - but a patchlc-only one that is on stays on in the saved state (_save_state)."""
+    patchlc; nor is one made from a mod that isn't here (it comes back by itself with the mod). Locked ones are dropped from state["on"] in memory, so nothing locked is built or
+    applied - but one of those two kinds that is on stays on in the saved state (_save_state)."""
     have = set(st.get("unlocked", []))
-    hidden = here_only(skins)
+    hidden = here_only(skins) | set(without_their_mod(skins))
     locked = {k for k, s in skins.items() if s.get("unlock") and s["unlock"] not in have} | hidden
     st["_kept"] = [k for k in st["on"] if k in hidden]
     # names this version doesn't know (a skin renamed since, e.g. gebura -> kali) drop out too
@@ -205,7 +211,8 @@ def refuse_locked(words, locked, skins):
         hit = next((k for k in locked if _norm(k) == _norm(w)), None)
         if hit:
             why = ("is only for patchlc (this machine's private server)" if skins[hit].get("only") == PATCHLC_ONLY
-                   else UNLOCK_HINT.get(skins[hit].get("unlock"), "is locked"))
+                   else f"is made from a mod that isn't here ({without_their_mod({hit: skins[hit]})[hit]}): import the mod first"
+                   if without_their_mod({hit: skins[hit]}) else UNLOCK_HINT.get(skins[hit].get("unlock"), "is locked"))
             raise SystemExit(f"limbus-skins: {hit} {why}")
 
 

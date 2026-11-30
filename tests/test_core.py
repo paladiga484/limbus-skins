@@ -315,7 +315,8 @@ class OneCopy(unittest.TestCase):
             self.assertEqual(cli.main(["list"]), 0)
             self.assertEqual(on(), ["sora-id", "ahab"])
 
-    def test_list_json_is_what_an_app_reads(self):
+    @mock.patch("limbus_skins.build.lacking", return_value={})      # every mod here
+    def test_list_json_is_what_an_app_reads(self, _):
         import io
         with tempfile.TemporaryDirectory() as home, mock.patch.dict(
                 os.environ, {"XDG_CONFIG_HOME": home, "XDG_DATA_HOME": home, "APPDATA": home, "LOCALAPPDATA": home,
@@ -3812,3 +3813,72 @@ class Sturdy(unittest.TestCase):
             client._sync(out, {"x.pic": b})
             with open(os.path.join(out, "x.pic"), "rb") as f:
                 self.assertEqual(f.read(), b"older")
+
+    def test_a_skin_whose_mod_is_not_here_is_out_of_sight_and_comes_back(self):
+        from limbus_skins import build
+        sk = {"ahab": {"identity": 10808, "kind": "repaint", "becomes": "Ahab"},
+              "verrrrity": {"identity": 11150, "kind": "identity", "mod": {"folder": "Verrrrity"}},
+              "ayin": {"identity": 0, "kind": "fight", "bodies": {"x": {"lor": {"bundle": "mod", "prefab": "ayin-1"}}}}}
+        self.assertEqual(build.mods_needed(sk["ayin"]), (set(), {"ayin-1"}))
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(cli.paths, "home_dirs", return_value=(tmp, tmp)), \
+                mock.patch.dict(os.environ, {"LIMBUS_SKINS_MODS": os.path.join(tmp, "mods"), "LIMBUS_SKINS_PATCHLC": ""}):
+            st = {"on": ["ahab", "verrrrity", "ayin"], "boss": []}
+            visible, locked = cli.unlocked(sk, st)
+            self.assertEqual((sorted(visible), locked, st["on"]), (["ahab"], {"verrrrity", "ayin"}, ["ahab"]))
+            with self.assertRaises(SystemExit) as e:
+                cli.refuse_locked(["ayin"], locked, sk)
+            self.assertIn("made from a mod", str(e.exception))
+            cli._save_state(st)
+            for p in ("Verrrrity/files/a/b/__data", "ayin-1/poses/poses.json"):
+                os.makedirs(os.path.dirname(os.path.join(tmp, "mods", p)))
+                open(os.path.join(tmp, "mods", p), "w").close()
+            st, _, _ = cli._state()
+            visible, locked = cli.unlocked(sk, st)
+            self.assertEqual((sorted(visible), locked, sorted(st["on"])), (["ahab", "ayin", "verrrrity"], set(), ["ahab", "ayin", "verrrrity"]))
+
+    def test_a_fight_wears_the_identity_that_is_there_or_is_left_out(self):
+        from limbus_skins import build
+        sk = {"mod": {"identity": 10151}, "ours": {"identity": 10130}}
+
+        def fight():
+            return {"key": "f", "records": {"enemy": {"98812": {"appearance": "10151_RolandAppearance"}}},
+                    "kits": {"98812": {"skills_of": 10151, "wears": ["mod", "ours"]}}}
+        f = fight()
+        self.assertIsNone(build.dress_fight(f, sk, {"mod": ["10151_RolandAppearance"], "ours": ["10130_RolandAppearance"]}))
+        self.assertEqual((f["records"]["enemy"]["98812"]["appearance"], f["kits"]["98812"]["skills_of"]), ("10151_RolandAppearance", 10151))
+        f = fight()
+        self.assertIsNone(build.dress_fight(f, sk, {"ours": ["10130_RolandAppearance"]}))
+        self.assertEqual((f["records"]["enemy"]["98812"]["appearance"], f["kits"]["98812"]["skills_of"]), ("10130_RolandAppearance", 10130))
+        self.assertIn("mod or ours", build.dress_fight(fight(), sk, {}))
+
+    def test_every_fight_names_what_its_enemies_wear(self):
+        from limbus_skins.build import catalog
+        sk = catalog()
+        own = {str(s["identity"]): k for k, s in sk.items() if s["kind"] == "identity"}
+        for k, s in sk.items():
+            if s["kind"] != "fight":
+                continue
+            bodies = set(s.get("bodies") or {})
+            for e, r in (s.get("records", {}).get("enemy") or {}).items():
+                app = r.get("appearance") or ""
+                if app not in bodies and app.split("_")[0] in own:
+                    self.assertIn(own[app.split("_")[0]], s["kits"][e].get("wears") or [], f"{k} {e}")
+            for e, kit in (s.get("kits") or {}).items():
+                for w in kit.get("wears") or []:
+                    self.assertIn(w, sk)
+
+    def test_the_bodies_are_found_without_helper_processes_too(self):
+        import concurrent.futures
+        from limbus_skins import game
+        with tempfile.TemporaryDirectory() as tmp:
+            for h in ("1" * 32, "2" * 32):
+                os.makedirs(os.path.join(tmp, "c", "a" * 32, h))
+                open(os.path.join(tmp, "c", "a" * 32, h, "__data"), "w").close()
+            said = []
+            with mock.patch.object(concurrent.futures, "ProcessPoolExecutor", side_effect=OSError("none here")), \
+                    mock.patch.object(game, "catalog_names", return_value={}), \
+                    mock.patch.object(game, "scan_bundle", side_effect=lambda p: (p, ["B" + os.path.basename(os.path.dirname(p))[0]])):
+                bodies, _ = game.body_index("g", os.path.join(tmp, "c"), os.path.join(tmp, "d", "bodies.json"), log=said.append)
+            self.assertEqual(bodies, {"B1": "1" * 32, "B2": "2" * 32})
+            self.assertIn("one at a time", said[-1])
+

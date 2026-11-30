@@ -13,7 +13,7 @@ import os
 import shutil
 from importlib import resources
 
-from . import art, audit, bundle, cards, covers, game, helpers, lortext, ownbody, repaint, tint
+from . import art, audit, bundle, cards, covers, game, helpers, lor, lortext, ownbody, repaint, tint
 
 FORMS = ".forms"  # built/<skin>.forms: another body a skin turns into, swapped in apart from it
 CARD = ".card"    # built/<skin>.card: the identity's card pictures, when they aren't in its body's file
@@ -704,6 +704,65 @@ def mods_dir(data_dir):
     return os.environ.get("LIMBUS_SKINS_MODS") or os.path.join(data_dir, "mods")
 
 
+def body_names(built_root, key):
+    """The appearance names of the bodies a skin got (built/<key>.body)."""
+    with open(os.path.join(built_root, key + BODY, "manifest.json"), encoding="utf-8") as f:
+        return [b["appearance"] for b in json.load(f)["bodies"]]
+
+
+def dress_fight(fight, skins, made):
+    """A fight's enemies that are identities of ours: each kit's "wears" lists them, the wanted one
+    first; the first that got its body (made) lends it and its skills. Edits the fight; returns why it
+    can't be had when none did (its enemies would have no body: the fight would freeze)."""
+    for e, kit in (fight.get("kits") or {}).items():
+        names = kit.get("wears")
+        if not names:
+            continue
+        key = next((k for k in names if made.get(k)), None)
+        if key is None:
+            return f"needs {' or '.join(names)} on (and built): its enemies are them"
+        rec = fight["records"]["enemy"][e]
+        if rec.get("appearance") not in made[key]:
+            rec["appearance"] = made[key][0]
+        if kit.get("skills_of"):
+            kit["skills_of"] = skins[key]["identity"]
+    return None
+
+
+def mods_needed(skin):
+    """The mods/ folders a skin can't be made without: ({folders of cache files}, {folders of poses})."""
+    files, poses = set(), set()
+
+    def look(x):
+        if isinstance(x, dict):
+            m = x.get("mod")
+            if isinstance(m, dict) and isinstance(m.get("folder"), str):
+                files.add(m["folder"])
+            if x.get("bundle") == "mod" and isinstance(x.get("prefab"), str):
+                poses.add(x["prefab"])
+            for v in x.values():
+                look(v)
+        elif isinstance(x, list):
+            for v in x:
+                look(v)
+    look(skin)
+    return files, poses
+
+
+def lacking(skins, data_dir):
+    """{skin: mod folder} for the skins made from someone else's mod that isn't on this machine. The
+    mods are their makers' and never shipped: without one its identity would wear the body of the
+    identity it copies, and a fight would have enemies with no body at all."""
+    root, out = mods_dir(data_dir), {}
+    for k, s in skins.items():
+        files, poses = mods_needed(s)
+        gone = [f for f in sorted(files) if not glob.glob(os.path.join(glob.escape(os.path.join(root, f)), "files", "*", "*", "__data"))]
+        gone += [f for f in sorted(poses) if not lor.mod_poses_dir(f).joinpath("poses.json").is_file()]
+        if gone:
+            out[k] = gone[0]
+    return out
+
+
 def mod_body(s, data_dir, built_root, log=print):
     """Build identity s's own body from a cache mod the player has ("mod": {"folder", "body"}):
     the mod's file holding `body` (the appearance it was made for), under the identity's own
@@ -882,7 +941,25 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
     want_boss = [skins[k] for k in sorted(skill_edits(keys, skins, boss))] if static else []
     want_fights = [skins[k] for k in keys if static and skins[k]["kind"] == "fight"]
     want_rules = [skins[k] for k in keys if static and skins[k]["kind"] == "rule"]
+    # bodies of their own, first: an identity whose body didn't build keeps its base's
+    own_apps, made = {}, {}                         # {identity: its body's name}; {skin: the bodies it got}
+    for s_ in [x for x in want_ids if x.get("own_body")]:
+        try:
+            own_apps[s_["identity"]] = own_body(s_, skins, game_dir, cache, data_dir, built_root, log)
+            made[s_["key"]] = body_names(built_root, s_["key"])
+        except Exception as e:                          # whatever one skin does, the rest still build
+            shutil.rmtree(os.path.join(built_root, s_["key"] + BODY), ignore_errors=True)
+            log(f"  FAIL {s_['key']}: its own body: {failure(data_dir, s_['key'], e)} (it wears its base's)")
+    # a fight whose enemies are identities of ours ("wears"): as whichever of them got its body, or not at all
+    for s_ in list(want_fights):
+        why = dress_fight(s_, skins, made)
+        if why:
+            want_fights.remove(s_)
+            results[s_["key"]] = (False, why)
+            log(f"  FAIL {s_['key']}: {why}")
     record_edits = fight_edits(want_fights + want_rules)
+    for i_, name_ in own_apps.items():
+        record_edits.setdefault("personality", {}).setdefault(i_, {})["appearance"] = name_
     standings_ = standings_spec() if (want_fights or want_rules) else {}
     if standings_:                                  # story characters of our own: their names and places
         record_edits.setdefault("scenario-asset", {})[helpers.APPEND] = standing_records(standings_)
@@ -890,14 +967,6 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
     for r_ in [x for x in want_rules if x.get("purgatorio")]:
         for table_, recs_ in purgatorio_records(r_["purgatorio"], {f["key"]: f for f in want_fights}).items():
             record_edits.setdefault(table_, {}).update(recs_)
-    # bodies of their own, first: an identity whose body didn't build keeps its base's
-    for s_ in [x for x in want_ids if x.get("own_body")]:
-        try:
-            name_ = own_body(s_, skins, game_dir, cache, data_dir, built_root, log)
-            record_edits.setdefault("personality", {}).setdefault(s_["identity"], {})["appearance"] = name_
-        except Exception as e:                          # whatever one skin does, the rest still build
-            shutil.rmtree(os.path.join(built_root, s_["key"] + BODY), ignore_errors=True)
-            log(f"  FAIL {s_['key']}: its own body: {failure(data_dir, s_['key'], e)} (it wears its base's)")
     forms = [s for s in want_boss if s["kind"] == "boss"]     # boss skins: nothing but the static file
     if want or want_boss or want_ids or want_fights or want_rules:
         swaps, skill_swaps, bad, boss_ok, kit_notes, green, passives, texts, stats = {}, {}, [], [], {}, set(), {}, {}, {}
@@ -1426,9 +1495,15 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                 # which way its drawings face is the body's own to say (repaint.drawn_mirrored)
                 # a fight's bodies are characters of their own: their donors' effects go (a body's
                 # "effects": true keeps them)
-                raw, n = repaint.repaint(app, lambda b, st=stock, sr=src: sr if locate_(b) == st else locate_(b),
-                                         lor=spec.get("lor"), aura=spec.get("aura"), mirror=spec.get("mirror"),
-                                         effects=bool(spec.get("effects", False)))
+                try:
+                    raw, n = repaint.repaint(app, lambda b, st=stock, sr=src: sr if locate_(b) == st else locate_(b),
+                                             lor=spec.get("lor"), aura=spec.get("aura"), mirror=spec.get("mirror"),
+                                             effects=bool(spec.get("effects", False)))
+                except repaint.RepaintError as e:   # its drawings are neither shipped nor here (no Library of
+                    if not isinstance(e.__context__, lor.LorError):
+                        raise
+                    notes.append(f"{spec.get('name', app)} keeps the game's own body: {e}")     # Ruina): the rest are
+                    continue
                 findings = audit.body(src, raw, app, [o for o in (s.get("bodies") or {}) if o != app])
                 if findings:
                     raise repaint.RepaintError(f"audit of {app}: " + "; ".join(findings))
@@ -1443,6 +1518,8 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                 with open(mine, "rb") as f:
                     rels.append(_write(out, cache, stock, f.read()))
                 os.remove(mine)
+            if s.get("bodies") and not drawn and not own_bodies_:
+                raise repaint.RepaintError("; ".join(notes) or "none of its bodies could be drawn")
             if own_bodies_:                         # its enemies' own bodies: loaded by the client patch by name
                 with open(os.path.join(own_out, "manifest.json"), "w", encoding="utf-8") as f:
                     json.dump({"format": FORMAT, "kind": "body", "skins": [key], "notes": [n_ for n_ in notes if "its own body" in n_],
@@ -1506,7 +1583,7 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
         try:
             shutil.rmtree(out, ignore_errors=True)
             os.makedirs(out)
-            fights_ = {k: skins[k] for k in keys if skins[k]["kind"] == "fight"}
+            fights_ = {f_["key"]: f_ for f_ in want_fights}
             scenes_, missing_ = [], []
             for st in [x for c in s["purgatorio"].get("cantos") or [] for x in c.get("stages") or []]:
                 if st["fight"] not in fights_:

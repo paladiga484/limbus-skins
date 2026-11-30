@@ -1,3 +1,10 @@
+# limbus-skins 1.10.1
+
+- Skins made from someone else's mod (Roland's Black Silence mods, the Little Sinners, Verrrrity, Kira,
+  Lucio, Ayin's fight and others) appear only where that mod is: without it they showed the wrong body.
+- **Canto IV** (The Blue Reverberation) plays everywhere: its Black Silence is Library of Ruina's where
+  the mod isn't. A fight whose characters aren't there is left out whole, and Purgatorio's Canto with it.
+
 # limbus-skins 1.10.0
 
 Purgatorio, balanced identities, and buffs you set yourself

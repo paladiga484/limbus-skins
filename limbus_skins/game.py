@@ -279,11 +279,21 @@ def body_index(game, cache, state_path, workers=4, log=print):
             and os.path.getsize(have[h]) < 200 << 20]
     if todo:
         log(f"reading {len(todo)} game bundles to find the battle bodies (first run takes a few minutes)...")
-        with ProcessPoolExecutor(workers) as ex:
-            for path, found in ex.map(scan_bundle, [have[h] for h in todo], chunksize=4):
-                h = os.path.basename(os.path.dirname(path))
-                for k in found:
-                    bodies[k] = h
+        left = {have[h] for h in todo}
+
+        def note(path, found):
+            left.discard(path)
+            for k in found:
+                bodies[k] = os.path.basename(os.path.dirname(path))
+        try:
+            with ProcessPoolExecutor(workers) as ex:
+                for path, found in ex.map(scan_bundle, sorted(left), chunksize=4):
+                    note(path, found)
+        except (OSError, RuntimeError) as e:            # no worker processes here (or one was killed:
+            if left:                                    # BrokenProcessPool): the rest here, one at a time
+                log(f"  no helper processes ({e or type(e).__name__}): reading on one at a time, which is slower")
+            for path in sorted(left):
+                note(*scan_bundle(path))
         scanned |= set(todo)
         os.makedirs(os.path.dirname(state_path), exist_ok=True)
         with open(state_path + ".tmp", "w", encoding="utf-8") as f:

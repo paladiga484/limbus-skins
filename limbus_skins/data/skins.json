@@ -9118,14 +9118,17 @@
    "kits": {
     "98810": {
      "skills_of": 10630,
+     "wears": ["argalia-ruina"],
      "own": true
     },
     "98811": {
      "skills_of": 10630,
+     "wears": ["argalia-ruina"],
      "own": true
     },
     "98812": {
      "skills_of": 10151,
+     "wears": ["black-silence-elite-redux", "roland-ruina"],
      "own": true,
      "black_coins": true
     }
