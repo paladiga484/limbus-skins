@@ -513,6 +513,29 @@ def break_skill(rec, b=BUFFS):
     _put(rec, "skillData", levels)
 
 
+# Black coins (the Black Silence's): the game destroys a losing coin when the winner's coin grade beats
+# its own (CoinColor_GOLD: winner >= loser; GREY/GREEN/PURPLE: winner > loser - read from 1.120's code,
+# CoinModel.CheckDestroy / BattleActionModel.CheckCoinDestroy). No coin of the game's goes past grade 2
+# (a super coin), so a coin at BLACK_GRADE breaks every coin it beats and is never broken itself; the
+# client patch also has it swallow every coin the loser has left (myosotis CoinsPatch).
+BLACK_GRADE = 9
+
+
+def black_coins(data):
+    """A skill's skillData with every coin at BLACK_GRADE (the levels that list their coins). A coin's
+    abilities are asked for its grade first (CoinModel.GetCoinGrade), so a SuperCoin ability (grade 2)
+    and its grey colour go: the black coin is harder than any super coin."""
+    for lvl in data or []:
+        for coin in lvl.get("coinList") or []:
+            coin["grade"] = BLACK_GRADE
+            if coin.get("color") == "GREY":
+                coin.pop("color")
+            if coin.get("abilityScriptList"):
+                coin["abilityScriptList"] = [a for a in coin["abilityScriptList"]
+                                             if not (isinstance(a, dict) and a.get("scriptName") == "SuperCoin")]
+    return data
+
+
 def skill_refs(rec):
     """Every skill id an identity or skin record deals: its attributes, defense skills, skin list."""
     out = [a.get("skillId") for a in lit(rec.get("attributeList"))]
@@ -823,7 +846,7 @@ def set_fields(record, fields):
 
 
 def rewrite_static(static_path, swaps, skill_swaps=None, clones=None, passive_swaps=None, stat_edits=None,
-                   folders=None, record_edits=None, skill_maps=None, broken=None, spare=()):
+                   folders=None, record_edits=None, skill_maps=None, broken=None, spare=(), black=()):
     """Rewrite identity records (and skill records) in the static-data bundle.
     swaps = {identity id: helper record}; skill_swaps = {skill id: new record};
     clones = {new identity id: base id}: cloned after the swaps, so a clone wears the base's, and
@@ -909,7 +932,7 @@ def rewrite_static(static_path, swaps, skill_swaps=None, clones=None, passive_sw
         kind = path.split("/static-data/")[1].split("/")[0] if "/static-data/" in path else ""
         is_pers = kind == "personality"
         cloned = bool(clones) and (kind in IDENTITY_KEYS or kind.startswith("illust-pivots-"))
-        keep = bool(broken) and kind in ("personality", "skin", "skill")   # the broken pass reads these
+        keep = (bool(broken) and kind in ("personality", "skin", "skill")) or (bool(black) and kind == "skill")
         if not (is_pers or cloned or (skill_swaps and kind == "skill") or kind in record_edits
                 or (passive_swaps and kind == "personality-passive") or keep):
             continue
@@ -957,6 +980,17 @@ def rewrite_static(static_path, swaps, skill_swaps=None, clones=None, passive_sw
             if any(r.get("id") in mine for r in doc.get("list", [])):
                 pending[id(obj)] = (obj, doc)
         broken_count[:] = [len(ids), len(skills)]
+    if black:                                        # black coins: every coin of these skills at BLACK_GRADE
+        for kind, obj, doc in loaded:
+            if kind != "skill":
+                continue
+            hit = False
+            for rec in doc.get("list", []):
+                if rec.get("id") in black:
+                    _put(rec, "skillData", black_coins)
+                    hit = True
+            if hit:
+                pending[id(obj)] = (obj, doc)
     for obj, doc in pending.values():                # each changed table written once, at the end
         ta = obj.read()
         ta.m_Script = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))

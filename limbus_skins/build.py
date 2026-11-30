@@ -18,7 +18,7 @@ from . import art, audit, bundle, cards, covers, game, helpers, lortext, ownbody
 FORMS = ".forms"  # built/<skin>.forms: another body a skin turns into, swapped in apart from it
 CARD = ".card"    # built/<skin>.card: the identity's card pictures, when they aren't in its body's file
 COVER = ".cover"  # built/<ally>.cover: an identity of our own's own card pictures (covers.py), not swapped in
-FORMAT = 78      # bump when built skins change shape: older builds are rebuilt on apply
+FORMAT = 79      # bump when built skins change shape: older builds are rebuilt on apply
 
 
 def _no_repeats(pairs):
@@ -199,6 +199,17 @@ def fight_edits(fights):
 PG_BASE_STAGE = 10102     # a story stage of the game's to copy Purgatorio's stages from (their waves are ours)
 
 
+def fight_scene_ids(fight):
+    """A fight's mid-battle scene ids, in its story's order, each once: the order the client patch
+    counts them in (story.txt's "@ID" lines) and the stage's story "others" carry them in."""
+    out = []
+    for line in fight.get("story") or []:
+        sid = line.get("scene")
+        if isinstance(sid, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,40}", sid) and sid not in out:
+            out.append(sid)
+    return out
+
+
 def purgatorio_records(spec, fights):
     """Purgatorio - a Part of the map of its own (the game's own map, beside Inferno), made of
     Cantos as Inferno is, each Canto a chapter of stages: its records, {table: {record id: fields}}.
@@ -228,6 +239,10 @@ def purgatorio_records(spec, fights):
             if node // 100 != sub:
                 raise ValueError(f"purgatorio: stage {node} isn't in Canto {sub} (its stages are {sub}01, {sub}02...)")
             story = {k: [st[k]] for k in ("enter", "exit") if st.get(k)}
+            scenes = fight_scene_ids(f)
+            if scenes:                       # mid-battle scenes, as the game's own stages carry them
+                story["others"] = [{"phase": "AFTER_ROUND_END", "storyIndex": i, "storyID": sid}
+                                   for i, sid in enumerate(scenes)]
             stages[node] = dict({helpers.CLONE: PG_BASE_STAGE, "waveList": waves,
                                  "stageScriptList": exp.get("stageScriptList", []),
                                  "participantInfo": exp.get("participantInfo", {"min": 1, "max": 7}),
@@ -1177,7 +1192,7 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
             spare_ = {s_["identity"] for s_ in want + want_ids + want_boss if s_.get("broken") is False}
             raw, done, _ = helpers.rewrite_static(static_path, swaps, skill_swaps, clones, passives, stats, folders,
                                                   record_edits, {i_: m_ for i_, m_ in skill_maps.items() if i_ in clones},
-                                                  broken=broken_, **({"spare": spare_} if spare_ else {}))
+                                                  broken=broken_, black=black, **({"spare": spare_} if spare_ else {}))
             os.makedirs(out)
             rel = _write(out, cache, static_path, raw)
             with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as f:
