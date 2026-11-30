@@ -715,8 +715,6 @@ def _spine_head(sp, art, spec, effects=None):
     """Swap one part of the idle skeleton (the head) for the head art; with effects, the
     head also flutters, glows and gives off a few motes."""
     import math as _m
-    from PIL import Image
-    UnityPy = unitypy()
     pages, _, _ = _spine_pages(sp)
     doc = json.loads(spine.text_of(sp["skeleton"]))
     slot = next((x for x in doc["slots"] if x["name"] == spec["slot"]), None)

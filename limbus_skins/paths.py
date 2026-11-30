@@ -67,7 +67,8 @@ def _saved():
     cfg, _ = home_dirs()
     try:
         with open(os.path.join(cfg, "config.json"), encoding="utf-8") as f:
-            return json.load(f)
+            doc = json.load(f)
+        return doc if isinstance(doc, dict) else {}
     except (OSError, ValueError):
         return {}
 
@@ -77,8 +78,10 @@ def save_config(**kw):
     os.makedirs(cfg, exist_ok=True)
     doc = _saved()
     doc.update({k: v for k, v in kw.items() if v is not None})
-    with open(os.path.join(cfg, "config.json"), "w", encoding="utf-8") as f:
+    path = os.path.join(cfg, "config.json")
+    with open(path + ".tmp", "w", encoding="utf-8") as f:
         json.dump(doc, f, indent=1)
+    os.replace(path + ".tmp", path)
 
 
 def find():

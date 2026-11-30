@@ -660,6 +660,21 @@ def page_frames(s, out):
     return lines
 
 
+def failure(data_dir, key, e):
+    """What to say of an error building key; one that isn't a refusal of ours has its traceback
+    kept (build-errors.log), since the message alone won't say where it was."""
+    if not isinstance(e, (repaint.RepaintError, ownbody.OwnBodyError, cards.CardError, covers.CoverError)):
+        import time
+        import traceback
+        try:
+            with open(os.path.join(data_dir, "build-errors.log"), "a", encoding="utf-8") as f:
+                f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {key}\n"
+                        + "".join(traceback.format_exception(type(e), e, e.__traceback__)) + "\n")
+        except OSError:
+            pass
+    return str(e) or type(e).__name__
+
+
 def _write(out_dir, cache, stock_path, raw):
     """Forge raw to the stock bundle's CRC and write it where the stock file sits."""
     with open(stock_path, "rb") as f:
@@ -670,8 +685,10 @@ def _write(out_dir, cache, stock_path, raw):
         raise OSError(f"{stock_path} is not inside the game's cache {cache}")
     dst = os.path.join(out_dir, "files", rel)
     os.makedirs(dst, exist_ok=True)
-    with open(os.path.join(dst, "__data"), "wb") as f:
+    path = os.path.join(dst, "__data")          # put in place whole: a session's modcache may link to
+    with open(path + ".tmp", "wb") as f:        # the file there now, and the game read it
         f.write(forged)
+    os.replace(path + ".tmp", path)
     info = os.path.join(os.path.dirname(stock_path), "__info")
     if os.path.exists(info):
         shutil.copyfile(info, os.path.join(dst, "__info"))
@@ -878,9 +895,9 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
         try:
             name_ = own_body(s_, skins, game_dir, cache, data_dir, built_root, log)
             record_edits.setdefault("personality", {}).setdefault(s_["identity"], {})["appearance"] = name_
-        except (repaint.RepaintError, ownbody.OwnBodyError, RuntimeError, KeyError, OSError, ValueError) as e:
+        except Exception as e:                          # whatever one skin does, the rest still build
             shutil.rmtree(os.path.join(built_root, s_["key"] + BODY), ignore_errors=True)
-            log(f"  FAIL {s_['key']}: its own body: {e} (it wears its base's)")
+            log(f"  FAIL {s_['key']}: its own body: {failure(data_dir, s_['key'], e)} (it wears its base's)")
     forms = [s for s in want_boss if s["kind"] == "boss"]     # boss skins: nothing but the static file
     if want or want_boss or want_ids or want_fights or want_rules:
         swaps, skill_swaps, bad, boss_ok, kit_notes, green, passives, texts, stats = {}, {}, [], [], {}, set(), {}, {}, {}
@@ -1230,7 +1247,8 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
             record_edits.get("skill", {}).pop(i_, None)
             new_skills.pop(i_)
         out = os.path.join(built_root, "helpers")
-        shutil.rmtree(out, ignore_errors=True)
+        if not (swaps or skill_swaps or clones or passives or texts or stats or record_edits):
+            shutil.rmtree(out, ignore_errors=True)
         if swaps or skill_swaps or clones or passives or texts or stats or record_edits:
             static_path, _ = game.find_static(cache)
             for i_ in extras_:                         # an identity with skills past its base's: its skin
@@ -1249,10 +1267,14 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
             raw, done, _ = helpers.rewrite_static(static_path, swaps, skill_swaps, clones, passives, stats, folders,
                                                   record_edits, {i_: m_ for i_, m_ in skill_maps.items() if i_ in clones},
                                                   broken=broken_, black=black, **({"spare": spare_} if spare_ else {}))
+            shutil.rmtree(out, ignore_errors=True)      # only now: a build that fails keeps the last good one
             os.makedirs(out)
             rel = _write(out, cache, static_path, raw)
             with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as f:
                 json.dump({"format": FORMAT, "kind": "helpers",
+                           # refused: not rebuilt at every launch just to be refused again
+                           "failed": sorted({k_ for k_, (ok_, _) in results.items() if not ok_} | set(bad)
+                                            | {k_["key"] for k_ in want_boss if k_["key"] not in boss_ok}),
                            "skins": [s["key"] for s in want + want_ids + forms + want_fights + want_rules + [k_ for k_ in want_boss if k_["kind"] == "kit" and k_["key"] in boss_ok]
                                      if s["key"] not in bad],
                            "skills": boss_ok, "files": [rel], "green_skills": sorted(green), "black_skills": sorted(black),
@@ -1361,10 +1383,10 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                     json.dump(dict({"format": FORMAT, "kind": s["kind"], "skins": [key], "files": rels, "notes": notes},
                                    **({"shift": shift} if shift else {})), f, indent=1)
                 results[key] = (True, "; ".join(notes + ([boss_notes[key]] if key in boss_notes else [])))
-            except (repaint.RepaintError, RuntimeError, KeyError, OSError, ValueError) as e:
+            except Exception as e:
                 shutil.rmtree(out, ignore_errors=True)
                 shutil.rmtree(out + FORMS, ignore_errors=True)
-                results[key] = (False, str(e))
+                results[key] = (False, failure(data_dir, key, e))
             log(f"  {'ok  ' if results[key][0] else 'FAIL'} {key}: {results[key][1]}")
 
     # a fight's enemies' bodies, redrawn as its characters: built/<fight>/
@@ -1448,10 +1470,10 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                                **({"sounds": heard} if heard else {}),
                                **({"enemy_names": s["enemy_names"]} if s.get("enemy_names") else {})), f, indent=1)
             results[key] = (True, "; ".join([msg] + notes))
-        except (repaint.RepaintError, ownbody.OwnBodyError, RuntimeError, KeyError, OSError, ValueError) as e:
+        except Exception as e:
             shutil.rmtree(out, ignore_errors=True)
             shutil.rmtree(os.path.join(built_root, key + BODY), ignore_errors=True)
-            results[key] = (False, f"bodies: {e}")
+            results[key] = (False, f"bodies: {failure(data_dir, key, e)}")
         log(f"  {'ok  ' if results[key][0] else 'FAIL'} {key}: {results[key][1]}")
 
     # story characters' pictures: built/standings/ (the client patch hands them to the story player)
@@ -1515,9 +1537,9 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                            "music": stage_music(s["purgatorio"], fights_)}, f, indent=1)
             notes_ = [f"{len(scenes_)} scenes"] + ([f"no story written yet for {', '.join(missing_)}"] if missing_ else [])
             results[key] = (True, "; ".join([m for m in [msg] if m] + notes_))
-        except (OSError, ValueError, KeyError) as e:
+        except Exception as e:
             shutil.rmtree(out, ignore_errors=True)
-            results[key] = (False, f"purgatorio: {e}")
+            results[key] = (False, f"purgatorio: {failure(data_dir, key, e)}")
         log(f"  {'ok  ' if results[key][0] else 'FAIL'} {key}: {results[key][1]}")
 
     # card pictures in a file of their own: built/<skin>.card
@@ -1543,9 +1565,9 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                     json.dump({"format": FORMAT, "kind": "card", "skins": [key], "files": [rel],
                                "identity": card_identity(s)}, f, indent=1)
                 note = f"card art: {n} pictures of {card_identity(s)}"
-            except (cards.CardError, OSError) as e:
+            except Exception as e:
                 shutil.rmtree(out, ignore_errors=True)
-                note = f"no card art ({e})"
+                note = f"no card art ({failure(data_dir, key, e)})"
             ok, msg = results[key]
             results[key] = (ok, f"{msg}; {note}")
             log(f"  card {key}: {note}")
@@ -1566,13 +1588,13 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
             try:
                 found = covers.portraits(game_dir, cache, {skins[k]["cover"] for k in wanted if skins[k].get("cover")},
                                          os.path.join(data_dir, "art", "covers"))
-            except (OSError, ValueError) as e:
-                log(f"  covers: the story portraits couldn't be read ({e})")
+            except Exception as e:
+                log(f"  covers: the story portraits couldn't be read ({failure(data_dir, 'covers', e)})")
             try:
                 idles = covers.idle_frames(game_dir, cache, data_dir, set(body_of.values()),
                                            os.path.join(data_dir, "art", "covers", "idle"), log=log)
-            except (OSError, ValueError) as e:
-                log(f"  covers: the idle frames couldn't be read ({e})")
+            except Exception as e:
+                log(f"  covers: the idle frames couldn't be read ({failure(data_dir, 'covers', e)})")
         for k in wanted:
             s, out = skins[k], os.path.join(built_root, k + COVER)
             try:
@@ -1690,9 +1712,9 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                     json.dump({"format": FORMAT, "kind": "cover", "skins": [k], "identity": s["identity"],
                                "from": " + ".join(made), "files": files}, f, indent=1)
                 note = "cover: " + " + ".join(made)
-            except (covers.CoverError, cards.CardError, OSError, ValueError) as e:
+            except Exception as e:
                 shutil.rmtree(out, ignore_errors=True)
-                note = f"no cover ({e}): it shows its folder's card"
+                note = f"no cover ({failure(data_dir, k, e)}): it shows its folder's card"
             ok, msg = results[k]
             results[k] = (ok, f"{msg}; {note}")
             log(f"  cover {k}: {note}")
@@ -1713,8 +1735,9 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
     named = kept + [dict({"skin": k, "identity": skins[k]["identity"]}, **name_entry(skins[k], k, skins[k]["identity"], text))
                     for k in keys if skins[k]["kind"] in NAME_KINDS and results.get(k, (False,))[0]]
     try:
-        with open(names_path, "w", encoding="utf-8") as f:
+        with open(names_path + ".tmp", "w", encoding="utf-8") as f:
             json.dump({"format": FORMAT, "names": sorted(named, key=lambda e: str(e.get("skin")))}, f, indent=1, ensure_ascii=False)
+        os.replace(names_path + ".tmp", names_path)
     except OSError as e:
         log(f"  names: {e}")
     return results
@@ -1797,8 +1820,8 @@ def _pfps(keys, skins, results, ids, helper_units, boss, game_dir, cache, data_d
     try:
         cached = covers.idle_frames(game_dir, cache, data_dir, {a for a, own in body.values() if a and not own},
                                     os.path.join(data_dir, "art", "covers", "idle"), log=log)
-    except (OSError, ValueError) as e:
-        log(f"  pfps: the idle frames couldn't be read ({e})")
+    except Exception as e:
+        log(f"  pfps: the idle frames couldn't be read ({failure(data_dir, 'pfps', e)})")
     for k in want:
         s, out = skins[k], os.path.join(built_root, k + COVER)
         app, own = body[k]
@@ -1824,9 +1847,9 @@ def _pfps(keys, skins, results, ids, helper_units, boss, game_dir, cache, data_d
                 json.dump({"format": FORMAT, "kind": "cover", "pfp": True, "skins": [k], "identity": s["identity"],
                            "from": f"idle {app}", "files": [name]}, f, indent=1)
             note = f"pfp: idle {app}"
-        except (covers.CoverError, cards.CardError, OSError, ValueError) as e:
+        except Exception as e:
             shutil.rmtree(out, ignore_errors=True)
-            note = f"no pfp ({e}): the game's own"
+            note = f"no pfp ({failure(data_dir, k, e)}): the game's own"
         ok, msg = results[k]
         results[k] = (ok, f"{msg}; {note}")
         log(f"  pfp {k}: {note}")

@@ -12,6 +12,8 @@ Purgatorio, balanced identities, and buffs you set yourself
 - **Greencliff:** green and very thin, every part of him kept, one still drawing for every motion (nothing clips).
 - **Ayin** stands as tall as a sinner, in all five forms.
 - **Roland** (both Black Silence mods): black coins, SP held at -45, his Ruina dice again.
+- **Sturdier:** one skin failing to build never stops the others or the launch, two commands at once
+  wait for each other, and nothing is rebuilt at every launch just to be refused again.
 - **One-line install:** see the app's release page.
 
 # limbus-skins 1.9.0

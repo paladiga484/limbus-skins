@@ -358,6 +358,11 @@ class CacheLeftovers(unittest.TestCase):
     # is held against the size the game's own catalog says it ships with.
     A, B, C, D = ("a" * 32, "1" * 32), ("b" * 32, "2" * 32), ("c" * 32, "3" * 32), ("d" * 32, "4" * 32)
 
+    def setUp(self):                                # whether or not the real game happens to be on
+        p = mock.patch.object(mods, "game_running", return_value=False)
+        p.start()
+        self.addCleanup(p.stop)
+
     def cache(self, root, sizes):
         c = os.path.join(root, "LocalLow", "Unity", "ProjectMoon_LimbusCompany")
         for (folder, h), n in sizes.items():
@@ -3684,3 +3689,126 @@ class ReviewFixes(unittest.TestCase):
 
     def test_fight_names_the_client_reads(self):
         self.assertTrue(all(re.fullmatch(r"[a-z0-9-]{1,60}", k) for k, v in self.build.catalog().items() if v["kind"] == "fight"))
+
+
+class Sturdy(unittest.TestCase):
+    """2026-11-30, friend: "make the code ... vetted and not break down"."""
+
+    def test_two_at_once_wait_for_each_other(self):
+        from limbus_skins.locks import Lock
+        with tempfile.TemporaryDirectory() as tmp:
+            a, b, said = Lock(tmp), Lock(tmp), []
+            self.assertTrue(a.acquire(log=said.append))
+            self.assertTrue(a.acquire(log=said.append))             # ours already
+            self.assertFalse(b.acquire(log=said.append, timeout=0.1, every=0.02))
+            self.assertEqual(len(said), 1)
+            a.release()
+            self.assertTrue(b.acquire(log=said.append, timeout=0.1))
+            b.release()
+            self.assertEqual(len(said), 1)
+
+    def test_a_command_frees_the_lock_however_it_ends(self):
+        from limbus_skins.locks import Lock
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {"XDG_CONFIG_HOME": tmp, "XDG_DATA_HOME": tmp, "APPDATA": tmp, "LOCALAPPDATA": tmp,
+                   "LIMBUS_GAME": os.path.join(tmp, "nowhere"), "LIMBUS_CACHE": os.path.join(tmp, "nowhere")}
+            with mock.patch.dict(os.environ, env), mock.patch("sys.stdout"), mock.patch("sys.stderr"):
+                with self.assertRaises(SystemExit):
+                    cli.main(["build", "all"])
+                self.assertTrue(Lock(os.path.join(tmp, "limbus-skins")).acquire(timeout=0))
+
+    def test_the_game_is_its_exe_not_its_name(self):
+        for words in ([b"Z:\\home\\x\\Limbus Company\\LimbusCompany.exe"], [b"LimbusCompany.exe"],
+                      [b"/x/proton", b"waitforexitandrun", b"/x/Limbus Company/LimbusCompany.exe"],
+                      [b"C:\\Program Files (x86)\\Steam\\LimbusCompany.exe", b"-a"]):
+            self.assertTrue(mods.runs_game(b"\0".join(words) + b"\0"), words)
+        for words in ([b"grep", b"LimbusCompany.exe"], [b"sh", b"-c", b"ls /x/LimbusCompany.exe"], [b""],
+                      [b"pgrep", b"-f", b"LimbusCompany[.]exe"], [b"vim", b"/x/LimbusCompany.exe.txt"]):
+            self.assertFalse(mods.runs_game(b"\0".join(words) + b"\0"), words)
+
+    def test_unreadable_settings_are_kept_aside(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            os.makedirs(os.path.join(tmp, "limbus-skins"))
+            path = os.path.join(tmp, "limbus-skins", "state.json")
+            with mock.patch.dict(os.environ, {"XDG_CONFIG_HOME": tmp, "XDG_DATA_HOME": tmp, "APPDATA": tmp, "LOCALAPPDATA": tmp}), \
+                    mock.patch("sys.stderr"):
+                for text in ('{"on": ["aha', "[]"):
+                    with open(path, "w") as f:
+                        f.write(text)
+                    self.assertEqual(cli._state()[0], {"on": [], "boss": []})
+                    with open(path + ".bad") as f:
+                        self.assertEqual(f.read(), text)
+                with open(path, "w") as f:
+                    f.write('{"on": "ahab", "boss": ["kira", 3]}')
+                self.assertEqual(cli._state()[0], {"on": [], "boss": ["kira"]})
+
+    def test_what_was_refused_is_not_rebuilt_at_every_launch(self):
+        from limbus_skins.build import FORMAT, broken_setting, buffs_key
+        sk = {"kira": {"identity": 10814, "kind": "helper"}, "niko": {"identity": 10101, "kind": "helper"}}
+        with tempfile.TemporaryDirectory() as tmp:
+            cache, h = os.path.join(tmp, "cache"), os.path.join(tmp, "data", "built", "helpers")
+            os.makedirs(os.path.join(cache, "a", "b"))
+            os.makedirs(h)
+            man = {"format": FORMAT, "files": ["a/b"], "skins": ["kira"], "skills": [], "buffs": buffs_key(broken_setting())}
+
+            def need(keys, **more):
+                with open(os.path.join(h, "manifest.json"), "w") as f:
+                    json.dump(dict(man, **more), f)
+                return sorted(cli._need_build(keys, sk, os.path.join(tmp, "data"), cache))
+            self.assertEqual(need(["kira", "niko"]), ["kira", "niko"])          # never tried: built
+            self.assertEqual(need(["kira", "niko"], failed=["niko"]), [])       # tried and refused: left
+            self.assertEqual(need(["kira"], failed=["niko"]), [])               # ...and turned off since
+            self.assertEqual(need(["niko"], failed=["niko"]), ["niko"])         # kira off: it must leave the file
+            self.assertEqual(need(["kira", "niko"], failed=["niko"], format=0), ["kira", "niko"])
+
+    def test_building_some_keeps_the_others_in_the_shared_file(self):
+        sk = {"kira": {"identity": 10814, "kind": "helper"}, "niko": {"identity": 10101, "kind": "helper"},
+              "ahab": {"identity": 10808, "kind": "tint"}}
+        st = {"on": ["kira", "niko", "ahab"], "boss": []}
+        self.assertEqual(cli.with_shared(["kira"], st, sk), ["kira", "niko"])
+        self.assertEqual(cli.with_shared(["ahab"], st, sk), ["ahab"])
+
+    def test_a_build_that_stops_plays_with_the_last_good_one(self):
+        from limbus_skins import build
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(build, "build", side_effect=struct.error("torn")), \
+                mock.patch("sys.stderr", new_callable=io.StringIO) as err:
+            with self.assertRaises(SystemExit):
+                cli.build_for_session(["x"], "g", "c", tmp, set())
+            os.makedirs(os.path.join(tmp, "built", "helpers"))
+            with open(os.path.join(tmp, "built", "helpers", "manifest.json"), "w") as f:
+                json.dump({"format": build.FORMAT}, f)
+            cli.build_for_session(["x"], "g", "c", tmp, set())
+            self.assertIn("torn", err.getvalue())
+            with open(os.path.join(tmp, "build-errors.log")) as f:
+                self.assertIn("struct.error: torn", f.read())
+
+    def test_a_new_build_never_writes_into_the_file_a_session_links_to(self):
+        from limbus_skins import build
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = os.path.join(tmp, "cache")
+            os.makedirs(os.path.join(cache, "a", "b"))
+            stock = os.path.join(cache, "a", "b", "__data")
+            with open(stock, "wb") as f:
+                f.write(fake_bundle())
+            out, live = os.path.join(tmp, "out"), os.path.join(tmp, "live")
+            build._write(out, cache, stock, fake_bundle(b"\x03" * 500))
+            os.link(os.path.join(out, "files", "a", "b", "__data"), live)
+            with open(live, "rb") as f:
+                was = f.read()
+            build._write(out, cache, stock, fake_bundle(b"\x04" * 500))
+            with open(live, "rb") as f:
+                self.assertEqual(f.read(), was)
+
+    def test_a_picture_of_the_same_size_replaces_a_newer_one(self):
+        from limbus_skins import client
+        with tempfile.TemporaryDirectory() as tmp:
+            a, b, out = (os.path.join(tmp, n) for n in ("a", "b", "out"))
+            for p, body, t in ((a, b"newer", 2000), (b, b"older", 1000)):
+                with open(p, "wb") as f:
+                    f.write(body)
+                os.utime(p, (t, t))
+            client._sync(out, {"x.pic": a})
+            os.makedirs(os.path.join(out, "sub"))                   # a folder of someone else's: left
+            client._sync(out, {"x.pic": b})
+            with open(os.path.join(out, "x.pic"), "rb") as f:
+                self.assertEqual(f.read(), b"older")

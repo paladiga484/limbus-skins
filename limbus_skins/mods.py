@@ -19,6 +19,8 @@ import subprocess
 import sys
 import time
 
+from .locks import Lock
+
 WINDOWS = sys.platform == "win32"
 EXE = "LimbusCompany.exe"
 
@@ -40,10 +42,24 @@ def game_running():
             continue
         try:
             with open(f"/proc/{pid}/cmdline", "rb") as f:
-                if EXE.encode() in f.read():
+                if runs_game(f.read()):
                     return True
         except OSError:
             continue
+    return False
+
+
+def runs_game(cmdline):
+    """Is this /proc command line the game, or what is starting it (Steam's reaper, Proton)? One of
+    its words is a path that ends in the game's exe - a search for the name, or a script that
+    mentions it, is not the game."""
+    words = cmdline.split(b"\0")
+    if words[0] == EXE.encode():
+        return True
+    for word in words:
+        head, sep, tail = word.replace(b"\\", b"/").rpartition(b"/")
+        if sep and tail == EXE.encode() and b" " not in head.split(b"/")[0] and b"\n" not in word:
+            return True
     return False
 
 
@@ -259,9 +275,18 @@ class Session:
         while not game_running():
             if time.time() - t > appear_timeout:
                 log("the game never started - restoring now")
-                return self.restore(log=log)
+                return self._restore_alone(log)
             time.sleep(3)
         while game_running():
             time.sleep(3)
         time.sleep(3)
-        return self.restore(log=log)
+        return self._restore_alone(log)
+
+    def _restore_alone(self, log):
+        """restore, after any other limbus-skins has finished."""
+        lock = Lock(self.data)
+        lock.acquire(log)
+        try:
+            return self.restore(log=log)
+        finally:
+            lock.release()

@@ -488,15 +488,20 @@ def story_voices(data_dir):
 
 def _sync(folder, wanted):
     """folder holds exactly the files wanted ({name: source}): linked where it can be, else
-    copied; a file already there and as new as its source is left alone."""
+    copied; a file already its source (or a copy of it: its size and time) is left alone."""
     os.makedirs(folder, exist_ok=True)
     for f in os.listdir(folder):
-        if f not in wanted:
-            os.remove(os.path.join(folder, f))
+        p = os.path.join(folder, f)
+        if f not in wanted and (os.path.islink(p) or not os.path.isdir(p)):
+            os.remove(p)
     for f, src in wanted.items():
         dst = os.path.join(folder, f)
-        if os.path.isfile(dst) and os.path.getsize(dst) == os.path.getsize(src) and os.path.getmtime(dst) >= os.path.getmtime(src):
-            continue
+        try:
+            a, b = os.stat(dst), os.stat(src)
+            if os.path.samestat(a, b) or (a.st_size == b.st_size and abs(a.st_mtime - b.st_mtime) < 0.01):
+                continue
+        except FileNotFoundError:
+            pass
         tmp = dst + ".tmp"
         try:
             os.link(src, tmp)

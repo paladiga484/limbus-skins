@@ -51,6 +51,7 @@ import sys
 import unicodedata
 
 from . import __version__, paths
+from .locks import Lock
 
 NOTICE = """\
 limbus-skins is for private servers only. Helper skins change identities' skills, and
@@ -64,10 +65,21 @@ def _state():
     try:
         with open(os.path.join(cfg, "state.json"), encoding="utf-8") as f:
             st = json.load(f)
-    except (OSError, ValueError):
+        if not isinstance(st, dict):
+            raise ValueError("not a list of settings")
+    except FileNotFoundError:
         st = {}
-    st.setdefault("on", [])
-    st.setdefault("boss", [])
+    except (OSError, ValueError) as e:                   # unreadable: kept aside, never just written over
+        path = os.path.join(cfg, "state.json")
+        try:
+            os.replace(path, path + ".bad")
+            print(f"limbus-skins: {path} can't be read ({e}) - kept as state.json.bad, starting afresh", file=sys.stderr)
+        except OSError:
+            raise SystemExit(f"limbus-skins: {path} can't be read ({e})") from None
+        st = {}
+    for k in ("on", "boss"):
+        got = st.get(k)
+        st[k] = [x for x in got if isinstance(x, str)] if isinstance(got, list) else []
     return st, cfg, data
 
 
@@ -237,12 +249,14 @@ def _need_build(keys, skins, data_dir, cache, boss=()):
     try:
         with open(os.path.join(root, "helpers", "manifest.json"), encoding="utf-8") as f:
             man = json.load(f)
-        helper_built, boss_built = set(man["skins"]), set(man.get("skills", []))
+        # what was refused when it was built counts as built: it would only be refused again
+        failed = {k for k in man.get("failed") or [] if isinstance(k, str)}
+        helper_built, boss_built = set(man["skins"]) | failed, set(man.get("skills", [])) | failed
         from .build import broken_setting, buffs_key
         if man.get("buffs", "unset") != buffs_key(broken_setting()):
-            helper_built = set()                            # the buffs changed: the shared file rebuilds
+            helper_built, failed = set(), set()             # the buffs changed: the shared file rebuilds
     except (OSError, ValueError, KeyError):
-        helper_built, boss_built = set(), set()
+        helper_built, boss_built, failed = set(), set(), set()
     want_helpers = {k for k in keys if shares_static(skins[k])}
     from .build import skill_edits
     want_boss = skill_edits(keys, skins, boss)
@@ -267,7 +281,9 @@ def _need_build(keys, skins, data_dir, cache, boss=()):
                 break
     # helpers and skill edits share one file, swapped in whenever any of them is on: rebuild it
     # unless it holds exactly what is on now (a dropped helper or boss choice must leave it too)
-    if (want_helpers or want_boss) and (helper_built != want_helpers or boss_built != want_boss):
+    if (want_helpers or want_boss) and (helper_built - failed != want_helpers - failed
+                                        or boss_built - failed != want_boss - failed
+                                        or not want_helpers <= helper_built or not want_boss <= boss_built):
         out += [k for k in want_boss | want_helpers if k not in out]
     if any(shares_static(skins[k]) or k in want_boss for k in out):   # the static bundle rebuilds as one set
         out += [k for k in want_helpers | want_boss if k not in out]
@@ -344,7 +360,54 @@ def buffs_cmd(args, skins):
     return 0
 
 
+def with_shared(keys, st, skins):
+    """keys, and - when any of them is in the shared static-data file - everything on that is in it
+    too: that file is written whole, so a build of some of them alone would drop the others."""
+    from .build import boss_form, shares_static, skill_edits
+    boss = set(st["boss"])
+
+    def shared(ks):
+        edits = skill_edits(ks, skins, boss)
+        return [k for k in ks if shares_static(skins[k]) or boss_form(k, skins[k], boss) or k in edits]
+    return keys + [k for k in shared(st["on"]) if k not in keys] if shared(keys) else keys
+
+
+def build_for_session(stale, g, c, data, boss):
+    """Build what a launch needs. A build that stops altogether doesn't stop the launch while the
+    shared file's last good build is there to play with; without one, it ends in a message."""
+    from . import build as b
+    try:
+        res = b.build(stale, g, c, data, boss=boss)
+    except Exception as e:
+        why = b.failure(data, "build", e)
+        try:
+            with open(os.path.join(data, "built", "helpers", "manifest.json"), encoding="utf-8") as f:
+                whole = json.load(f).get("format") == b.FORMAT
+        except (OSError, ValueError, AttributeError):
+            whole = False
+        log = os.path.join(data, "build-errors.log")
+        if not whole:
+            raise SystemExit(f"limbus-skins: the build stopped ({why}) - details in {log}") from e
+        print(f"warning: the build stopped ({why}) - playing with what was built before; details in {log}", file=sys.stderr)
+        return
+    bad = [k for k, (ok, _) in res.items() if not ok]
+    if bad:
+        print(f"warning: not built, so not in this session: {', '.join(bad)}", file=sys.stderr)
+
+
+LOCKED = ("build", "audit", "apply", "run", "restore", "preview", "sheet", "card")     # one at a time (locks.Lock)
+
+
 def main(argv=None):
+    held = []                                       # the lock, once a command takes it
+    try:
+        return _main(argv, held)
+    finally:
+        for lock in held:
+            lock.release()
+
+
+def _main(argv, held):
     argv = list(sys.argv[1:] if argv is None else argv)
     cmd, args = (argv[0], argv[1:]) if argv else ("status", [])
 
@@ -366,6 +429,10 @@ def main(argv=None):
     from .build import boss_form, build, built_dirs, catalog, character, shares_static
     from .mods import ModError, Session, game_running
     st, _, data = _state()
+    if cmd in LOCKED:
+        lock = Lock(data)
+        held.append(lock)
+        lock.acquire()
     _heal(data)
     allskins = catalog()
     write_locks(data, allskins)
@@ -548,6 +615,9 @@ def main(argv=None):
             raise SystemExit("nothing to build - turn some skins on first")
         if sess.active():
             raise SystemExit("a modded session is live - `limbus-skins restore` first (with the game closed)")
+        if game_running():                  # it reads these very files, and a build needs the memory
+            raise SystemExit("Limbus is running - close it first")
+        keys = with_shared(keys, st, skins)
         res = build(keys, g, c, data, boss=set(st["boss"]))
         bad = [k for k, (ok, _) in res.items() if not ok]
         print(f"built {len(res) - len(bad)} of {len(res)}" + (f"; failed: {', '.join(bad)}" if bad else ""))
@@ -695,7 +765,7 @@ def main(argv=None):
         stale = _need_build(st["on"], skins, data, c, set(st["boss"]))
         if stale:
             print(f"building {len(stale)} skin(s) for this game version...")
-            build(stale, g, c, data, boss=set(st["boss"]))
+            build_for_session(stale, g, c, data, set(st["boss"]))
         try:
             done = sess.apply(built_dirs(data, st["on"], set(st["boss"])), clients)
         except ModError as e:
@@ -717,6 +787,8 @@ def main(argv=None):
                 except OSError as e:
                     sess.restore()
                     raise SystemExit(f"could not start {args[0]}: {e}")
+            for lock in held:               # others may work while the game is on; the watch takes its own
+                lock.release()
             sess.watch()
         finally:
             for d in clients:
