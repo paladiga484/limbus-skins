@@ -9156,46 +9156,6 @@
      "when": "half",
      "unit": 98812,
      "scene": "BR_SILENCE"
-    },
-    {
-     "when": "enter",
-     "unit": 98810,
-     "voice": "argalia-greet"
-    },
-    {
-     "when": "half",
-     "unit": 98810,
-     "voice": "argalia-laugh"
-    },
-    {
-     "when": "one",
-     "unit": 98810,
-     "voice": "roland-wantout"
-    },
-    {
-     "when": "enter",
-     "unit": 98812,
-     "voice": "roland-poem"
-    },
-    {
-     "when": "half",
-     "unit": 98812,
-     "voice": "roland-thatisthat"
-    },
-    {
-     "when": "one",
-     "unit": 98812,
-     "voice": "roland-dreary"
-    },
-    {
-     "when": "enter",
-     "unit": 98811,
-     "voice": "roland-wife"
-    },
-    {
-     "when": "one",
-     "unit": 98811,
-     "voice": "roland-argalia"
     }
    ]
   },

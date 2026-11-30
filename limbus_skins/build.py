@@ -18,7 +18,7 @@ from . import art, audit, bundle, cards, covers, game, helpers, lortext, ownbody
 FORMS = ".forms"  # built/<skin>.forms: another body a skin turns into, swapped in apart from it
 CARD = ".card"    # built/<skin>.card: the identity's card pictures, when they aren't in its body's file
 COVER = ".cover"  # built/<ally>.cover: an identity of our own's own card pictures (covers.py), not swapped in
-FORMAT = 76      # bump when built skins change shape: older builds are rebuilt on apply
+FORMAT = 78      # bump when built skins change shape: older builds are rebuilt on apply
 
 
 def _no_repeats(pairs):
