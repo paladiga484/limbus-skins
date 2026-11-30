@@ -6777,7 +6777,7 @@
    "identity": 10152,
    "base": 10115,
    "folder": 10101,
-   "becomes": "Yi Sang as Roland, the Black Silence (Zhu Mo's second Roland: the mod's body and its own moves), with the Black Silence's skill icons, black coins and SP held at -45",
+   "becomes": "Yi Sang as Roland, the Black Silence (Zhu Mo's second Roland: the mod's body and its own moves), far past the game's own numbers: seven times the HP, nearly nothing hurts or staggers him, every slot a unit can hold, Unlock III and Furioso from the first turn, +20 power and +8 on every coin; the Black Silence's skill icons and black coins, his SP his own",
    "tested": false,
    "title": "Black Silence Elite Redux V2 - Yi Sang (mod by zhumo)",
    "name": "Roland",
@@ -6795,8 +6795,61 @@
    },
    "credit": "Roland Skin Mod 290, zhumo",
    "black_coins": true,
-   "fixed_sp": -45,
-   "own_skills": true
+   "own_skills": true,
+   "buffs": {
+    "balance": false,
+    "hp": 7.0,
+    "speed": 6,
+    "power": 20,
+    "coin": 8,
+    "resist": 0.25,
+    "stagger": "none"
+   },
+   "record": {
+    "initBuffList": [
+     {
+      "level": 1,
+      "list": [
+       {
+        "buff": "BlessingOfIndexPrescriptAlly",
+        "stack": 9
+       },
+       {
+        "buff": "UnlockBuffAlly_3",
+        "stack": 1
+       },
+       {
+        "buff": "StackYisangSpecialSkill",
+        "stack": 9
+       },
+       {
+        "buff": "RyoshuParrySoji",
+        "stack": 1
+       },
+       {
+        "buff": "RyoshuParrySojiTwo",
+        "stack": 1
+       },
+       {
+        "buff": "RyoshuParrySojiThree",
+        "stack": 1
+       },
+       {
+        "buff": "RyoshuSlotPlusA1C9",
+        "stack": 1
+       },
+       {
+        "buff": "RyoshuStartA1C9P2",
+        "stack": 1
+       },
+       {
+        "buff": "Ryoshu_IndexFightBuff",
+        "stack": 1
+       }
+      ]
+     }
+    ]
+   }
   },
   "faust-bari": {
    "identity": 10251,

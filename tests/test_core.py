@@ -1408,6 +1408,25 @@ class BossSkills(unittest.TestCase):
         self.h.break_records(per, {10799}, set(), dict(self.h.BUFFS, per={10799: {"hp": 3}}))
         self.assertEqual(per["personality"][0]["hp"]["defaultStat"], 30)   # its own buffs over everyone's
 
+    def test_an_identitys_own_buffs_ship_with_it_and_the_players_go_over_them(self):
+        from limbus_skins import buffs, build
+        saved = {"hp": 2.0, "per": {10152: {"hp": 1.0}, 10799: {"speed": 3}}}
+        with mock.patch.object(buffs, "load", return_value=saved):
+            b = build.broken_setting()
+        self.assertEqual(b["hp"], 2.0)                          # everyone else's: the player's
+        self.assertEqual(b["per"][10152]["hp"], 1.0)            # one the player set on him: the player's
+        self.assertEqual(b["per"][10152]["power"], 20)          # the rest: as he ships
+        self.assertEqual(b["per"][10799], {"speed": 3})
+        skill = {"id": 1015203, "skillData": [{"defaultValue": 5, "coinList": [{"operatorType": "ADD", "scale": 4}] * 4}]}
+        skill = json.loads(json.dumps(skill))
+        self.h.break_skill(skill, dict(b, **b["per"][10152]))
+        self.assertEqual(skill["skillData"][0]["defaultValue"], 25)
+        self.assertEqual([c["scale"] for c in skill["skillData"][0]["coinList"]], [12] * 4)
+
+    def test_rolands_second_version_keeps_his_own_sp(self):
+        from limbus_skins import build
+        self.assertNotIn("fixed_sp", build.catalog()["black-silence-elite-redux-v2"])
+
     def test_moved_coins_keep_the_hosts_animation_cues(self):
         self.skills[2]["skillData"][0]["coinList"] = [{"scale": 1, "actionIndex": 1, "color": "x", "grade": 2},
                                                       {"scale": 1, "actionIndex": 2}, {"scale": 1}]

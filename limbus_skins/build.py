@@ -52,14 +52,20 @@ def catalog():
 
 
 def broken_setting():
-    """The balance-and-buffs pass's settings: the player's buffs (buffs.py, over helpers.BUFFS);
+    """The balance-and-buffs pass's settings: the player's buffs (buffs.py, over helpers.BUFFS), over
+    the ones an identity ships with (skins.json "buffs": the same keys, for that identity alone);
     skins.json "broken": false turns the whole pass off (None)."""
     from . import buffs
     with resources.files("limbus_skins").joinpath("data/skins.json").open(encoding="utf-8") as f:
-        want = json.load(f).get("broken", True)
-    if want is False:
+        data = json.load(f)
+    if data.get("broken", True) is False:
         return None
-    return buffs.effective()
+    b = buffs.effective()
+    per = {int(e["identity"]): helpers.buffs_valid(e["buffs"])
+           for e in (data.get("identities") or {}).values() if e.get("buffs")}
+    for i, mine in (b.get("per") or {}).items():
+        per[i] = dict(per.get(i, {}), **mine)
+    return dict(b, per=per) if per else b
 
 
 def buffs_key(b):
