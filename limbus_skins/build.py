@@ -18,7 +18,7 @@ from . import art, audit, bundle, cards, covers, game, helpers, lortext, ownbody
 FORMS = ".forms"  # built/<skin>.forms: another body a skin turns into, swapped in apart from it
 CARD = ".card"    # built/<skin>.card: the identity's card pictures, when they aren't in its body's file
 COVER = ".cover"  # built/<ally>.cover: an identity of our own's own card pictures (covers.py), not swapped in
-FORMAT = 80      # bump when built skins change shape: older builds are rebuilt on apply
+FORMAT = 81      # bump when built skins change shape: older builds are rebuilt on apply
 
 
 def _no_repeats(pairs):
@@ -275,6 +275,17 @@ def stage_nodes(spec, fights):
         for st in c.get("stages") or []:
             if st["fight"] in fights:
                 out.setdefault(st["fight"], []).append(int(st["node"]))
+    return out
+
+
+def stage_music(spec, fights):
+    """{node: its own song} for the Purgatorio stages that play one (a stage's "music": {"file",
+    "title", "by"}); the others play their fight's."""
+    out = {}
+    for c in spec.get("cantos") or []:
+        for st in c.get("stages") or []:
+            if st["fight"] in fights and isinstance(st.get("music"), dict) and st["music"].get("file"):
+                out[str(int(st["node"]))] = dict(st["music"])
     return out
 
 
@@ -1500,7 +1511,8 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
             with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as f:
                 json.dump({"format": FORMAT, "kind": "stages", "skins": [key], "scenes": scenes_,
                            "texts": [list(t) for t in texts_],
-                           "stages": stage_nodes(s["purgatorio"], fights_)}, f, indent=1)
+                           "stages": stage_nodes(s["purgatorio"], fights_),
+                           "music": stage_music(s["purgatorio"], fights_)}, f, indent=1)
             notes_ = [f"{len(scenes_)} scenes"] + ([f"no story written yet for {', '.join(missing_)}"] if missing_ else [])
             results[key] = (True, "; ".join([m for m in [msg] if m] + notes_))
         except (OSError, ValueError, KeyError) as e:

@@ -156,12 +156,16 @@ def fight_music(data_dir, live):
     or None when it has none (or that file isn't here)."""
     out = []
     story_stages = {}                               # fight -> its Purgatorio stage: the same song there
+    own = {}                                        # a stage with a song of its own: node -> its file
     for man in sorted(glob.glob(os.path.join(data_dir, "built", "*", "manifest.json"))):
         m = _json(man)
         if m.get("kind") == "stages" and set(m.get("skins") or []) & live and isinstance(m.get("stages"), dict):
             for f, n in m["stages"].items():      # a node, or the nodes of a fight split over stages
                 nodes = [n] if isinstance(n, int) else n if isinstance(n, list) else []
                 story_stages.setdefault(f, []).extend(x for x in nodes if isinstance(x, int) and 0 < x < 10 ** 9)
+            for n, mus in (m.get("music") or {}).items() if isinstance(m.get("music"), dict) else []:
+                if str(n).isdigit() and isinstance(mus, dict) and isinstance(mus.get("file"), str) and MUSIC.fullmatch(mus["file"]):
+                    own[int(n)] = mus["file"]
     for man in sorted(glob.glob(os.path.join(data_dir, "built", "*", "manifest.json"))):
         m = _json(man)
         mus = m.get("music")
@@ -183,7 +187,31 @@ def fight_music(data_dir, live):
         out.append((req, dungeon, name, path, second))
         fight = os.path.basename(os.path.dirname(man))
         for node in story_stages.get(fight, []):
-            out.append(("EnterStageBattle", node, name, path, second))
+            mine = own.get(node)
+            if mine and os.path.isfile(os.path.join(data_dir, "music", mine)):
+                out.append(("EnterStageBattle", node, mine, os.path.join(data_dir, "music", mine), None))
+            else:
+                out.append(("EnterStageBattle", node, name, path, second))
+    return out
+
+
+def song_names(data_dir, live):
+    """{song file: (title, by)} for the songs the fights in live play that skins.json names."""
+    out = {}
+    for man in sorted(glob.glob(os.path.join(data_dir, "built", "*", "manifest.json"))):
+        m = _json(man)
+        if not set(m.get("skins") or []) & live:
+            continue
+        found = [m.get("music")] if m.get("kind") == "fight" else \
+            list((m.get("music") or {}).values()) if m.get("kind") == "stages" and isinstance(m.get("music"), dict) else []
+        for mus in found:
+            if isinstance(mus, dict) and isinstance(mus.get("file"), str) and MUSIC.fullmatch(mus["file"]) \
+                    and isinstance(mus.get("title"), str) and 0 < len(mus["title"]) <= 80:
+                by = mus.get("by") if isinstance(mus.get("by"), str) and len(mus["by"]) <= 120 else ""
+                out[mus["file"]] = (mus["title"], by)
+                sec = mus.get("second")
+                if isinstance(sec, dict) and isinstance(sec.get("file"), str) and MUSIC.fullmatch(sec["file"]):
+                    out.setdefault(sec["file"], (mus["title"], by))
     return out
 
 
@@ -646,6 +674,12 @@ def configure(folder, data_dir, on=True):
              "".join(f"{r}\t{d}\tmusic\\{n}" + (f"\tmusic\\{s2[0]}\t{s2[2]}" if s2 else "") + "\n" for r, d, n, _, s2 in music))
     tracks = {n: p for _, _, n, p, _ in music}
     tracks.update({s2[0]: s2[1] for *_, s2 in music if s2})
+    if on:                                          # each named song's card, shown as its fight opens
+        from . import songs
+        for n, (title, by) in song_names(data_dir, live).items():
+            if n in tracks:
+                stem = os.path.splitext(n)[0]
+                tracks[stem + ".pic"] = songs.write(os.path.join(data_dir, "built", "songs", stem + ".pic"), title, by)
     _sync(os.path.join(folder, "music"), tracks)
     story = fight_stories(data_dir, live) if on else []
     _replace(os.path.join(folder, "story.txt"), "".join(f"{w}\t{u}\t" + (n if n == "-" or n[:1] == "@" else f"story\\{n}") + f"\t{f}\n"

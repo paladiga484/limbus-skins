@@ -7637,7 +7637,9 @@
     "second": {
      "file": "twilight-2.ogg",
      "at": 182000
-    }
+    },
+    "title": "Was it worth it?",
+    "by": "GreenBerry"
    },
    "enemy_names": {
     "98801": "Big Bird",
@@ -8487,7 +8489,9 @@
     "second": {
      "file": "twilight-2.ogg",
      "at": 182000
-    }
+    },
+    "title": "Was it worth it?",
+    "by": "GreenBerry"
    },
    "enemy_names": {
     "98805": "Nothing There",
@@ -9134,7 +9138,9 @@
    "music": {
     "request": "EnterExpDungeon",
     "dungeon": 15,
-    "file": "blue-2.ogg"
+    "file": "gone-angels.ogg",
+    "title": "Gone Angels",
+    "by": "Mili - Library of Ruina"
    },
    "story": [
     {
@@ -10132,7 +10138,9 @@
     "second": {
      "file": "twilight-2.ogg",
      "at": 182000
-    }
+    },
+    "title": "Was it worth it?",
+    "by": "GreenBerry"
    }
   }
  },
@@ -10271,7 +10279,12 @@
         "exit": "PG204B",
         "title": "The Blue Reverberation",
         "place": "Floor of General Works",
-        "desc": "The conductor came for the Library's Light, and for the man still wearing those gloves."
+        "desc": "The conductor came for the Library's Light, and for the man still wearing those gloves.",
+        "music": {
+         "file": "argalia-reverberation.ogg",
+         "title": "The Reverberation Ensemble - Argalia",
+         "by": "Library of Ruina"
+        }
        },
        {
         "fight": "blue-reverberation",
@@ -10283,7 +10296,12 @@
         "exit": "PG204D",
         "title": "The Black Silence",
         "place": "Library Entrance",
-        "desc": "The Light is reclaimed. Now the servant asks for his own fair price."
+        "desc": "The Light is reclaimed. Now the servant asks for his own fair price.",
+        "music": {
+         "file": "gone-angels.ogg",
+         "title": "Gone Angels",
+         "by": "Mili - Library of Ruina"
+        }
        },
        {
         "fight": "blue-reverberation",
@@ -10295,7 +10313,12 @@
         "exit": "PG204F",
         "title": "The Third Encounter",
         "place": "Floor of General Works",
-        "desc": "The Ensemble returns in new forms, and asks to conduct the finale."
+        "desc": "The Ensemble returns in new forms, and asks to conduct the finale.",
+        "music": {
+         "file": "blue-distorted.ogg",
+         "title": "The Blue Reverberation - Distorted",
+         "by": "Library of Ruina"
+        }
        }
       ]
      },
