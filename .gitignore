@@ -7,3 +7,10 @@ dist/
 
 # Library of Ruina page text (names, dice, flavour): built into the wheel and packages, never in git
 limbus_skins/data/lor/book.json
+
+# Purgatorio's stories (Library of Ruina's own lines), their pictures and voices: built into the wheel
+# and packages at release (limbus-ps release.sh), never in git
+limbus_skins/data/stories/
+limbus_skins/data/standings/
+limbus_skins/data/backgrounds/
+limbus_skins/data/voices/

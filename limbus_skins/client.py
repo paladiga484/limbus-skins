@@ -443,6 +443,21 @@ def covers(data_dir, ids, live=frozenset()):
     return out
 
 
+VOICE = re.compile(r"story_[A-Za-z0-9_-]{1,40}_[A-Za-z0-9_.-]{1,60}\.(ogg|mp3|wav)")
+
+
+def story_voices(data_dir):
+    """{file: path} of the recorded lines our stories play (story_<scenario>_<voice>.ogg): this
+    machine's <data dir>/voices/story/, over the ones limbus-skins ships (data/voices/story/)."""
+    from importlib import resources
+    out = {}
+    shipped = resources.files("limbus_skins").joinpath("data", "voices", "story")
+    for where in ([str(shipped)] if shipped.is_dir() else []) + [os.path.join(data_dir, "voices", "story")]:
+        if os.path.isdir(where):
+            out.update({f: os.path.join(where, f) for f in os.listdir(where) if VOICE.fullmatch(f)})
+    return out
+
+
 def _sync(folder, wanted):
     """folder holds exactly the files wanted ({name: source}): linked where it can be, else
     copied; a file already there and as new as its source is left alone."""
@@ -651,6 +666,7 @@ def configure(folder, data_dir, on=True):
     _replace(os.path.join(folder, "standings.txt"),         # code, picture, name, title, name tag, bottom, head x, head y, scale
              "".join(f"{c}\tstandings\\{f}\t{a[0]}\t{a[1]}\t{a[2]}\t{a[3]:g}\t{a[4]:g}\t{a[5]:g}\t{a[6]:g}\t{a[7]}\n"
                      for c, f, _, a in standing))
+    _sync(os.path.join(folder, "voices", "story"), story_voices(data_dir) if on else {})
     scenes, words_ = stage_scenes(data_dir, live) if on else ({}, [])
     _sync(os.path.join(folder, "stories"), scenes)
     _replace(os.path.join(folder, "stagetext.txt"), "".join("\t".join(t) + "\n" for t in words_))

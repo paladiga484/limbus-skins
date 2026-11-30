@@ -18,7 +18,7 @@ from . import art, audit, bundle, cards, covers, game, helpers, lortext, ownbody
 FORMS = ".forms"  # built/<skin>.forms: another body a skin turns into, swapped in apart from it
 CARD = ".card"    # built/<skin>.card: the identity's card pictures, when they aren't in its body's file
 COVER = ".cover"  # built/<ally>.cover: an identity of our own's own card pictures (covers.py), not swapped in
-FORMAT = 74      # bump when built skins change shape: older builds are rebuilt on apply
+FORMAT = 75      # bump when built skins change shape: older builds are rebuilt on apply
 
 
 def _no_repeats(pairs):
@@ -335,7 +335,7 @@ def build_standings(spec, data_dir, out, log=print):
     os.makedirs(out, exist_ok=True)
     done, missing = [], []
     for code, c in sorted(spec.items()):
-        src = os.path.join(data_dir, "standings", "src", c["file"])
+        src = story_asset(data_dir, "standings", "src", c["file"])
         if not os.path.isfile(src):
             missing.append(code)
             continue
@@ -357,6 +357,18 @@ def build_standings(spec, data_dir, out, log=print):
     return done, missing
 
 
+def story_asset(data_dir, *parts):
+    """A story asset (a story's folder, a standing or background picture): this machine's own
+    (data_dir/...), else the copy limbus-skins ships (data/..., put there at release: never in git),
+    else the path it would have here (so a missing one is reported as missing)."""
+    mine = os.path.join(data_dir, *parts)
+    if os.path.exists(mine):
+        return mine
+    parts_ = [p for p in parts if p != "src"]
+    shipped = resources.files("limbus_skins").joinpath("data", *parts_)
+    return str(shipped) if shipped.is_file() or shipped.is_dir() else mine
+
+
 def backgrounds_spec():
     """skins.json "backgrounds": {name: {"scenes": [scenario id prefixes], "map": {the game's background
     a script names: our picture}, "default": our picture}} - while one of those scenes plays, the
@@ -376,7 +388,7 @@ def build_backgrounds(spec, data_dir, out):
         for game_name, file in pairs:
             if not (game_name == "*" or re.fullmatch(r"[A-Za-z0-9_. -]{1,80}", game_name)) or not re.fullmatch(r"[A-Za-z0-9_-]{1,60}\.png", file):
                 raise ValueError(f"background {name}: {game_name!r} -> {file!r} isn't one")
-            src = os.path.join(data_dir, "backgrounds", "src", file)
+            src = story_asset(data_dir, "backgrounds", "src", file)
             if not os.path.isfile(src):
                 missing.append(file)
                 continue
@@ -455,7 +467,7 @@ def story_pictures(s, out):
             if when not in STORY_WHEN or not isinstance(unit, int) or (unit > 0) != (when in ("half", "one")) \
                     or not isinstance(sid, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,40}", sid):
                 raise ValueError(f"story line {line} isn't one (when, unit for half/one, scene id)")
-            src = os.path.join(os.path.dirname(os.path.dirname(out)), "stories", sid)
+            src = story_asset(os.path.dirname(os.path.dirname(out)), "stories", sid)
             if not all(os.path.isfile(os.path.join(src, f)) for f in ("text.json", "effect.json")):
                 raise ValueError(f"story scene {sid} isn't written (stories/{sid}/text.json, effect.json)")
             dst = os.path.join(out, "scenes", sid)
@@ -1396,7 +1408,7 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                         continue
                     if not re.fullmatch(r"[A-Za-z0-9_-]{1,40}", sid):
                         raise ValueError(f"purgatorio: {sid} isn't a scenario id")
-                    src = os.path.join(data_dir, "stories", sid)
+                    src = story_asset(data_dir, "stories", sid)
                     if not all(os.path.isfile(os.path.join(src, f)) for f in ("text.json", "effect.json")):
                         missing_.append(sid)
                         continue

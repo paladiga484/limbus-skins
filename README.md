@@ -46,5 +46,11 @@ come with this tool are in `limbus_skins/data/`; some card art came through the
 [Library of Ruina Wiki](https://libraryofruina.wiki.gg) and the
 [Limbus Company Wiki](https://limbuscompany.wiki.gg).
 
+Purgatorio's stories quote Library of Ruina's own script where Ruina has the scene, and show its
+chapter 7 and Keter artwork; the packages carry them, this repository never does. Ayin's story
+sprites come from the Steam Workshop mod 2884559316 (its author's work). The story voices
+(Roland's poem, Argalia) are recordings made for this project; the Black Silence Elite Redux
+Rolands are zhumo's and MVsir's mods.
+
 Uses [UnityPy](https://github.com/K0lb3/UnityPy) and [Pillow](https://python-pillow.github.io).
 The code is MIT licensed; Project Moon's art is not.
