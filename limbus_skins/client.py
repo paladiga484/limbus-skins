@@ -435,6 +435,10 @@ def voice_packs(data_dir, live):
             takes = ready(names)
             if takes and re.fullmatch(r"[A-Za-z0-9_-]{1,80}", key):
                 text += f"say\t{i}\t{key}\t{takes}\n"
+        for skill, names in sorted((v.get("skills") or {}).items()):
+            takes = ready(names)
+            if takes and re.fullmatch(r"[0-9]{7,9}", skill):
+                text += f"skill\t{i}\t{skill}\t{takes}\n"
         sp = v.get("sp")
         takes = ready(sp.get("files")) if isinstance(sp, dict) else ""
         if takes and isinstance(sp.get("at"), int):
@@ -485,9 +489,11 @@ def stock_pfps(data_dir):
     (built/pfps/, build.stock_pfps): pfps.txt lists them, their files go in covers/."""
     m = _json(os.path.join(data_dir, "built", "pfps", "manifest.json"))
     pics = os.path.join(data_dir, "built", "pfps", "pics")
-    ids = sorted(i for i in m.get("ids") or [] if isinstance(i, int) and 0 < i < 10 ** 9)
+    worn, now = set(m.get("worn") or []), _json(os.path.join(data_dir, "dress.json"))
+    ids = sorted(i for i in m.get("ids") or [] if isinstance(i, int) and 0 < i < 10 ** 9 and (i not in worn or str(i) in now))
     files = {f: os.path.join(pics, f) for f in m.get("files") or []
-             if isinstance(f, str) and COVER.fullmatch(f) and os.path.isfile(os.path.join(pics, f))}
+             if isinstance(f, str) and COVER.fullmatch(f) and os.path.isfile(os.path.join(pics, f))
+             and int(f.split("_")[0].split(".")[0]) in ids}
     return ids, files
 
 

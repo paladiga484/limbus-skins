@@ -95,6 +95,7 @@ def own(raw, donor, appearance, edit=None):
         # carry none, like the newer ones, so nothing read before then names the donor.
         t["charInfo"]["appearanceID"] = ""
         o.save_typetree(t)
+    drop_empty_clips(env)
     if edit is not None:
         edit(env, root)
     out = env.file.save(packer="lz4")
@@ -102,6 +103,26 @@ def own(raw, donor, appearance, edit=None):
     if found:
         raise OwnBodyError(f"{appearance}: " + "; ".join(found))
     return out
+
+
+def drop_empty_clips(env):
+    """Take the clips that hold nothing (no asset, or one that isn't in the file) off every timeline
+    track: a modder who deletes a voice leaves its place, and the game throws on it every frame the
+    timeline plays (FMODCustomEventMixerBehaviour_Voice: "The Playable is null"). Returns how many went."""
+    here, n = {o.path_id for o in env.objects}, 0
+    for o in env.objects:
+        if o.type.name != "MonoBehaviour":
+            continue
+        t = o.read_typetree()
+        if not isinstance(t.get("m_Clips"), list) or "m_Parent" not in t:
+            continue
+        left = [c for c in t["m_Clips"] if not isinstance((c or {}).get("m_Asset"), dict) or (
+            c["m_Asset"]["m_PathID"] and (c["m_Asset"]["m_FileID"] or c["m_Asset"]["m_PathID"] in here))]
+        if len(left) != len(t["m_Clips"]):
+            n += len(t["m_Clips"]) - len(left)
+            t["m_Clips"] = left
+            o.save_typetree(t)
+    return n
 
 
 def normalise(raw):

@@ -6260,6 +6260,7 @@
    "credit": "LittleSinner set, ProjectLuna method"
   },
   "black-silence-elite-redux": {
+   "voices": "roland-black-silence-elite-redux",
    "identity": 10151,
    "base": 10115,
    "folder": 10101,
@@ -6772,6 +6773,7 @@
    ]
   },
   "black-silence-elite-redux-v2": {
+   "voices": "roland-black-silence-elite-redux",
    "identity": 10152,
    "base": 10115,
    "folder": 10101,
@@ -10520,6 +10522,8 @@
  },
  "dresses": {
   "roland-elite-redux-v1": {
+   "pfp": "roland-v1",
+   "pfp_box": [40, 0, 420],
    "identity": 10115,
    "becomes": "Roland (The Black Silence) Elite Redux, v1 body: Rien Yi Sang, his own kit, Roland's voice",
    "title": "Roland (The Black Silence) Elite Redux v1 - Rien Yi Sang",
@@ -10604,6 +10608,8 @@
    "credit": "Bodies: Black Silence Elite Redux by zhumo (art) and MVsir (program). Discord: https://discord.gg/bZYeBAWdxH"
   },
   "roland-elite-redux-v2": {
+   "pfp": "roland-v1",
+   "pfp_box": [40, 0, 420],
    "identity": 10115,
    "becomes": "Roland (The Black Silence) Elite Redux, v2 body: Rien Yi Sang, his own kit, Roland's voice",
    "title": "Roland (The Black Silence) Elite Redux v2 - Rien Yi Sang",

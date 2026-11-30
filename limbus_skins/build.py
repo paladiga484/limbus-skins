@@ -763,7 +763,7 @@ def lacking(skins, data_dir):
         files, poses = mods_needed(s)
         gone = [f for f in sorted(files) if not glob.glob(os.path.join(glob.escape(os.path.join(root, f)), "files", "*", "*", "__data"))]
         gone += [f for f in sorted(poses) if not lor.mod_poses_dir(f).joinpath("poses.json").is_file()]
-        if not voices_there(s, root):
+        if s["kind"] == "dress" and not voices_there(s, root):
             gone.append(s["voices"])
         if gone:
             out[k] = gone[0]
@@ -869,18 +869,20 @@ def mod_body(s, data_dir, built_root, log=print):
 
 
 def voice_pack(s, data_dir, built_root):
-    """A dress's voice ("voices": a mods/ folder): its voices.json and the recordings it names, into
+    """A dress's or an identity's voice ("voices": a mods/ folder): its voices.json and the recordings it names, into
     built/<skin>.body/voices/, for the client patch (client.voice_packs). Returns what to say of it.
     voices.json: {"mute": true, "lines": {"<voice key, or the start of one>": ["a.ogg", ...]},
-    "sp": {"at": -45, "files": [...]}} - several files: one at random each time."""
+    "sp": {"at": -45, "files": [...]}, "skills": {"<skill id>": [...]}} - several files: one at random each
+    time. "{id}" in a key is the identity's; a skill is said by the identity it belongs to (<identity><nn>)."""
     folder = s.get("voices")
     if not folder:
         return ""
     src = os.path.join(mods_dir(data_dir), folder, "voices")
     with open(os.path.join(src, "voices.json"), encoding="utf-8") as f:
         doc = json.load(f)
-    lines, sp = doc.get("lines") or {}, doc.get("sp") or {}
-    names = [n for fs in lines.values() for n in fs] + list(sp.get("files") or [])
+    lines, sp = {k.replace("{id}", str(s["identity"])): v for k, v in (doc.get("lines") or {}).items()}, doc.get("sp") or {}
+    spoken = {k: v for k, v in (doc.get("skills") or {}).items() if re.fullmatch(r"[0-9]{7,9}", k) and int(k) // 100 == s["identity"]}
+    names = [n for fs in [*lines.values(), *spoken.values()] for n in fs] + list(sp.get("files") or [])
     for k in lines:
         if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", k):
             raise ValueError(f"voices.json: {k!r} isn't a voice key")
@@ -895,7 +897,7 @@ def voice_pack(s, data_dir, built_root):
         shutil.copyfile(os.path.join(src, n), os.path.join(out, "voices", n))
     with open(os.path.join(out, "manifest.json"), encoding="utf-8") as f:
         man = json.load(f)
-    man["voices"] = {"identity": s["identity"], "mute": bool(doc.get("mute")), "lines": lines,
+    man["voices"] = {"identity": s["identity"], "mute": bool(doc.get("mute")), "lines": lines, "skills": spoken,
                      "sp": {"at": sp["at"], "files": sp["files"]} if sp.get("files") else None}
     with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as f:
         json.dump(man, f, indent=1)
@@ -989,6 +991,8 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
         try:
             own_apps[s_["identity"]] = own_body(s_, skins, game_dir, cache, data_dir, built_root, log)
             made[s_["key"]] = body_names(built_root, s_["key"])
+            if s_.get("voices") and voices_there(s_, mods_dir(data_dir)):    # without them: no voice, as any of ours
+                voice_pack(s_, data_dir, built_root)
         except Exception as e:                          # whatever one skin does, the rest still build
             shutil.rmtree(os.path.join(built_root, s_["key"] + BODY), ignore_errors=True)
             log(f"  FAIL {s_['key']}: its own body: {failure(data_dir, s_['key'], e)} (it wears its base's)")
@@ -1864,7 +1868,7 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
     # every other skin's pfp: its body standing idle in a fight
     if static:
         _pfps(keys, skins, results, ids, helper_units, set(boss), game_dir, cache, data_dir, built_root, log)
-        stock_pfps(game_dir, cache, data_dir, built_root, log)
+        stock_pfps(game_dir, cache, data_dir, built_root, log, want_dress)
     # the name each skin's identity shows in game: the character it became, not the identity it
     # borrowed (Matthias, not "Ring Pointillist Student") - names.json, read by client.names
     # (a build of some skins keeps the names of the others it didn't build)
@@ -1906,14 +1910,17 @@ def stock_pfp_list():
     return out
 
 
-def stock_pfps(game_dir, cache, data_dir, built_root, log=print):
+def stock_pfps(game_dir, cache, data_dir, built_root, log=print, dresses=()):
     """built/pfps/: for each of skins.json "pfps", the identity's pfp ("_profile") and tall card
     ("_info", the identity select list's) cut from the player's picture, at the sizes of the
-    identity's own; manifest.json lists the ids that have them (client.stock_pfps -> pfps.txt)."""
+    identity's own; manifest.json lists the ids that have them (client.stock_pfps -> pfps.txt). dresses:
+    the same for a dress with a "pfp", shown only while it is worn."""
     from PIL import Image
     out = os.path.join(built_root, STOCK_PFPS)
     shutil.rmtree(out, ignore_errors=True)
     want = stock_pfp_list()
+    worn = {s["identity"]: s for s in dresses if s.get("pfp")}
+    want = {**want, **worn}
     if not want:
         return
     os.makedirs(os.path.join(out, "pics"))
@@ -1934,7 +1941,7 @@ def stock_pfps(game_dir, cache, data_dir, built_root, log=print):
         done.append(ident)
         log(f"  pfp {ident}: {e['pfp']} (pfp + identity select card)")
     with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as f:
-        json.dump({"format": FORMAT, "kind": "pfps", "ids": done, "files": files}, f, indent=1)
+        json.dump({"format": FORMAT, "kind": "pfps", "ids": done, "files": files, "worn": sorted(worn)}, f, indent=1)
 
 
 def pfp_body(key, skin, ids, helper_units, boss=()):

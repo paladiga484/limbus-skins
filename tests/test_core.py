@@ -3903,7 +3903,7 @@ class Sturdy(unittest.TestCase):
 
     def test_a_dress_brings_its_voices(self):
         from limbus_skins import build, client
-        doc = {"mute": True, "lines": {"battle_kill_10115": ["kill.ogg"], "formation_10115": ["a.ogg", "b.ogg"]}, "sp": {"at": -45, "files": ["a.ogg"]}}
+        doc = {"mute": True, "skills": {"1011505": ["a.ogg"], "1015130": ["b.ogg"]}, "lines": {"battle_kill_{id}": ["kill.ogg"], "formation_10115": ["a.ogg", "b.ogg"]}, "sp": {"at": -45, "files": ["a.ogg"]}}
         s = {"key": "r", "identity": 10115, "kind": "dress", "voices": "pack", "mod": {"folder": "pack"}}
         with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"LIMBUS_SKINS_MODS": os.path.join(tmp, "mods")}):
             src, body = os.path.join(tmp, "mods", "pack", "voices"), os.path.join(tmp, "built", "r.body")
@@ -3923,7 +3923,7 @@ class Sturdy(unittest.TestCase):
             self.assertTrue(build.voices_there(s, os.path.join(tmp, "mods")))
             self.assertIn("3 voice lines", build.voice_pack(s, tmp, os.path.join(tmp, "built")))
             text, files = client.voice_packs(tmp, {"r"})
-            self.assertEqual(text, "mute\t10115\nsay\t10115\tbattle_kill_10115\tkill.ogg\nsay\t10115\tformation_10115\ta.ogg|b.ogg\nsp\t10115\t-45\ta.ogg\n")
+            self.assertEqual(text, "mute\t10115\nsay\t10115\tbattle_kill_10115\tkill.ogg\nsay\t10115\tformation_10115\ta.ogg|b.ogg\nskill\t10115\t1011505\ta.ogg\nsp\t10115\t-45\ta.ogg\n")
             self.assertEqual(sorted(files), ["a.ogg", "b.ogg", "kill.ogg"])
             self.assertEqual(client.voice_packs(tmp, set()), ("", {}))                # off: the game's own voice
             for bad in ({"lines": {"../x": ["a.ogg"]}}, {"lines": {"k": ["../a.ogg"]}}, {"sp": {"at": -450, "files": ["a.ogg"]}}, {"lines": {"k": ["a.exe"]}}):
@@ -3967,4 +3967,26 @@ class Sturdy(unittest.TestCase):
             self.assertEqual(sorted(cli._need_build(["kira"], sk, data, cache)), ["kira"])          # off: it must leave the file
             os.remove(os.path.join(data, "built", "v2.body", "manifest.json"))
             self.assertEqual(sorted(cli._need_build(["v2", "kira"], sk, data, cache)), ["kira", "v2"])
+
+    def test_empty_clips_come_off_their_tracks(self):
+        from limbus_skins import ownbody
+
+        class Obj:
+            def __init__(self, i, kind, tree):
+                self.path_id, self.type, self.tree = i, type("T", (), {"name": kind}), tree
+
+            def read_typetree(self):
+                return copy.deepcopy(self.tree)
+
+            def save_typetree(self, t):
+                self.tree = t
+
+        def clip(f, i):
+            return {"m_Asset": {"m_FileID": f, "m_PathID": i}}
+        track = Obj(1, "MonoBehaviour", {"m_Parent": {}, "m_Clips": [clip(0, 2), clip(0, 0), clip(0, 99), clip(1, 99)]})
+        other = Obj(2, "MonoBehaviour", {"m_Clips": [clip(0, 0)]})
+        env = type("E", (), {"objects": [track, other, Obj(3, "Sprite", {})]})
+        self.assertEqual(ownbody.drop_empty_clips(env), 2)
+        self.assertEqual(track.tree["m_Clips"], [clip(0, 2), clip(1, 99)])
+        self.assertEqual(len(other.tree["m_Clips"]), 1)                 # not a track
 
