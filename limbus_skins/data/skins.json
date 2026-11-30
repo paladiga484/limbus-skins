@@ -10955,8 +10955,8 @@
      {
       "subchapter": 201,
       "number": "1",
-      "company": "The Library",
-      "area": "The Black Forest",
+      "company": "L Corp.",
+      "area": "Somewhere in L Corp.",
       "chapter": "Canto I",
       "chapterNumber": "01",
       "chaptertitle": "Twilight",
@@ -10968,8 +10968,8 @@
         "enter": "PG201A",
         "exit": "PG201B",
         "title": "Twilight",
-        "place": "The Black Forest",
-        "desc": "Three birds, one forest, and a lamp that never goes out."
+        "place": "Somewhere in L Corp.",
+        "desc": "Three birds guard a forest that should not be there."
        }
       ]
      },
@@ -10977,7 +10977,7 @@
       "subchapter": 202,
       "number": "2",
       "company": "The Library",
-      "area": "A floor of skins",
+      "area": "Beneath the Library",
       "chapter": "Canto II",
       "chapterNumber": "02",
       "chaptertitle": "Nothing There",
@@ -10989,8 +10989,8 @@
         "enter": "PG202A",
         "exit": "PG202B",
         "title": "Nothing There",
-        "place": "A floor of skins",
-        "desc": "It wears the faces of the ones it met. It wants yours."
+        "place": "Beneath the Library",
+        "desc": "The first of Angela's open books. It wants a face."
        }
       ]
      },
@@ -10998,7 +10998,7 @@
       "subchapter": 203,
       "number": "3",
       "company": "The Library",
-      "area": "A floor of light",
+      "area": "The Floor of Religion",
       "chapter": "Canto III",
       "chapterNumber": "03",
       "chaptertitle": "WhiteNight",
@@ -11010,8 +11010,8 @@
         "enter": "PG203A",
         "exit": "PG203B",
         "title": "WhiteNight",
-        "place": "A floor of light",
-        "desc": "Twelve apostles and a halo. Someone is still praying."
+        "place": "The Floor of Religion",
+        "desc": "It forgives everyone. Nobody it forgives gets up."
        }
       ]
      },
@@ -11035,7 +11035,7 @@
         "exit": "PG204B",
         "title": "The Blue Reverberation",
         "place": "Floor of General Works",
-        "desc": "The conductor came for the Library's Light, and for the man still wearing those gloves.",
+        "desc": "Roland's brother-in-law has walked out of his book.",
         "music": {
          "file": "argalia-reverberation.ogg",
          "title": "The Reverberation Ensemble - Argalia",
@@ -11046,34 +11046,34 @@
         "fight": "blue-reverberation",
         "node": 20402,
         "waves": [
-         2
+         1
         ],
-        "enter": "PG204C",
-        "exit": "PG204D",
-        "title": "The Black Silence",
-        "place": "Library Entrance",
-        "desc": "The Light is reclaimed. Now the servant asks for his own fair price.",
+        "enter": "PG204E",
+        "exit": "PG204F",
+        "title": "The Distorted Reverberation",
+        "place": "Floor of General Works",
+        "desc": "The book would not close. He changed instead.",
         "music": {
-         "file": "gone-angels.ogg",
-         "title": "Gone Angels",
-         "by": "Mili - Library of Ruina"
+         "file": "blue-distorted.ogg",
+         "title": "The Blue Reverberation - Distorted",
+         "by": "Library of Ruina"
         }
        },
        {
         "fight": "blue-reverberation",
         "node": 20403,
         "waves": [
-         1
+         2
         ],
-        "enter": "PG204E",
-        "exit": "PG204F",
-        "title": "The Third Encounter",
-        "place": "Floor of General Works",
-        "desc": "The Ensemble returns in new forms, and asks to conduct the finale.",
+        "enter": "PG204C",
+        "exit": "PG204D",
+        "title": "The Black Silence",
+        "place": "Library Entrance",
+        "desc": "Roland, with nothing left but the grief.",
         "music": {
-         "file": "blue-distorted.ogg",
-         "title": "The Blue Reverberation - Distorted",
-         "by": "Library of Ruina"
+         "file": "gone-angels.ogg",
+         "title": "Gone Angels",
+         "by": "Mili - Library of Ruina"
         }
        }
       ]
@@ -11082,7 +11082,7 @@
       "subchapter": 205,
       "number": "5",
       "company": "The Library",
-      "area": "Where the Library ends",
+      "area": "The Kether Floor",
       "chapter": "Canto V",
       "chapterNumber": "05",
       "chaptertitle": "Ayin",
@@ -11094,8 +11094,8 @@
         "enter": "PG205A",
         "exit": "PG205B",
         "title": "Ayin",
-        "place": "Where the Library ends",
-        "desc": "Every floor burning at once. Angela came anyway."
+        "place": "The Kether Floor",
+        "desc": "One last book. He made her."
        }
       ]
      }
