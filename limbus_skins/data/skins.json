@@ -2406,43 +2406,58 @@
   },
   "apocalypse-bird": {
    "identity": 10704,
-   "title": "Apocalypse Bird (Library of Ruina) - N Corp. Kleinhammer Heathcliff (10704)",
-   "becomes": "Apocalypse Bird, the three birds as one (Library of Ruina's E.G.O. body, drawn big): Small Beak, Long Arm, Big Eyes and the Twilight guard; a boss on your side, BROKEN on purpose: 640 HP, Speed 8-13, half damage taken",
+   "title": "Apocalypse Bird (Lobotomy Corporation) - N Corp. Kleinhammer Heathcliff (10704)",
+   "becomes": "Apocalypse Bird as Lobotomy Corporation drew it, the boss of the Black Forest (read from your own LobCorp install): Small Beak's grab, Long Arm's sweep, Big Eyes' wing laser and the Twilight guard; a boss on your side, BROKEN on purpose: 640 HP, Speed 8-13, half damage taken",
    "tested": false,
    "lor": {
-    "bundle": "char/char_115.pres",
-    "prefab": "Ego_ApocalypseBird",
+    "bundle": "lobotomy/bossbird",
+    "prefab": "BossBird",
     "map": {
      "idle": [
-      "Default"
+      "Default",
+      "Idle1",
+      "Idle2",
+      "Idle3",
+      "Idle4",
+      "Idle5",
+      "Idle6",
+      "Idle7",
+      "Idle8",
+      "Idle9",
+      "Idle10",
+      "Idle11"
      ],
      "move": [
-      "Move"
+      "Walk1",
+      "Walk2",
+      "Walk3",
+      "Walk4"
      ],
      "gud": [
       "Guard"
      ],
      "miss": [
-      "Guard"
+      "Cast"
      ],
      "dmg": [
       "Damaged"
      ],
      "dead": [
-      "Damaged"
+      "Damaged",
+      "Dead"
      ],
      "S1": [
-      "Small_S2",
-      "Small_S3"
+      "Beak1",
+      "Beak2"
      ],
      "S2": [
-      "Slash",
-      "Long_S4"
+      "Arm1",
+      "Arm2"
      ],
      "S3": [
-      "Hit",
-      "Big_S1",
-      "S5"
+      "Cast",
+      "Laser1",
+      "Laser2"
      ]
     },
     "smear": [
@@ -2451,7 +2466,7 @@
      "S2",
      "S3"
     ],
-    "idle_time": 2.4
+    "idle_time": 3.67
    },
    "stats": {
     "hp": 640,
@@ -7916,43 +7931,58 @@
     "91011_FishCreature_EliteAppearance": {
      "name": "Apocalypse Bird",
      "lor": {
-      "bundle": "char/char_115.pres",
-      "prefab": "Ego_ApocalypseBird",
+      "bundle": "lobotomy/bossbird",
+      "prefab": "BossBird",
       "map": {
        "idle": [
-        "Default"
+        "Default",
+        "Idle1",
+        "Idle2",
+        "Idle3",
+        "Idle4",
+        "Idle5",
+        "Idle6",
+        "Idle7",
+        "Idle8",
+        "Idle9",
+        "Idle10",
+        "Idle11"
        ],
        "move": [
-        "Move"
+        "Walk1",
+        "Walk2",
+        "Walk3",
+        "Walk4"
        ],
        "gud": [
         "Guard"
        ],
        "miss": [
-        "Guard"
+        "Cast"
        ],
        "dmg": [
         "Damaged"
        ],
        "dead": [
-        "Damaged"
+        "Damaged",
+        "Dead"
        ],
        "S1": [
-        "Small_S2",
-        "Small_S3"
+        "Beak1",
+        "Beak2"
        ],
        "S2": [
-        "Slash",
-        "Long_S4"
+        "Arm1",
+        "Arm2"
        ],
        "S3": [
-        "Hit",
-        "Big_S1",
-        "S5"
+        "Cast",
+        "Laser1",
+        "Laser2"
        ],
        "S4": [
-        "Big_S1",
-        "S5"
+        "Ult1",
+        "Ult2"
        ]
       },
       "smear": [
@@ -7961,7 +7991,7 @@
        "S2",
        "S3"
       ],
-      "idle_time": 2.4,
+      "idle_time": 3.67,
       "sins": {
        "S1": "SCARLET",
        "S2": "INDIGO",
@@ -8525,6 +8555,12 @@
       "4": {
        "name": "The Apocalypse"
       }
+     },
+     "sounds": {
+      "1": "BossBird_Attack2_Grab",
+      "2": "BossBird_Attack1_Swing",
+      "3": "BossBird_laser_Fire",
+      "4": "BossBird_Ulti_Mouth"
      }
     }
    }

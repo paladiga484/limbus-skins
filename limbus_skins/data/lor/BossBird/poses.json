@@ -1,0 +1,204 @@
+{
+ "bundle": "lobotomy/bossbird",
+ "head": null,
+ "poses": {
+  "Arm1": {
+   "file": "Arm1.png",
+   "pivot": [
+    0.653643,
+    0.0
+   ]
+  },
+  "Arm2": {
+   "file": "Arm2.png",
+   "pivot": [
+    0.652993,
+    0.0
+   ]
+  },
+  "Beak1": {
+   "file": "Beak1.png",
+   "pivot": [
+    0.64417,
+    0.0
+   ]
+  },
+  "Beak2": {
+   "file": "Beak2.png",
+   "pivot": [
+    0.649695,
+    0.0
+   ]
+  },
+  "Cast": {
+   "file": "Cast.png",
+   "pivot": [
+    0.637687,
+    0.0
+   ]
+  },
+  "Damaged": {
+   "file": "Damaged.png",
+   "pivot": [
+    0.663459,
+    0.0
+   ]
+  },
+  "Dead": {
+   "file": "Dead.png",
+   "pivot": [
+    0.664846,
+    0.0
+   ]
+  },
+  "Default": {
+   "file": "Default.png",
+   "pivot": [
+    0.657975,
+    0.0
+   ]
+  },
+  "Guard": {
+   "file": "Guard.png",
+   "pivot": [
+    0.623148,
+    0.0
+   ]
+  },
+  "Idle1": {
+   "file": "Idle1.png",
+   "pivot": [
+    0.656158,
+    0.0
+   ]
+  },
+  "Idle10": {
+   "file": "Idle10.png",
+   "pivot": [
+    0.654881,
+    0.0
+   ]
+  },
+  "Idle11": {
+   "file": "Idle11.png",
+   "pivot": [
+    0.656158,
+    0.0
+   ]
+  },
+  "Idle2": {
+   "file": "Idle2.png",
+   "pivot": [
+    0.65488,
+    0.0
+   ]
+  },
+  "Idle3": {
+   "file": "Idle3.png",
+   "pivot": [
+    0.653034,
+    0.0
+   ]
+  },
+  "Idle4": {
+   "file": "Idle4.png",
+   "pivot": [
+    0.651171,
+    0.0
+   ]
+  },
+  "Idle5": {
+   "file": "Idle5.png",
+   "pivot": [
+    0.64985,
+    0.0
+   ]
+  },
+  "Idle6": {
+   "file": "Idle6.png",
+   "pivot": [
+    0.647957,
+    0.0
+   ]
+  },
+  "Idle7": {
+   "file": "Idle7.png",
+   "pivot": [
+    0.649851,
+    0.0
+   ]
+  },
+  "Idle8": {
+   "file": "Idle8.png",
+   "pivot": [
+    0.651172,
+    0.0
+   ]
+  },
+  "Idle9": {
+   "file": "Idle9.png",
+   "pivot": [
+    0.653034,
+    0.0
+   ]
+  },
+  "Laser1": {
+   "file": "Laser1.png",
+   "pivot": [
+    0.612552,
+    0.0
+   ]
+  },
+  "Laser2": {
+   "file": "Laser2.png",
+   "pivot": [
+    0.613644,
+    0.0
+   ]
+  },
+  "Ult1": {
+   "file": "Ult1.png",
+   "pivot": [
+    0.669319,
+    0.0
+   ]
+  },
+  "Ult2": {
+   "file": "Ult2.png",
+   "pivot": [
+    0.656431,
+    0.0
+   ]
+  },
+  "Walk1": {
+   "file": "Walk1.png",
+   "pivot": [
+    0.663606,
+    0.0
+   ]
+  },
+  "Walk2": {
+   "file": "Walk2.png",
+   "pivot": [
+    0.663508,
+    0.0
+   ]
+  },
+  "Walk3": {
+   "file": "Walk3.png",
+   "pivot": [
+    0.662409,
+    0.0
+   ]
+  },
+  "Walk4": {
+   "file": "Walk4.png",
+   "pivot": [
+    0.665736,
+    0.0
+   ]
+  }
+ },
+ "prefab": "BossBird",
+ "source": "Lobotomy Corporation resources.assets: Spine skeleton data 106128"
+}

@@ -14,6 +14,7 @@ the same shipped format lor.ship() writes.
     python tools/lobrig.py clips <gameobject id>        the clips of its Animator
     python tools/lobrig.py rig <prefab> <gameobject id> <pose>=<clip>@<seconds> ...
     python tools/lobrig.py spine <prefab> <SkeletonDataAsset id> <pose>=<animation>@<fraction> ...
+                                [--faces-left: drawn facing left already, kept as it is]
 
 How the shipped sets were made (2026-11-18):
     rig NothingThere1 43802  Default=변신1_default_Baked@0 Standing1..4=변신1_default_Baked@0,.27,.54,.81
@@ -22,6 +23,12 @@ How the shipped sets were made (2026-11-18):
     rig NothingThere2 36503  (아무것도없는_변신2_*: default, 이동, 평타2, 스킬1, 스킬2_로드호그, 데드신)
     rig Apostle 19552        (Apostle_돌격_준비/시작/유지/종료, 원거리기모으기3, 원거리기공격, 근거리_데드신)
     spine WhiteNight 106084  (0_Default_outsidde, 1_Default_outsidde_special, Dead)
+    spine BossBird 106128 --faces-left  (2026-12-11, the Apocalypse Bird)
+        Default=Standing@0 Idle1..11=Standing@1/12..11/12 (the whole idle loop)
+        Walk1=Walking@0 Walk2=Walking@.25 Walk3=Walking@.5 Walk4=Walking@.75
+        Guard=WingLaserStart@.5 Damaged=Dead@.15 Dead=Dead@.9 Arm1=Attack1@.3 Arm2=Attack1@.5
+        Beak1=Attack2@.3 Beak2=Attack2@.55 Laser1=WingLaserFire@.3 Laser2=WingLaserFire@.7
+        Cast=Casting@.5 Ult1=Ultimate@.4 Ult2=Ultimate@.75
 A set is named lobotomy/<prefab, lower case> in poses.json; the Long and Small Birds' older sets keep
 the names they were cut with (lobotomy/긴새, lobotomy/smallbird).
 """
@@ -326,8 +333,9 @@ def draw(tris, scale=100.0):
 
 # ---------------------------------------------------------------- writing a pose set
 
-def save_poses(prefab, bundle, source, drawn):
-    """Write drawn {pose: (picture, origin)} as data/lor/<prefab>/, turned to face left."""
+def save_poses(prefab, bundle, source, drawn, flip=True):
+    """Write drawn {pose: (picture, origin)} as data/lor/<prefab>/, turned to face left (flip=False:
+    it already does)."""
     from PIL import Image
     out = os.path.join(OUT, prefab)
     os.makedirs(out, exist_ok=True)
@@ -336,8 +344,9 @@ def save_poses(prefab, bundle, source, drawn):
             os.remove(os.path.join(out, f))
     index = {"bundle": bundle, "prefab": prefab, "head": None, "poses": {}, "source": source}
     for pose, (img, (px, _)) in drawn.items():
-        img = img.transpose(Image.FLIP_LEFT_RIGHT)
-        ox = (1 - px) * img.width
+        if flip:
+            img = img.transpose(Image.FLIP_LEFT_RIGHT)
+        ox = ((1 - px) if flip else px) * img.width
         bb = img.getbbox()
         img = img.crop(bb)
         img.save(os.path.join(out, pose + ".png"), optimize=True)
@@ -402,6 +411,8 @@ def main(argv):
         return 0
     if cmd == "spine":
         from limbus_skins import spine
+        left = "--faces-left" in argv
+        argv = [a for a in argv if a != "--faces-left"]
         prefab, data_id, wanted = argv[1], int(argv[2]), plan(argv[3:])
         objs = {o.path_id: o for o in env.objects}
 
@@ -436,7 +447,8 @@ def main(argv):
         for pose, (anim, f) in wanted.items():
             img, (ox, oy) = spine.render(doc, pages, tex, anim=anim, t=spine.anim_length(doc["animations"][anim]) * f)
             drawn[pose] = (img, (ox / img.width, 1 - oy / img.height))
-        save_poses(prefab, f"lobotomy/{prefab.lower()}", f"Lobotomy Corporation resources.assets: Spine skeleton data {data_id}", drawn)
+        save_poses(prefab, f"lobotomy/{prefab.lower()}", f"Lobotomy Corporation resources.assets: Spine skeleton data {data_id}", drawn,
+                   flip=not left)
         return 0
     raise SystemExit(__doc__)
 

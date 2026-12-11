@@ -1,3 +1,17 @@
+# limbus-skins 1.11.0
+
+- **Apocalypse Bird** is Lobotomy Corporation's own now, as an identity and as Twilight's boss: its body,
+  its whole idle and its attacks (Small Beak's grab, Long Arm's sweep, Big Eyes' wing laser, and the boss's
+  Apocalypse with its mouth). In the fight it makes Lobotomy Corporation's own sounds, read from your
+  install if you have it.
+- **Dresses:** a game identity in a mod's body, its own kit kept, with a voice of its own (random takes, the
+  rest muted, lines at an SP). Changing between them rebuilds nothing. `roland-elite-redux-v1`/`-v2`: Rien
+  Yi Sang as Roland (bodies by zhumo and MVsir; where the mod is).
+- **Roland v2** goes far past the game's numbers (an identity can ship its own buffs); all three Rolands
+  share his voice, and a body with its own voice says none of its donor's lines.
+- **Bosses** fight with the skills this build writes, harder, their guard their own; Roland is masked everywhere.
+- Purgatorio's order: Argalia, Argalia distorted, the Black Silence.
+
 # limbus-skins 1.10.1
 
 - Skins made from someone else's mod (Roland's Black Silence mods, the Little Sinners, Verrrrity, Kira,
@@ -5,9 +19,6 @@
 - **Canto IV** (The Blue Reverberation) plays everywhere: its Black Silence is Library of Ruina's where
   the mod isn't. A fight whose characters aren't there is left out whole, and Purgatorio's Canto with it.
 
-- **Dresses:** a game identity in a mod's body, its own kit kept, with a voice of its own (random takes, the
-  rest muted, lines at an SP). Changing between them rebuilds nothing. `roland-elite-redux-v1`/`-v2`: Rien
-  Yi Sang as Roland (bodies by zhumo and MVsir; where the mod is).
 
 # limbus-skins 1.10.0
 
