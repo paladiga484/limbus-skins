@@ -9626,7 +9626,7 @@
   },
   "blue-reverberation": {
    "title": "The Blue Reverberation vs. the Black Silence (EXP Luxcavation, stage 15's tab, every day)",
-   "becomes": "EXP Luxcavation's stage 15 becomes Library of Ruina's last night on the Floor of General Works: Argalia, the Blue Reverberation; then Twisted Argalia; then Roland, the Black Silence, his gloves off. In Purgatorio's Canto IV the three are stages of their own, in Ruina's order: Argalia, the Black Silence's reception, the Third Encounter",
+   "becomes": "EXP Luxcavation's stage 15 becomes Library of Ruina's last night on the Floor of General Works: Argalia, the Blue Reverberation; then Twisted Argalia; then Roland, the Black Silence, as Library of Ruina draws his reception: every workshop weapon in turn, ending in Furioso. In Purgatorio's Canto IV the three are stages of their own, in Ruina's order: Argalia, the Black Silence's reception, the Third Encounter",
    "tested": false,
    "records": {
     "battle-exp-dungeon": {
@@ -9750,10 +9750,10 @@
      },
      "98812": {
       "=clone": 90143,
-      "appearance": "10151_RolandAppearance",
+      "appearance": "98812_BlackSilenceAppearance",
       "hp": {
-       "defaultStat": 2000,
-       "incrementByLevel": 20
+       "defaultStat": 4400,
+       "incrementByLevel": 40
       },
       "minSpeedList": [
        7
@@ -9763,7 +9763,7 @@
       ],
       "startActionSlotNumList": [
        4,
-       4,
+       5,
        5
       ],
       "maxActionSlotNum": 5
@@ -10051,16 +10051,126 @@
      }
     },
     "98812": {
-     "skills_of": 10151,
-     "wears": [
-      "black-silence-elite-redux",
-      "roland-ruina"
-     ],
+     "moves": {
+      "1": {
+       "attributeType": "INDIGO",
+       "atkType": "PENETRATE",
+       "defaultValue": 15,
+       "coins": [
+        8,
+        8,
+        8
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Laceration",
+         "stack": 3,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "2": {
+       "attributeType": "INDIGO",
+       "atkType": "SLASH",
+       "defaultValue": 17,
+       "coins": [
+        8,
+        8,
+        8,
+        8
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Laceration",
+         "stack": 4,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "3": {
+       "attributeType": "VIOLET",
+       "atkType": "HIT",
+       "defaultValue": 20,
+       "coins": [
+        10,
+        10,
+        10
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Vibration",
+         "stack": 5,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "onUse": [
+        {
+         "buffKeyword": "AttackDmgUp",
+         "stack": 3,
+         "activeRound": 0,
+         "target": "Self"
+        }
+       ]
+      },
+      "4": {
+       "attributeType": "INDIGO",
+       "atkType": "SLASH",
+       "defaultValue": 24,
+       "coins": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Laceration",
+         "stack": 3,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "onUse": [
+        {
+         "buffKeyword": "AttackDmgUp",
+         "stack": 6,
+         "activeRound": 0,
+         "target": "Self"
+        }
+       ],
+       "super": true,
+       "weight": 3
+      }
+     },
+     "texts": {
+      "1": {
+       "name": "Atelier Logic"
+      },
+      "2": {
+       "name": "Zelkova Workshop"
+      },
+      "3": {
+       "name": "Wheels Industry"
+      },
+      "4": {
+       "name": "Furioso"
+      }
+     },
+     "skills_of": 11005,
      "own": true,
      "black_coins": true,
-     "boost": {
-      "power": 10,
-      "coin": 5
+     "resist": {
+      "INDIGO": 0.5,
+      "VIOLET": 0.6,
+      "CRIMSON": 0.8
      }
     }
    },
@@ -10097,7 +10207,87 @@
      "unit": 98812,
      "scene": "BR_SILENCE"
     }
-   ]
+   ],
+   "bodies": {
+    "98812_BlackSilenceAppearance": {
+     "name": "Roland",
+     "donor": "11005_Sinclair_NCorpAppearance",
+     "fallback": "90143_TCorp_EliteAppearance",
+     "boss": true,
+     "lor": {
+      "bundle": "char/char_421.pres",
+      "prefab": "BlackSilence",
+      "stands": 5.0,
+      "idle_time": 2.4,
+      "smear": [
+       "move",
+       "S1",
+       "S2",
+       "S3",
+       "S4"
+      ],
+      "map": {
+       "idle": [
+        "Default",
+        "Standing"
+       ],
+       "move": [
+        "Move"
+       ],
+       "gud": [
+        "Guard"
+       ],
+       "miss": [
+        "Evade"
+       ],
+       "dmg": [
+        "Damaged"
+       ],
+       "dead": [
+        "Damaged"
+       ],
+       "S1": [
+        "Revolver_S1",
+        "Revolver_S2",
+        "Gauntlet_S5",
+        "Gauntlet_S6"
+       ],
+       "S2": [
+        "LongSword_S3",
+        "LongSword_S4",
+        "ShortSword_S7",
+        "Axe_S8"
+       ],
+       "S3": [
+        "Mace_S9",
+        "GreatSword_S10",
+        "ShotGun_S11",
+        "DualWield_S15"
+       ],
+       "S4": [
+        "Revolver_S1",
+        "LongSword_S3",
+        "Gauntlet_S5",
+        "ShortSword_S7",
+        "Axe_S8",
+        "Mace_S9",
+        "GreatSword_S10",
+        "ShotGun_S11",
+        "DualWield_S15",
+        "Durandal_S12",
+        "Durandal_S13",
+        "Durandal_S14"
+       ]
+      }
+     },
+     "sins": {
+      "S1": "INDIGO",
+      "S2": "INDIGO",
+      "S3": "VIOLET",
+      "S4": "INDIGO"
+     }
+    }
+   }
   },
   "ayin": {
    "title": "Ayin (EXP Luxcavation, stage 19's tab, every day)",
