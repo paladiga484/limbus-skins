@@ -723,7 +723,13 @@
    "title": "Kali, the Red Mist - as Red Eyes & Penitence Ryōshū",
    "card": "kali",
    "name": "Kali",
-   "game_title": "The Red Mist"
+   "game_title": "The Red Mist",
+   "pfp": "ruina-kali",
+   "pfp_box": [
+    335,
+    0,
+    337
+   ]
   },
   "binah": {
    "identity": 10901,
@@ -907,7 +913,13 @@
     "stands": 5.0
    },
    "name": "Binah",
-   "game_title": "Floor of\nPhilosophy"
+   "game_title": "Floor of\nPhilosophy",
+   "pfp": "ruina-binah",
+   "pfp_box": [
+    0,
+    0,
+    320
+   ]
   },
   "baral": {
    "identity": 10801,
@@ -1089,7 +1101,13 @@
     "stands": 5.0
    },
    "name": "Baral",
-   "game_title": "The Claw"
+   "game_title": "The Claw",
+   "pfp": "ruina-baral",
+   "pfp_box": [
+    0,
+    0,
+    348
+   ]
   },
   "malkuth": {
    "identity": 10309,
@@ -4292,7 +4310,13 @@
     },
     "hp": 50,
     "word": "Distorted"
-   }
+   },
+   "pfp": "ruina-argalia",
+   "pfp_box": [
+    132,
+    0,
+    384
+   ]
   },
   "iori-ruina": {
    "identity": 10930,
