@@ -10082,7 +10082,6 @@
        "defaultValue": 15,
        "coins": [
         8,
-        8,
         8
        ],
        "onHit": [
@@ -10114,45 +10113,13 @@
        ]
       },
       "3": {
-       "attributeType": "VIOLET",
-       "atkType": "HIT",
-       "defaultValue": 20,
-       "coins": [
-        10,
-        10,
-        10
-       ],
-       "onHit": [
-        {
-         "buffKeyword": "Vibration",
-         "stack": 5,
-         "activeRound": 0,
-         "turn": 1
-        }
-       ],
-       "onUse": [
-        {
-         "buffKeyword": "AttackDmgUp",
-         "stack": 3,
-         "activeRound": 0,
-         "target": "Self"
-        }
-       ]
-      },
-      "4": {
        "attributeType": "INDIGO",
        "atkType": "SLASH",
        "defaultValue": 24,
        "coins": [
-        6,
-        6,
-        6,
-        6,
-        6,
-        6,
-        6,
-        6,
-        6
+        8,
+        8,
+        8
        ],
        "onHit": [
         {
@@ -10182,9 +10149,6 @@
        "name": "Zelkova Workshop"
       },
       "3": {
-       "name": "Wheels Industry"
-      },
-      "4": {
        "name": "Furioso"
       }
      },
@@ -10247,8 +10211,7 @@
        "move",
        "S1",
        "S2",
-       "S3",
-       "S4"
+       "S3"
       ],
       "map": {
        "idle": [
@@ -10283,12 +10246,6 @@
         "Axe_S8"
        ],
        "S3": [
-        "Mace_S9",
-        "GreatSword_S10",
-        "ShotGun_S11",
-        "DualWield_S15"
-       ],
-       "S4": [
         "Revolver_S1",
         "LongSword_S3",
         "Gauntlet_S5",
@@ -10307,8 +10264,7 @@
      "sins": {
       "S1": "INDIGO",
       "S2": "INDIGO",
-      "S3": "VIOLET",
-      "S4": "INDIGO"
+      "S3": "VIOLET"
      }
     }
    }
@@ -11456,7 +11412,6 @@
        "defaultValue": 13,
        "coins": [
         7,
-        7,
         7
        ],
        "onHit": [
@@ -11473,6 +11428,8 @@
        "atkType": "PENETRATE",
        "defaultValue": 14,
        "coins": [
+        8,
+        8,
         8,
         8
        ],
@@ -11492,25 +11449,6 @@
        ]
       },
       "3": {
-       "attributeType": "SCARLET",
-       "atkType": "SLASH",
-       "defaultValue": 15,
-       "coins": [
-        7,
-        7,
-        7,
-        7
-       ],
-       "onHit": [
-        {
-         "buffKeyword": "Laceration",
-         "stack": 3,
-         "activeRound": 0,
-         "turn": 1
-        }
-       ]
-      },
-      "4": {
        "attributeType": "CRIMSON",
        "atkType": "HIT",
        "defaultValue": 22,
@@ -11547,9 +11485,6 @@
        "name": "Sorrow"
       },
       "3": {
-       "name": "Crumbling"
-      },
-      "4": {
        "name": "Children's Wail"
       }
      },
@@ -11568,7 +11503,6 @@
        "defaultValue": 14,
        "coins": [
         7,
-        7,
         7
        ],
        "onHit": [
@@ -11585,6 +11519,8 @@
        "atkType": "PENETRATE",
        "defaultValue": 15,
        "coins": [
+        8,
+        8,
         8,
         8
        ],
@@ -11604,25 +11540,6 @@
        ]
       },
       "3": {
-       "attributeType": "SCARLET",
-       "atkType": "SLASH",
-       "defaultValue": 16,
-       "coins": [
-        7,
-        7,
-        7,
-        7
-       ],
-       "onHit": [
-        {
-         "buffKeyword": "Laceration",
-         "stack": 4,
-         "activeRound": 0,
-         "turn": 1
-        }
-       ]
-      },
-      "4": {
        "attributeType": "CRIMSON",
        "atkType": "HIT",
        "defaultValue": 24,
@@ -11659,9 +11576,6 @@
        "name": "Sorrow"
       },
       "3": {
-       "name": "Crumbling"
-      },
-      "4": {
        "name": "Children's Wail"
       }
      },
@@ -11680,7 +11594,6 @@
        "defaultValue": 15,
        "coins": [
         7,
-        7,
         7
        ],
        "onHit": [
@@ -11697,6 +11610,8 @@
        "atkType": "PENETRATE",
        "defaultValue": 16,
        "coins": [
+        8,
+        8,
         8,
         8
        ],
@@ -11716,25 +11631,6 @@
        ]
       },
       "3": {
-       "attributeType": "SCARLET",
-       "atkType": "SLASH",
-       "defaultValue": 17,
-       "coins": [
-        7,
-        7,
-        7,
-        7
-       ],
-       "onHit": [
-        {
-         "buffKeyword": "Laceration",
-         "stack": 5,
-         "activeRound": 0,
-         "turn": 1
-        }
-       ]
-      },
-      "4": {
        "attributeType": "CRIMSON",
        "atkType": "HIT",
        "defaultValue": 26,
@@ -11771,9 +11667,6 @@
        "name": "Sorrow"
       },
       "3": {
-       "name": "Crumbling"
-      },
-      "4": {
        "name": "Children's Wail"
       }
      },
@@ -11823,9 +11716,6 @@
         "S2"
        ],
        "S3": [
-        "S3"
-       ],
-       "S4": [
         "S4"
        ]
       },
@@ -11835,8 +11725,7 @@
      "sins": {
       "S1": "CRIMSON",
       "S2": "CRIMSON",
-      "S3": "SCARLET",
-      "S4": "CRIMSON"
+      "S3": "SCARLET"
      }
     },
     "98831_CryingChildrenAppearance": {
@@ -11876,9 +11765,6 @@
         "Damaged_1_S2"
        ],
        "S3": [
-        "Damaged_1_S3"
-       ],
-       "S4": [
         "Damaged_1_S4"
        ]
       },
@@ -11888,8 +11774,7 @@
      "sins": {
       "S1": "CRIMSON",
       "S2": "CRIMSON",
-      "S3": "SCARLET",
-      "S4": "CRIMSON"
+      "S3": "SCARLET"
      }
     },
     "98832_CryingChildrenAppearance": {
@@ -11929,9 +11814,6 @@
         "Damaged_2_S2"
        ],
        "S3": [
-        "Damaged_2_S3"
-       ],
-       "S4": [
         "Damaged_2_S4"
        ]
       },
@@ -11941,8 +11823,7 @@
      "sins": {
       "S1": "CRIMSON",
       "S2": "CRIMSON",
-      "S3": "SCARLET",
-      "S4": "CRIMSON"
+      "S3": "SCARLET"
      }
     }
    },
@@ -12114,7 +11995,6 @@
        "defaultValue": 14,
        "coins": [
         7,
-        7,
         7
        ],
        "onHit": [
@@ -12131,6 +12011,7 @@
        "atkType": "HIT",
        "defaultValue": 16,
        "coins": [
+        8,
         8,
         8,
         8
@@ -12206,8 +12087,6 @@
        "defaultValue": 16,
        "coins": [
         7,
-        7,
-        7,
         7
        ],
        "onHit": [
@@ -12224,6 +12103,7 @@
        "atkType": "HIT",
        "defaultValue": 18,
        "coins": [
+        8,
         8,
         8,
         8
@@ -12299,9 +12179,6 @@
        "defaultValue": 18,
        "coins": [
         7,
-        7,
-        7,
-        7,
         7
        ],
        "onHit": [
@@ -12318,6 +12195,7 @@
        "atkType": "HIT",
        "defaultValue": 20,
        "coins": [
+        8,
         8,
         8,
         8
@@ -12623,7 +12501,6 @@
        "defaultValue": 15,
        "coins": [
         8,
-        8,
         8
        ],
        "onHit": [
@@ -12640,6 +12517,7 @@
        "atkType": "PENETRATE",
        "defaultValue": 16,
        "coins": [
+        9,
         9,
         9,
         9
@@ -12662,33 +12540,6 @@
        ]
       },
       "3": {
-       "attributeType": "CRIMSON",
-       "atkType": "SLASH",
-       "defaultValue": 19,
-       "coins": [
-        9,
-        9,
-        9,
-        9
-       ],
-       "onHit": [
-        {
-         "buffKeyword": "Laceration",
-         "stack": 6,
-         "activeRound": 0,
-         "turn": 1
-        }
-       ],
-       "onUse": [
-        {
-         "buffKeyword": "Agility",
-         "stack": 3,
-         "activeRound": 0,
-         "target": "Self"
-        }
-       ]
-      },
-      "4": {
        "attributeType": "CRIMSON",
        "atkType": "SLASH",
        "defaultValue": 28,
@@ -12725,9 +12576,6 @@
        "name": "Spear"
       },
       "3": {
-       "name": "Upstanding Slash"
-      },
-      "4": {
        "name": "Greater Split: Vertical"
       }
      },
@@ -12752,8 +12600,7 @@
        "move",
        "S1",
        "S2",
-       "S3",
-       "S4"
+       "S3"
       ],
       "idle_time": 2.0,
       "map": {
@@ -12786,11 +12633,6 @@
         "Hit2"
        ],
        "S3": [
-        "A1",
-        "A2",
-        "A3"
-       ],
-       "S4": [
         "A5"
        ]
       }
@@ -12799,8 +12641,7 @@
      "sins": {
       "S1": "CRIMSON",
       "S2": "CRIMSON",
-      "S3": "CRIMSON",
-      "S4": "CRIMSON"
+      "S3": "CRIMSON"
      }
     }
    },
@@ -12896,7 +12737,6 @@
        "defaultValue": 16,
        "coins": [
         8,
-        8,
         8
        ],
        "onHit": [
@@ -12928,30 +12768,6 @@
        ]
       },
       "3": {
-       "attributeType": "AZURE",
-       "atkType": "HIT",
-       "defaultValue": 20,
-       "coins": [
-        10,
-        10,
-        10
-       ],
-       "onHit": [
-        {
-         "buffKeyword": "Paralysis",
-         "stack": 3,
-         "activeRound": 0,
-         "turn": 1
-        },
-        {
-         "buffKeyword": "Vibration",
-         "stack": 5,
-         "activeRound": 0,
-         "turn": 1
-        }
-       ]
-      },
-      "4": {
        "attributeType": "AZURE",
        "atkType": "HIT",
        "defaultValue": 30,
@@ -13000,9 +12816,6 @@
        "name": "Fairy"
       },
       "3": {
-       "name": "Pillar"
-      },
-      "4": {
        "name": "Degraded Shockwave"
       }
      },
@@ -13029,8 +12842,7 @@
        "move",
        "S1",
        "S2",
-       "S3",
-       "S4"
+       "S3"
       ],
       "idle_time": 2.0,
       "map": {
@@ -13062,10 +12874,6 @@
         "Penetrate"
        ],
        "S3": [
-        "S3",
-        "S4"
-       ],
-       "S4": [
         "S5",
         "Special"
        ]
@@ -13075,8 +12883,7 @@
      "sins": {
       "S1": "AZURE",
       "S2": "INDIGO",
-      "S3": "AZURE",
-      "S4": "AZURE"
+      "S3": "AZURE"
      }
     }
    },
@@ -13197,7 +13004,6 @@
        "defaultValue": 16,
        "coins": [
         8,
-        8,
         8
        ],
        "onHit": [
@@ -13216,6 +13022,7 @@
        "coins": [
         8,
         8,
+        8,
         8
        ],
        "onHit": [
@@ -13228,32 +13035,6 @@
        ]
       },
       "3": {
-       "attributeType": "AZURE",
-       "atkType": "HIT",
-       "defaultValue": 21,
-       "coins": [
-        10,
-        10,
-        10
-       ],
-       "onHit": [
-        {
-         "buffKeyword": "Vibration",
-         "stack": 6,
-         "activeRound": 0,
-         "turn": 1
-        }
-       ],
-       "onUse": [
-        {
-         "buffKeyword": "Protection",
-         "stack": 2,
-         "activeRound": 0,
-         "target": "Self"
-        }
-       ]
-      },
-      "4": {
        "attributeType": "AZURE",
        "atkType": "HIT",
        "defaultValue": 29,
@@ -13296,9 +13077,6 @@
        "name": "Shackles"
       },
       "3": {
-       "name": "Singularity: Pillar"
-      },
-      "4": {
        "name": "Arbitration"
       }
      },
@@ -13316,7 +13094,6 @@
        "atkType": "SLASH",
        "defaultValue": 15,
        "coins": [
-        8,
         8,
         8
        ],
@@ -13357,40 +13134,13 @@
        ]
       },
       "3": {
-       "attributeType": "CRIMSON",
-       "atkType": "SLASH",
-       "defaultValue": 20,
-       "coins": [
-        10,
-        10,
-        10
-       ],
-       "onHit": [
-        {
-         "buffKeyword": "Laceration",
-         "stack": 6,
-         "activeRound": 0,
-         "turn": 1
-        }
-       ],
-       "onUse": [
-        {
-         "buffKeyword": "Agility",
-         "stack": 4,
-         "activeRound": 0,
-         "target": "Self"
-        }
-       ]
-      },
-      "4": {
        "attributeType": "VIOLET",
        "atkType": "SLASH",
        "defaultValue": 28,
        "coins": [
-        13,
-        13,
-        13,
-        13
+        15,
+        15,
+        15
        ],
        "onHit": [
         {
@@ -13426,9 +13176,6 @@
        "name": "Pull"
       },
       "3": {
-       "name": "Charge"
-      },
-      "4": {
        "name": "Serum: All"
       }
      },
@@ -13451,8 +13198,7 @@
       "prefab": "TheHead",
       "smear": [
        "move",
-       "S3",
-       "S4"
+       "S3"
       ],
       "idle_time": 2.0,
       "map": {
@@ -13482,9 +13228,6 @@
         "Slash"
        ],
        "S3": [
-        "Area_S3"
-       ],
-       "S4": [
         "Area_S4"
        ]
       }
@@ -13493,8 +13236,7 @@
      "sins": {
       "S1": "AZURE",
       "S2": "INDIGO",
-      "S3": "AZURE",
-      "S4": "AZURE"
+      "S3": "AZURE"
      }
     },
     "98839_BaralAppearance": {
@@ -13540,11 +13282,6 @@
         "S2_Pull"
        ],
        "S3": [
-        "S3_ReadyCharge",
-        "S4_Charge",
-        "S5_EndCarge"
-       ],
-       "S4": [
         "S10_GreenSerum",
         "S14_AllSerum"
        ]
@@ -13554,8 +13291,7 @@
      "sins": {
       "S1": "SCARLET",
       "S2": "CRIMSON",
-      "S3": "CRIMSON",
-      "S4": "VIOLET"
+      "S3": "CRIMSON"
      }
     }
    },
