@@ -1,0 +1,42 @@
+{
+ "bundle": "char/char_51.pres",
+ "head": null,
+ "poses": {
+  "AreaAtkShout_S1": {
+   "file": "AreaAtkShout_S1.png",
+   "pivot": [
+    0.207155,
+    -0.115548
+   ]
+  },
+  "Damaged": {
+   "file": "Damaged.png",
+   "pivot": [
+    0.076484,
+    -0.565476
+   ]
+  },
+  "Default": {
+   "file": "Default.png",
+   "pivot": [
+    0.165158,
+    -0.565476
+   ]
+  },
+  "Move": {
+   "file": "Move.png",
+   "pivot": [
+    0.276986,
+    -0.584016
+   ]
+  },
+  "Penetrate": {
+   "file": "Penetrate.png",
+   "pivot": [
+    0.295455,
+    -0.131285
+   ]
+  }
+ },
+ "prefab": "Creature_Mountain2"
+}

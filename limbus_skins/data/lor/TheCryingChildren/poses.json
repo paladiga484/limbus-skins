@@ -1,0 +1,287 @@
+{
+ "bundle": "../../resources.assets",
+ "head": null,
+ "poses": {
+  "Damaged": {
+   "file": "Damaged.png",
+   "pivot": [
+    0.380765,
+    -0.065764
+   ]
+  },
+  "Damaged_1_Damaged": {
+   "file": "Damaged_1_Damaged.png",
+   "pivot": [
+    0.380765,
+    -0.065764
+   ]
+  },
+  "Damaged_1_Default": {
+   "file": "Damaged_1_Default.png",
+   "pivot": [
+    0.481758,
+    -0.050822
+   ]
+  },
+  "Damaged_1_Evade": {
+   "file": "Damaged_1_Evade.png",
+   "pivot": [
+    0.380765,
+    -0.065764
+   ]
+  },
+  "Damaged_1_Guard": {
+   "file": "Damaged_1_Guard.png",
+   "pivot": [
+    0.425569,
+    -0.051643
+   ]
+  },
+  "Damaged_1_Hit": {
+   "file": "Damaged_1_Hit.png",
+   "pivot": [
+    0.482158,
+    -0.049254
+   ]
+  },
+  "Damaged_1_Move": {
+   "file": "Damaged_1_Move.png",
+   "pivot": [
+    0.481758,
+    -0.050822
+   ]
+  },
+  "Damaged_1_Penetrate": {
+   "file": "Damaged_1_Penetrate.png",
+   "pivot": [
+    0.865801,
+    -0.052716
+   ]
+  },
+  "Damaged_1_S1": {
+   "file": "Damaged_1_S1.png",
+   "pivot": [
+    0.482158,
+    -0.049254
+   ]
+  },
+  "Damaged_1_S2": {
+   "file": "Damaged_1_S2.png",
+   "pivot": [
+    0.481328,
+    -0.050746
+   ]
+  },
+  "Damaged_1_S3": {
+   "file": "Damaged_1_S3.png",
+   "pivot": [
+    0.473029,
+    -0.050822
+   ]
+  },
+  "Damaged_1_S4": {
+   "file": "Damaged_1_S4.png",
+   "pivot": [
+    0.475519,
+    -0.050822
+   ]
+  },
+  "Damaged_1_Slash": {
+   "file": "Damaged_1_Slash.png",
+   "pivot": [
+    0.644945,
+    0.159351
+   ]
+  },
+  "Damaged_1_Standing": {
+   "file": "Damaged_1_Standing.png",
+   "pivot": [
+    0.481758,
+    -0.050822
+   ]
+  },
+  "Damaged_2_Damaged": {
+   "file": "Damaged_2_Damaged.png",
+   "pivot": [
+    0.380765,
+    -0.065764
+   ]
+  },
+  "Damaged_2_Default": {
+   "file": "Damaged_2_Default.png",
+   "pivot": [
+    0.503472,
+    -0.050822
+   ]
+  },
+  "Damaged_2_Evade": {
+   "file": "Damaged_2_Evade.png",
+   "pivot": [
+    0.380765,
+    -0.065764
+   ]
+  },
+  "Damaged_2_Guard": {
+   "file": "Damaged_2_Guard.png",
+   "pivot": [
+    0.424561,
+    -0.051643
+   ]
+  },
+  "Damaged_2_Hit": {
+   "file": "Damaged_2_Hit.png",
+   "pivot": [
+    0.503472,
+    -0.050822
+   ]
+  },
+  "Damaged_2_Move": {
+   "file": "Damaged_2_Move.png",
+   "pivot": [
+    0.503472,
+    -0.050822
+   ]
+  },
+  "Damaged_2_Penetrate": {
+   "file": "Damaged_2_Penetrate.png",
+   "pivot": [
+    0.865801,
+    -0.032915
+   ]
+  },
+  "Damaged_2_S1": {
+   "file": "Damaged_2_S1.png",
+   "pivot": [
+    0.503472,
+    -0.050822
+   ]
+  },
+  "Damaged_2_S2": {
+   "file": "Damaged_2_S2.png",
+   "pivot": [
+    0.503041,
+    -0.050822
+   ]
+  },
+  "Damaged_2_S3": {
+   "file": "Damaged_2_S3.png",
+   "pivot": [
+    0.49566,
+    -0.050822
+   ]
+  },
+  "Damaged_2_S4": {
+   "file": "Damaged_2_S4.png",
+   "pivot": [
+    0.499132,
+    -0.050822
+   ]
+  },
+  "Damaged_2_Slash": {
+   "file": "Damaged_2_Slash.png",
+   "pivot": [
+    0.670678,
+    0.159351
+   ]
+  },
+  "Damaged_2_Standing": {
+   "file": "Damaged_2_Standing.png",
+   "pivot": [
+    0.503472,
+    -0.050822
+   ]
+  },
+  "Default": {
+   "file": "Default.png",
+   "pivot": [
+    0.482158,
+    -0.050822
+   ]
+  },
+  "Evade": {
+   "file": "Evade.png",
+   "pivot": [
+    0.425569,
+    -0.051643
+   ]
+  },
+  "G": {
+   "file": "G.png",
+   "pivot": [
+    0.502304,
+    0.504132
+   ]
+  },
+  "Guard": {
+   "file": "Guard.png",
+   "pivot": [
+    0.425569,
+    -0.051643
+   ]
+  },
+  "Hit": {
+   "file": "Hit.png",
+   "pivot": [
+    0.482158,
+    -0.049254
+   ]
+  },
+  "Move": {
+   "file": "Move.png",
+   "pivot": [
+    0.482158,
+    -0.050822
+   ]
+  },
+  "Penetrate": {
+   "file": "Penetrate.png",
+   "pivot": [
+    0.865801,
+    -0.052716
+   ]
+  },
+  "S1": {
+   "file": "S1.png",
+   "pivot": [
+    0.482158,
+    -0.049254
+   ]
+  },
+  "S2": {
+   "file": "S2.png",
+   "pivot": [
+    0.480897,
+    -0.050746
+   ]
+  },
+  "S3": {
+   "file": "S3.png",
+   "pivot": [
+    0.473029,
+    -0.050822
+   ]
+  },
+  "S4": {
+   "file": "S4.png",
+   "pivot": [
+    0.475519,
+    -0.050822
+   ]
+  },
+  "Slash": {
+   "file": "Slash.png",
+   "pivot": [
+    0.644945,
+    0.159351
+   ]
+  },
+  "Standing": {
+   "file": "Standing.png",
+   "pivot": [
+    0.482158,
+    -0.050822
+   ]
+  }
+ },
+ "prefab": "TheCryingChildren"
+}

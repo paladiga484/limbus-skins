@@ -5,6 +5,7 @@
   a skill, one for a guard, hit, dash or death), so they flicked between stills; each move now gets
   every frame, at the donor's own pacing, the idle and the dash looping. Their dash is their own walk,
   not a skill's wind-up.
+- **New fights from Library of Ruina, EXP Luxcavation stages 20-24:** the Crying Children (three waves, breaking), the Mountain of Smiling Bodies (three growths), the Red Mist, Arbiter Garion, and Arbiter Zena with the Claw Baral together - each in its own Library of Ruina sprites, with its own skills, sins and resistances.
 - **Twilight's Apocalypse Bird is huge; its fourth skill is the wing laser, charged then fired across the field:** twice the Long Bird's height (16.7 units), its skill slots and
   hit point raised with it.
 - **Lobotomy Corporation's animations, for real:** its skeletons are an older Spine format whose turns

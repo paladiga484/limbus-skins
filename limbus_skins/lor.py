@@ -49,7 +49,9 @@ def _about(m, k, ax, ay):
 
 
 def poses(bundle, prefix, ppu=100, head=None, only=None):
-    """{motion: (RGBA image, (pivot x, pivot y))} for every GameObject named <prefix>_<motion>.
+    """{motion: (RGBA image, (pivot x, pivot y))} for every GameObject named <prefix>_<motion>
+    An abnormality's prefab (prefix = its root, e.g. Creature_Mountain1) names its single-sprite
+    motions bare: there every GameObject drawing a sprite of its own is a motion, named for it.
     The pivot is the character's origin (its feet), as a fraction of the image, bottom-up.
     head = {"parts": [child names], "neck": child name, "scale": k} shrinks those parts about
     the neck's centre: Library of Ruina draws big chibi heads that sit oddly on a sinner.
@@ -57,6 +59,9 @@ def poses(bundle, prefix, ppu=100, head=None, only=None):
     from PIL import Image
     env = unitypy().load(bundle)
     objs = {o.path_id: o for o in env.objects}
+    names = {o.read_typetree()["m_Name"] for o in env.objects if o.type.name == "GameObject"}
+    if prefix and prefix in names and not any(n.startswith(prefix + "_") for n in names):
+        prefix = ""
 
     def tt(pid):
         return objs[pid].read_typetree()
@@ -66,9 +71,14 @@ def poses(bundle, prefix, ppu=100, head=None, only=None):
         if o.type.name != "GameObject":
             continue
         go = o.read_typetree()
-        if not go["m_Name"].startswith(prefix + "_"):
+        if prefix:
+            if not go["m_Name"].startswith(prefix + "_"):
+                continue
+            motion = go["m_Name"][len(prefix) + 1:]
+        elif any(objs[c["component"]["m_PathID"]].type.name == "SpriteRenderer" for c in go["m_Component"]):
+            motion = go["m_Name"]
+        else:
             continue
-        motion = go["m_Name"][len(prefix) + 1:]
         if motion in out or (only is not None and motion not in only):
             continue
         parts = []

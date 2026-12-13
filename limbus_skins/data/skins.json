@@ -11086,6 +11086,2276 @@
     "title": "Was it worth it?",
     "by": "GreenBerry"
    }
+  },
+  "crying-children": {
+   "title": "The Crying Children (EXP Luxcavation, stage 20's tab, every day)",
+   "becomes": "EXP Luxcavation's stage 20 becomes Philip's Distortion as Library of Ruina draws it: the Crying Children whole, then cracking, then breaking - three waves, burning as they weep",
+   "tested": false,
+   "records": {
+    "battle-exp-dungeon": {
+     "20": {
+      "waveList": [
+       {
+        "battleMapInfo": {
+         "mapName": "Walpu10_FloorOfHistory"
+        },
+        "unitList": [
+         {
+          "unitID": 98830,
+          "unitCount": 1,
+          "unitLevel": 63
+         }
+        ],
+        "bgmList": [
+         "Battle_Cp10_Enemy_1"
+        ],
+        "enemyPositionID": 251,
+        "allyPositionID": 252
+       },
+       {
+        "battleMapInfo": {
+         "mapName": "Walpu10_FloorOfHistory"
+        },
+        "unitList": [
+         {
+          "unitID": 98831,
+          "unitCount": 1,
+          "unitLevel": 63
+         }
+        ],
+        "bgmList": [
+         "Battle_Cp10_Enemy_1"
+        ],
+        "enemyPositionID": 251,
+        "allyPositionID": 252
+       },
+       {
+        "battleMapInfo": {
+         "mapName": "Walpu10_FloorOfHistory"
+        },
+        "unitList": [
+         {
+          "unitID": 98832,
+          "unitCount": 1,
+          "unitLevel": 63
+         }
+        ],
+        "bgmList": [
+         "Battle_Cp10_Enemy_1"
+        ],
+        "enemyPositionID": 251,
+        "allyPositionID": 252
+       }
+      ],
+      "stageScriptList": [
+       "Refill"
+      ],
+      "participantInfo": {
+       "min": 1,
+       "max": 7
+      }
+     }
+    },
+    "exp-dungeon": {
+     "20": {
+      "daysofweek": [
+       "MON",
+       "TUE",
+       "WED",
+       "THU",
+       "FRI",
+       "SAT",
+       "SUN"
+      ],
+      "uiConfig.tabLabel": "CRYING\nCHILDREN"
+     }
+    },
+    "enemy": {
+     "98830": {
+      "=clone": 90143,
+      "hp": {
+       "defaultStat": 2200,
+       "incrementByLevel": 30
+      },
+      "minSpeedList": [
+       6
+      ],
+      "maxSpeedList": [
+       9
+      ],
+      "startActionSlotNumList": [
+       3,
+       3,
+       4
+      ],
+      "maxActionSlotNum": 4,
+      "appearance": "98830_CryingChildrenAppearance"
+     },
+     "98831": {
+      "=clone": 90143,
+      "hp": {
+       "defaultStat": 2600,
+       "incrementByLevel": 38
+      },
+      "minSpeedList": [
+       6
+      ],
+      "maxSpeedList": [
+       10
+      ],
+      "startActionSlotNumList": [
+       3,
+       3,
+       4
+      ],
+      "maxActionSlotNum": 4,
+      "appearance": "98831_CryingChildrenAppearance"
+     },
+     "98832": {
+      "=clone": 90143,
+      "hp": {
+       "defaultStat": 3000,
+       "incrementByLevel": 46
+      },
+      "minSpeedList": [
+       6
+      ],
+      "maxSpeedList": [
+       11
+      ],
+      "startActionSlotNumList": [
+       3,
+       3,
+       4
+      ],
+      "maxActionSlotNum": 4,
+      "appearance": "98832_CryingChildrenAppearance"
+     }
+    }
+   },
+   "kits": {
+    "98830": {
+     "moves": {
+      "1": {
+       "attributeType": "CRIMSON",
+       "atkType": "HIT",
+       "defaultValue": 13,
+       "coins": [
+        7,
+        7,
+        7
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Combustion",
+         "stack": 4,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "2": {
+       "attributeType": "CRIMSON",
+       "atkType": "PENETRATE",
+       "defaultValue": 14,
+       "coins": [
+        8,
+        8
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Combustion",
+         "stack": 3,
+         "activeRound": 0,
+         "turn": 1
+        },
+        {
+         "buffKeyword": "Sinking",
+         "stack": 3,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "3": {
+       "attributeType": "SCARLET",
+       "atkType": "SLASH",
+       "defaultValue": 15,
+       "coins": [
+        7,
+        7,
+        7,
+        7
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Laceration",
+         "stack": 3,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "4": {
+       "attributeType": "CRIMSON",
+       "atkType": "HIT",
+       "defaultValue": 22,
+       "coins": [
+        11,
+        11,
+        11
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Combustion",
+         "stack": 8,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "onUse": [
+        {
+         "buffKeyword": "AttackDmgUp",
+         "stack": 3,
+         "activeRound": 0,
+         "target": "Self"
+        }
+       ],
+       "super": true,
+       "weight": 3
+      }
+     },
+     "texts": {
+      "1": {
+       "name": "Burning Tears"
+      },
+      "2": {
+       "name": "Sorrow"
+      },
+      "3": {
+       "name": "Crumbling"
+      },
+      "4": {
+       "name": "Children's Wail"
+      }
+     },
+     "skills_of": 11005,
+     "own": true,
+     "resist": {
+      "CRIMSON": 0.5,
+      "AZURE": 1.5
+     }
+    },
+    "98831": {
+     "moves": {
+      "1": {
+       "attributeType": "CRIMSON",
+       "atkType": "HIT",
+       "defaultValue": 14,
+       "coins": [
+        7,
+        7,
+        7
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Combustion",
+         "stack": 5,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "2": {
+       "attributeType": "CRIMSON",
+       "atkType": "PENETRATE",
+       "defaultValue": 15,
+       "coins": [
+        8,
+        8
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Combustion",
+         "stack": 3,
+         "activeRound": 0,
+         "turn": 1
+        },
+        {
+         "buffKeyword": "Sinking",
+         "stack": 3,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "3": {
+       "attributeType": "SCARLET",
+       "atkType": "SLASH",
+       "defaultValue": 16,
+       "coins": [
+        7,
+        7,
+        7,
+        7
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Laceration",
+         "stack": 4,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "4": {
+       "attributeType": "CRIMSON",
+       "atkType": "HIT",
+       "defaultValue": 24,
+       "coins": [
+        11,
+        11,
+        11
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Combustion",
+         "stack": 10,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "onUse": [
+        {
+         "buffKeyword": "AttackDmgUp",
+         "stack": 4,
+         "activeRound": 0,
+         "target": "Self"
+        }
+       ],
+       "super": true,
+       "weight": 3
+      }
+     },
+     "texts": {
+      "1": {
+       "name": "Burning Tears"
+      },
+      "2": {
+       "name": "Sorrow"
+      },
+      "3": {
+       "name": "Crumbling"
+      },
+      "4": {
+       "name": "Children's Wail"
+      }
+     },
+     "skills_of": 11005,
+     "own": true,
+     "resist": {
+      "CRIMSON": 0.5,
+      "AZURE": 1.5
+     }
+    },
+    "98832": {
+     "moves": {
+      "1": {
+       "attributeType": "CRIMSON",
+       "atkType": "HIT",
+       "defaultValue": 15,
+       "coins": [
+        7,
+        7,
+        7
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Combustion",
+         "stack": 6,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "2": {
+       "attributeType": "CRIMSON",
+       "atkType": "PENETRATE",
+       "defaultValue": 16,
+       "coins": [
+        8,
+        8
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Combustion",
+         "stack": 3,
+         "activeRound": 0,
+         "turn": 1
+        },
+        {
+         "buffKeyword": "Sinking",
+         "stack": 3,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "3": {
+       "attributeType": "SCARLET",
+       "atkType": "SLASH",
+       "defaultValue": 17,
+       "coins": [
+        7,
+        7,
+        7,
+        7
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Laceration",
+         "stack": 5,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "4": {
+       "attributeType": "CRIMSON",
+       "atkType": "HIT",
+       "defaultValue": 26,
+       "coins": [
+        11,
+        11,
+        11
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Combustion",
+         "stack": 12,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "onUse": [
+        {
+         "buffKeyword": "AttackDmgUp",
+         "stack": 5,
+         "activeRound": 0,
+         "target": "Self"
+        }
+       ],
+       "super": true,
+       "weight": 3
+      }
+     },
+     "texts": {
+      "1": {
+       "name": "Burning Tears"
+      },
+      "2": {
+       "name": "Sorrow"
+      },
+      "3": {
+       "name": "Crumbling"
+      },
+      "4": {
+       "name": "Children's Wail"
+      }
+     },
+     "skills_of": 11005,
+     "own": true,
+     "resist": {
+      "CRIMSON": 0.5,
+      "AZURE": 1.5
+     }
+    }
+   },
+   "bodies": {
+    "98830_CryingChildrenAppearance": {
+     "name": "The Crying Children",
+     "donor": "11005_Sinclair_NCorpAppearance",
+     "fallback": "90143_TCorp_EliteAppearance",
+     "lor": {
+      "bundle": "../../resources.assets",
+      "prefab": "TheCryingChildren",
+      "smear": [
+       "move"
+      ],
+      "idle_time": 2.0,
+      "map": {
+       "idle": [
+        "Default"
+       ],
+       "move": [
+        "Move"
+       ],
+       "gud": [
+        "Guard"
+       ],
+       "miss": [
+        "Evade"
+       ],
+       "dmg": [
+        "Damaged"
+       ],
+       "dead": [
+        "Damaged"
+       ],
+       "S1": [
+        "S1"
+       ],
+       "S2": [
+        "S2"
+       ],
+       "S3": [
+        "S3"
+       ],
+       "S4": [
+        "S4"
+       ]
+      },
+      "stands": 5.0
+     },
+     "boss": true,
+     "sins": {
+      "S1": "CRIMSON",
+      "S2": "CRIMSON",
+      "S3": "SCARLET",
+      "S4": "CRIMSON"
+     }
+    },
+    "98831_CryingChildrenAppearance": {
+     "name": "The Crying Children",
+     "donor": "11005_Sinclair_NCorpAppearance",
+     "fallback": "90143_TCorp_EliteAppearance",
+     "lor": {
+      "bundle": "../../resources.assets",
+      "prefab": "TheCryingChildren",
+      "smear": [
+       "move"
+      ],
+      "idle_time": 2.0,
+      "map": {
+       "idle": [
+        "Damaged_1_Default"
+       ],
+       "move": [
+        "Damaged_1_Move"
+       ],
+       "gud": [
+        "Damaged_1_Guard"
+       ],
+       "miss": [
+        "Damaged_1_Evade"
+       ],
+       "dmg": [
+        "Damaged_1_Damaged"
+       ],
+       "dead": [
+        "Damaged_1_Damaged"
+       ],
+       "S1": [
+        "Damaged_1_S1"
+       ],
+       "S2": [
+        "Damaged_1_S2"
+       ],
+       "S3": [
+        "Damaged_1_S3"
+       ],
+       "S4": [
+        "Damaged_1_S4"
+       ]
+      },
+      "stands": 5.0
+     },
+     "boss": true,
+     "sins": {
+      "S1": "CRIMSON",
+      "S2": "CRIMSON",
+      "S3": "SCARLET",
+      "S4": "CRIMSON"
+     }
+    },
+    "98832_CryingChildrenAppearance": {
+     "name": "The Crying Children",
+     "donor": "11005_Sinclair_NCorpAppearance",
+     "fallback": "90143_TCorp_EliteAppearance",
+     "lor": {
+      "bundle": "../../resources.assets",
+      "prefab": "TheCryingChildren",
+      "smear": [
+       "move"
+      ],
+      "idle_time": 2.0,
+      "map": {
+       "idle": [
+        "Damaged_2_Default"
+       ],
+       "move": [
+        "Damaged_2_Move"
+       ],
+       "gud": [
+        "Damaged_2_Guard"
+       ],
+       "miss": [
+        "Damaged_2_Evade"
+       ],
+       "dmg": [
+        "Damaged_2_Damaged"
+       ],
+       "dead": [
+        "Damaged_2_Damaged"
+       ],
+       "S1": [
+        "Damaged_2_S1"
+       ],
+       "S2": [
+        "Damaged_2_S2"
+       ],
+       "S3": [
+        "Damaged_2_S3"
+       ],
+       "S4": [
+        "Damaged_2_S4"
+       ]
+      },
+      "stands": 5.0
+     },
+     "boss": true,
+     "sins": {
+      "S1": "CRIMSON",
+      "S2": "CRIMSON",
+      "S3": "SCARLET",
+      "S4": "CRIMSON"
+     }
+    }
+   },
+   "enemy_names": [
+    "98830",
+    "98831",
+    "98832"
+   ],
+   "music": {
+    "request": "EnterExpDungeon",
+    "dungeon": 20,
+    "file": "gone-angels.ogg",
+    "title": "Gone Angels",
+    "by": "Mili - Library of Ruina"
+   }
+  },
+  "mountain": {
+   "title": "Mountain of Smiling Bodies (EXP Luxcavation, stage 21's tab, every day)",
+   "becomes": "EXP Luxcavation's stage 21 becomes the Mountain of Smiling Bodies as Library of Ruina draws it, growing each wave: three bodies, each bigger than the last",
+   "tested": false,
+   "records": {
+    "battle-exp-dungeon": {
+     "21": {
+      "waveList": [
+       {
+        "battleMapInfo": {
+         "mapName": "Walpu10_FloorOfHistory"
+        },
+        "unitList": [
+         {
+          "unitID": 98833,
+          "unitCount": 1,
+          "unitLevel": 63
+         }
+        ],
+        "bgmList": [
+         "Battle_Cp10_Enemy_1"
+        ],
+        "enemyPositionID": 251,
+        "allyPositionID": 252
+       },
+       {
+        "battleMapInfo": {
+         "mapName": "Walpu10_FloorOfHistory"
+        },
+        "unitList": [
+         {
+          "unitID": 98834,
+          "unitCount": 1,
+          "unitLevel": 63
+         }
+        ],
+        "bgmList": [
+         "Battle_Cp10_Enemy_1"
+        ],
+        "enemyPositionID": 251,
+        "allyPositionID": 252
+       },
+       {
+        "battleMapInfo": {
+         "mapName": "Walpu10_FloorOfHistory"
+        },
+        "unitList": [
+         {
+          "unitID": 98835,
+          "unitCount": 1,
+          "unitLevel": 63
+         }
+        ],
+        "bgmList": [
+         "Battle_Cp10_Enemy_1"
+        ],
+        "enemyPositionID": 251,
+        "allyPositionID": 252
+       }
+      ],
+      "stageScriptList": [
+       "Refill"
+      ],
+      "participantInfo": {
+       "min": 1,
+       "max": 7
+      }
+     }
+    },
+    "exp-dungeon": {
+     "21": {
+      "daysofweek": [
+       "MON",
+       "TUE",
+       "WED",
+       "THU",
+       "FRI",
+       "SAT",
+       "SUN"
+      ],
+      "uiConfig.tabLabel": "MOUNTAIN"
+     }
+    },
+    "enemy": {
+     "98833": {
+      "=clone": 90143,
+      "hp": {
+       "defaultStat": 2400,
+       "incrementByLevel": 50
+      },
+      "minSpeedList": [
+       4
+      ],
+      "maxSpeedList": [
+       8
+      ],
+      "startActionSlotNumList": [
+       3,
+       3,
+       3
+      ],
+      "maxActionSlotNum": 4,
+      "appearance": "98833_MountainAppearance"
+     },
+     "98834": {
+      "=clone": 90143,
+      "hp": {
+       "defaultStat": 3200,
+       "incrementByLevel": 60
+      },
+      "minSpeedList": [
+       4
+      ],
+      "maxSpeedList": [
+       9
+      ],
+      "startActionSlotNumList": [
+       4,
+       3,
+       4
+      ],
+      "maxActionSlotNum": 4,
+      "appearance": "98834_MountainAppearance"
+     },
+     "98835": {
+      "=clone": 90143,
+      "hp": {
+       "defaultStat": 4200,
+       "incrementByLevel": 70
+      },
+      "minSpeedList": [
+       4
+      ],
+      "maxSpeedList": [
+       10
+      ],
+      "startActionSlotNumList": [
+       4,
+       3,
+       4
+      ],
+      "maxActionSlotNum": 4,
+      "appearance": "98835_MountainAppearance"
+     }
+    }
+   },
+   "kits": {
+    "98833": {
+     "moves": {
+      "1": {
+       "attributeType": "VIOLET",
+       "atkType": "PENETRATE",
+       "defaultValue": 14,
+       "coins": [
+        7,
+        7,
+        7
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Laceration",
+         "stack": 4,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "2": {
+       "attributeType": "AZURE",
+       "atkType": "HIT",
+       "defaultValue": 16,
+       "coins": [
+        8,
+        8,
+        8
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Sinking",
+         "stack": 5,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "3": {
+       "attributeType": "VIOLET",
+       "atkType": "HIT",
+       "defaultValue": 23,
+       "coins": [
+        10,
+        10,
+        10
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Laceration",
+         "stack": 6,
+         "activeRound": 0,
+         "turn": 1
+        },
+        {
+         "buffKeyword": "Sinking",
+         "stack": 4,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "onUse": [
+        {
+         "buffKeyword": "AttackDmgUp",
+         "stack": 3,
+         "activeRound": 0,
+         "target": "Self"
+        }
+       ],
+       "super": true,
+       "weight": 3
+      }
+     },
+     "texts": {
+      "1": {
+       "name": "Devour"
+      },
+      "2": {
+       "name": "Smile"
+      },
+      "3": {
+       "name": "Mountain of Bodies"
+      }
+     },
+     "skills_of": 11005,
+     "own": true,
+     "resist": {
+      "VIOLET": 0.6,
+      "SCARLET": 0.8,
+      "AZURE": 1.4
+     }
+    },
+    "98834": {
+     "moves": {
+      "1": {
+       "attributeType": "VIOLET",
+       "atkType": "PENETRATE",
+       "defaultValue": 16,
+       "coins": [
+        7,
+        7,
+        7,
+        7
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Laceration",
+         "stack": 5,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "2": {
+       "attributeType": "AZURE",
+       "atkType": "HIT",
+       "defaultValue": 18,
+       "coins": [
+        8,
+        8,
+        8
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Sinking",
+         "stack": 6,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "3": {
+       "attributeType": "VIOLET",
+       "atkType": "HIT",
+       "defaultValue": 26,
+       "coins": [
+        10,
+        10,
+        10
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Laceration",
+         "stack": 7,
+         "activeRound": 0,
+         "turn": 1
+        },
+        {
+         "buffKeyword": "Sinking",
+         "stack": 5,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "onUse": [
+        {
+         "buffKeyword": "AttackDmgUp",
+         "stack": 4,
+         "activeRound": 0,
+         "target": "Self"
+        }
+       ],
+       "super": true,
+       "weight": 3
+      }
+     },
+     "texts": {
+      "1": {
+       "name": "Devour"
+      },
+      "2": {
+       "name": "Smile"
+      },
+      "3": {
+       "name": "Mountain of Bodies"
+      }
+     },
+     "skills_of": 11005,
+     "own": true,
+     "resist": {
+      "VIOLET": 0.6,
+      "SCARLET": 0.8,
+      "AZURE": 1.4
+     }
+    },
+    "98835": {
+     "moves": {
+      "1": {
+       "attributeType": "VIOLET",
+       "atkType": "PENETRATE",
+       "defaultValue": 18,
+       "coins": [
+        7,
+        7,
+        7,
+        7,
+        7
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Laceration",
+         "stack": 6,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "2": {
+       "attributeType": "AZURE",
+       "atkType": "HIT",
+       "defaultValue": 20,
+       "coins": [
+        8,
+        8,
+        8
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Sinking",
+         "stack": 7,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "3": {
+       "attributeType": "VIOLET",
+       "atkType": "HIT",
+       "defaultValue": 29,
+       "coins": [
+        10,
+        10,
+        10
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Laceration",
+         "stack": 8,
+         "activeRound": 0,
+         "turn": 1
+        },
+        {
+         "buffKeyword": "Sinking",
+         "stack": 6,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "onUse": [
+        {
+         "buffKeyword": "AttackDmgUp",
+         "stack": 5,
+         "activeRound": 0,
+         "target": "Self"
+        }
+       ],
+       "super": true,
+       "weight": 3
+      }
+     },
+     "texts": {
+      "1": {
+       "name": "Devour"
+      },
+      "2": {
+       "name": "Bellow"
+      },
+      "3": {
+       "name": "Vomit of Corpses"
+      }
+     },
+     "skills_of": 11005,
+     "own": true,
+     "resist": {
+      "VIOLET": 0.6,
+      "SCARLET": 0.8,
+      "AZURE": 1.4
+     }
+    }
+   },
+   "bodies": {
+    "98833_MountainAppearance": {
+     "name": "Mountain of Smiling Bodies",
+     "donor": "11005_Sinclair_NCorpAppearance",
+     "fallback": "90143_TCorp_EliteAppearance",
+     "lor": {
+      "bundle": "char/char_50.pres",
+      "prefab": "Creature_Mountain1",
+      "smear": [],
+      "idle_time": 2.0,
+      "map": {
+       "idle": [
+        "Default"
+       ],
+       "move": [
+        "Move"
+       ],
+       "gud": [
+        "Default"
+       ],
+       "miss": [
+        "Move"
+       ],
+       "dmg": [
+        "Damaged"
+       ],
+       "dead": [
+        "Damaged"
+       ],
+       "S1": [
+        "Penetrate"
+       ],
+       "S2": [
+        "Penetrate"
+       ],
+       "S3": [
+        "Penetrate"
+       ]
+      },
+      "stands": 4.5
+     },
+     "boss": true,
+     "sins": {
+      "S1": "VIOLET",
+      "S2": "AZURE",
+      "S3": "VIOLET"
+     }
+    },
+    "98834_MountainAppearance": {
+     "name": "Mountain of Smiling Bodies",
+     "donor": "11005_Sinclair_NCorpAppearance",
+     "fallback": "90143_TCorp_EliteAppearance",
+     "lor": {
+      "bundle": "char/char_51.pres",
+      "prefab": "Creature_Mountain2",
+      "smear": [],
+      "idle_time": 2.0,
+      "map": {
+       "idle": [
+        "Default"
+       ],
+       "move": [
+        "Move"
+       ],
+       "gud": [
+        "Default"
+       ],
+       "miss": [
+        "Move"
+       ],
+       "dmg": [
+        "Damaged"
+       ],
+       "dead": [
+        "Damaged"
+       ],
+       "S1": [
+        "Penetrate"
+       ],
+       "S2": [
+        "AreaAtkShout_S1"
+       ],
+       "S3": [
+        "AreaAtkShout_S1"
+       ]
+      },
+      "stands": 6.5
+     },
+     "boss": true,
+     "sins": {
+      "S1": "VIOLET",
+      "S2": "AZURE",
+      "S3": "VIOLET"
+     }
+    },
+    "98835_MountainAppearance": {
+     "name": "Mountain of Smiling Bodies",
+     "donor": "11005_Sinclair_NCorpAppearance",
+     "fallback": "90143_TCorp_EliteAppearance",
+     "lor": {
+      "bundle": "char/char_52.pres",
+      "prefab": "Creature_Mountain3",
+      "smear": [],
+      "idle_time": 2.0,
+      "map": {
+       "idle": [
+        "Default"
+       ],
+       "move": [
+        "Move"
+       ],
+       "gud": [
+        "Default"
+       ],
+       "miss": [
+        "Move"
+       ],
+       "dmg": [
+        "Damaged"
+       ],
+       "dead": [
+        "Damaged"
+       ],
+       "S1": [
+        "Penetrate"
+       ],
+       "S2": [
+        "Vomit_S1"
+       ],
+       "S3": [
+        "DownAtk_S2"
+       ]
+      },
+      "stands": 8.5
+     },
+     "boss": true,
+     "sins": {
+      "S1": "VIOLET",
+      "S2": "AZURE",
+      "S3": "VIOLET"
+     }
+    }
+   },
+   "enemy_names": [
+    "98833",
+    "98834",
+    "98835"
+   ],
+   "music": {
+    "request": "EnterExpDungeon",
+    "dungeon": 21,
+    "file": "gone-angels.ogg",
+    "title": "Gone Angels",
+    "by": "Mili - Library of Ruina"
+   }
+  },
+  "red-mist": {
+   "title": "The Red Mist (EXP Luxcavation, stage 22's tab, every day)",
+   "becomes": "EXP Luxcavation's stage 22 becomes Kali, the Red Mist, as Library of Ruina draws her: Mimicry, Red Eyes, then Greater Split",
+   "tested": false,
+   "records": {
+    "battle-exp-dungeon": {
+     "22": {
+      "waveList": [
+       {
+        "battleMapInfo": {
+         "mapName": "Walpu10_FloorOfHistory"
+        },
+        "unitList": [
+         {
+          "unitID": 98836,
+          "unitCount": 1,
+          "unitLevel": 63
+         }
+        ],
+        "bgmList": [
+         "Battle_Cp10_Enemy_1"
+        ],
+        "enemyPositionID": 251,
+        "allyPositionID": 252
+       }
+      ],
+      "stageScriptList": [
+       "Refill"
+      ],
+      "participantInfo": {
+       "min": 1,
+       "max": 7
+      }
+     }
+    },
+    "exp-dungeon": {
+     "22": {
+      "daysofweek": [
+       "MON",
+       "TUE",
+       "WED",
+       "THU",
+       "FRI",
+       "SAT",
+       "SUN"
+      ],
+      "uiConfig.tabLabel": "RED MIST"
+     }
+    },
+    "enemy": {
+     "98836": {
+      "=clone": 90143,
+      "hp": {
+       "defaultStat": 3600,
+       "incrementByLevel": 50
+      },
+      "minSpeedList": [
+       7
+      ],
+      "maxSpeedList": [
+       12
+      ],
+      "startActionSlotNumList": [
+       4,
+       4,
+       5
+      ],
+      "maxActionSlotNum": 5,
+      "appearance": "98836_RedMistAppearance"
+     }
+    }
+   },
+   "kits": {
+    "98836": {
+     "moves": {
+      "1": {
+       "attributeType": "CRIMSON",
+       "atkType": "SLASH",
+       "defaultValue": 15,
+       "coins": [
+        8,
+        8,
+        8
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Laceration",
+         "stack": 4,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "2": {
+       "attributeType": "CRIMSON",
+       "atkType": "PENETRATE",
+       "defaultValue": 16,
+       "coins": [
+        9,
+        9,
+        9
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Laceration",
+         "stack": 5,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "onUse": [
+        {
+         "buffKeyword": "AttackDmgUp",
+         "stack": 2,
+         "activeRound": 0,
+         "target": "Self"
+        }
+       ]
+      },
+      "3": {
+       "attributeType": "CRIMSON",
+       "atkType": "SLASH",
+       "defaultValue": 19,
+       "coins": [
+        9,
+        9,
+        9,
+        9
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Laceration",
+         "stack": 6,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "onUse": [
+        {
+         "buffKeyword": "Agility",
+         "stack": 3,
+         "activeRound": 0,
+         "target": "Self"
+        }
+       ]
+      },
+      "4": {
+       "attributeType": "CRIMSON",
+       "atkType": "SLASH",
+       "defaultValue": 28,
+       "coins": [
+        14,
+        14,
+        14
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Laceration",
+         "stack": 10,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "onUse": [
+        {
+         "buffKeyword": "AttackDmgUp",
+         "stack": 5,
+         "activeRound": 0,
+         "target": "Self"
+        }
+       ],
+       "super": true,
+       "weight": 3
+      }
+     },
+     "texts": {
+      "1": {
+       "name": "Level Slash"
+      },
+      "2": {
+       "name": "Spear"
+      },
+      "3": {
+       "name": "Upstanding Slash"
+      },
+      "4": {
+       "name": "Greater Split: Vertical"
+      }
+     },
+     "skills_of": 11005,
+     "own": true,
+     "resist": {
+      "CRIMSON": 0.4,
+      "SCARLET": 0.6,
+      "AZURE": 1.3
+     }
+    }
+   },
+   "bodies": {
+    "98836_RedMistAppearance": {
+     "name": "The Red Mist",
+     "donor": "11005_Sinclair_NCorpAppearance",
+     "fallback": "90143_TCorp_EliteAppearance",
+     "lor": {
+      "bundle": "char/char_490.pres",
+      "prefab": "Kali",
+      "smear": [
+       "move",
+       "S1",
+       "S2",
+       "S3",
+       "S4"
+      ],
+      "idle_time": 2.0,
+      "map": {
+       "idle": [
+        "Default",
+        "Standing"
+       ],
+       "move": [
+        "Move"
+       ],
+       "gud": [
+        "Guard"
+       ],
+       "miss": [
+        "Evade"
+       ],
+       "dmg": [
+        "Damaged"
+       ],
+       "dead": [
+        "Damaged"
+       ],
+       "S1": [
+        "Slash",
+        "Slash2"
+       ],
+       "S2": [
+        "Penetrate",
+        "Hit",
+        "Hit2"
+       ],
+       "S3": [
+        "A1",
+        "A2",
+        "A3"
+       ],
+       "S4": [
+        "A5"
+       ]
+      }
+     },
+     "boss": true,
+     "sins": {
+      "S1": "CRIMSON",
+      "S2": "CRIMSON",
+      "S3": "CRIMSON",
+      "S4": "CRIMSON"
+     }
+    }
+   },
+   "enemy_names": [
+    "98836"
+   ],
+   "music": {
+    "request": "EnterExpDungeon",
+    "dungeon": 22,
+    "file": "gone-angels.ogg",
+    "title": "Gone Angels",
+    "by": "Mili - Library of Ruina"
+   }
+  },
+  "garion": {
+   "title": "Arbiter Garion (EXP Luxcavation, stage 23's tab, every day)",
+   "becomes": "EXP Luxcavation's stage 23 becomes Garion, the Head's Arbiter before she was Binah, as Library of Ruina draws her: Lock, Fairy, Pillar, Degraded Shockwave",
+   "tested": false,
+   "records": {
+    "battle-exp-dungeon": {
+     "23": {
+      "waveList": [
+       {
+        "battleMapInfo": {
+         "mapName": "Walpu10_FloorOfHistory"
+        },
+        "unitList": [
+         {
+          "unitID": 98837,
+          "unitCount": 1,
+          "unitLevel": 63
+         }
+        ],
+        "bgmList": [
+         "Battle_Cp10_Enemy_1"
+        ],
+        "enemyPositionID": 251,
+        "allyPositionID": 252
+       }
+      ],
+      "stageScriptList": [
+       "Refill"
+      ],
+      "participantInfo": {
+       "min": 1,
+       "max": 7
+      }
+     }
+    },
+    "exp-dungeon": {
+     "23": {
+      "daysofweek": [
+       "MON",
+       "TUE",
+       "WED",
+       "THU",
+       "FRI",
+       "SAT",
+       "SUN"
+      ],
+      "uiConfig.tabLabel": "ARBITER\nGARION"
+     }
+    },
+    "enemy": {
+     "98837": {
+      "=clone": 90143,
+      "hp": {
+       "defaultStat": 4200,
+       "incrementByLevel": 55
+      },
+      "minSpeedList": [
+       8
+      ],
+      "maxSpeedList": [
+       12
+      ],
+      "startActionSlotNumList": [
+       4,
+       5,
+       5
+      ],
+      "maxActionSlotNum": 5,
+      "appearance": "98837_GarionAppearance"
+     }
+    }
+   },
+   "kits": {
+    "98837": {
+     "moves": {
+      "1": {
+       "attributeType": "AZURE",
+       "atkType": "HIT",
+       "defaultValue": 16,
+       "coins": [
+        8,
+        8,
+        8
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Binding",
+         "stack": 2,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "2": {
+       "attributeType": "INDIGO",
+       "atkType": "PENETRATE",
+       "defaultValue": 17,
+       "coins": [
+        8,
+        8,
+        8,
+        8
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Laceration",
+         "stack": 4,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "3": {
+       "attributeType": "AZURE",
+       "atkType": "HIT",
+       "defaultValue": 20,
+       "coins": [
+        10,
+        10,
+        10
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Paralysis",
+         "stack": 3,
+         "activeRound": 0,
+         "turn": 1
+        },
+        {
+         "buffKeyword": "Vibration",
+         "stack": 5,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "4": {
+       "attributeType": "AZURE",
+       "atkType": "HIT",
+       "defaultValue": 30,
+       "coins": [
+        15,
+        15,
+        15
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Binding",
+         "stack": 3,
+         "activeRound": 0,
+         "turn": 1
+        },
+        {
+         "buffKeyword": "Vibration",
+         "stack": 8,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "onUse": [
+        {
+         "buffKeyword": "AttackDmgUp",
+         "stack": 5,
+         "activeRound": 0,
+         "target": "Self"
+        },
+        {
+         "buffKeyword": "Protection",
+         "stack": 3,
+         "activeRound": 0,
+         "target": "Self"
+        }
+       ],
+       "super": true,
+       "weight": 3
+      }
+     },
+     "texts": {
+      "1": {
+       "name": "Lock"
+      },
+      "2": {
+       "name": "Fairy"
+      },
+      "3": {
+       "name": "Pillar"
+      },
+      "4": {
+       "name": "Degraded Shockwave"
+      }
+     },
+     "skills_of": 11005,
+     "own": true,
+     "resist": {
+      "AZURE": 0.4,
+      "INDIGO": 0.5,
+      "CRIMSON": 0.7,
+      "SCARLET": 0.7,
+      "AMBER": 0.7
+     }
+    }
+   },
+   "bodies": {
+    "98837_GarionAppearance": {
+     "name": "Arbiter Garion",
+     "donor": "11005_Sinclair_NCorpAppearance",
+     "fallback": "90143_TCorp_EliteAppearance",
+     "lor": {
+      "bundle": "char/char_419.pres",
+      "prefab": "Binah",
+      "smear": [
+       "move",
+       "S1",
+       "S2",
+       "S3",
+       "S4"
+      ],
+      "idle_time": 2.0,
+      "map": {
+       "idle": [
+        "Default",
+        "Standing"
+       ],
+       "move": [
+        "Move"
+       ],
+       "gud": [
+        "Guard"
+       ],
+       "miss": [
+        "Evade"
+       ],
+       "dmg": [
+        "Damaged"
+       ],
+       "dead": [
+        "Damaged"
+       ],
+       "S1": [
+        "S1",
+        "Slash"
+       ],
+       "S2": [
+        "S2",
+        "Penetrate"
+       ],
+       "S3": [
+        "S3",
+        "S4"
+       ],
+       "S4": [
+        "S5",
+        "Special"
+       ]
+      }
+     },
+     "boss": true,
+     "sins": {
+      "S1": "AZURE",
+      "S2": "INDIGO",
+      "S3": "AZURE",
+      "S4": "AZURE"
+     }
+    }
+   },
+   "enemy_names": [
+    "98837"
+   ],
+   "music": {
+    "request": "EnterExpDungeon",
+    "dungeon": 23,
+    "file": "gone-angels.ogg",
+    "title": "Gone Angels",
+    "by": "Mili - Library of Ruina"
+   }
+  },
+  "the-head": {
+   "title": "Arbiter Zena and the Claw Baral (EXP Luxcavation, stage 24's tab, every day)",
+   "becomes": "EXP Luxcavation's stage 24 becomes the Head's own at the Library's end, as Library of Ruina draws them: Arbiter Zena's binding Singularities beside the Claw Baral's serums, both at once",
+   "tested": false,
+   "records": {
+    "battle-exp-dungeon": {
+     "24": {
+      "waveList": [
+       {
+        "battleMapInfo": {
+         "mapName": "Walpu10_FloorOfHistory"
+        },
+        "unitList": [
+         {
+          "unitID": 98838,
+          "unitCount": 1,
+          "unitLevel": 63
+         },
+         {
+          "unitID": 98839,
+          "unitCount": 1,
+          "unitLevel": 63
+         }
+        ],
+        "bgmList": [
+         "Battle_Cp10_Enemy_1"
+        ],
+        "enemyPositionID": 251,
+        "allyPositionID": 252
+       }
+      ],
+      "stageScriptList": [
+       "Refill"
+      ],
+      "participantInfo": {
+       "min": 1,
+       "max": 7
+      }
+     }
+    },
+    "exp-dungeon": {
+     "24": {
+      "daysofweek": [
+       "MON",
+       "TUE",
+       "WED",
+       "THU",
+       "FRI",
+       "SAT",
+       "SUN"
+      ],
+      "uiConfig.tabLabel": "ZENA &\nBARAL"
+     }
+    },
+    "enemy": {
+     "98838": {
+      "=clone": 90143,
+      "hp": {
+       "defaultStat": 3800,
+       "incrementByLevel": 50
+      },
+      "minSpeedList": [
+       7
+      ],
+      "maxSpeedList": [
+       11
+      ],
+      "startActionSlotNumList": [
+       3,
+       4,
+       4
+      ],
+      "maxActionSlotNum": 4,
+      "appearance": "98838_ZenaAppearance"
+     },
+     "98839": {
+      "=clone": 90143,
+      "hp": {
+       "defaultStat": 3400,
+       "incrementByLevel": 45
+      },
+      "minSpeedList": [
+       8
+      ],
+      "maxSpeedList": [
+       13
+      ],
+      "startActionSlotNumList": [
+       3,
+       4,
+       4
+      ],
+      "maxActionSlotNum": 4,
+      "appearance": "98839_BaralAppearance"
+     }
+    }
+   },
+   "kits": {
+    "98838": {
+     "moves": {
+      "1": {
+       "attributeType": "AZURE",
+       "atkType": "HIT",
+       "defaultValue": 16,
+       "coins": [
+        8,
+        8,
+        8
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Binding",
+         "stack": 3,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "2": {
+       "attributeType": "INDIGO",
+       "atkType": "PENETRATE",
+       "defaultValue": 17,
+       "coins": [
+        8,
+        8,
+        8
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Paralysis",
+         "stack": 2,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "3": {
+       "attributeType": "AZURE",
+       "atkType": "HIT",
+       "defaultValue": 21,
+       "coins": [
+        10,
+        10,
+        10
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Vibration",
+         "stack": 6,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "onUse": [
+        {
+         "buffKeyword": "Protection",
+         "stack": 2,
+         "activeRound": 0,
+         "target": "Self"
+        }
+       ]
+      },
+      "4": {
+       "attributeType": "AZURE",
+       "atkType": "HIT",
+       "defaultValue": 29,
+       "coins": [
+        14,
+        14,
+        14
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Binding",
+         "stack": 3,
+         "activeRound": 0,
+         "turn": 1
+        },
+        {
+         "buffKeyword": "Burst",
+         "stack": 6,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "onUse": [
+        {
+         "buffKeyword": "AttackDmgUp",
+         "stack": 4,
+         "activeRound": 0,
+         "target": "Self"
+        }
+       ],
+       "super": true,
+       "weight": 3
+      }
+     },
+     "texts": {
+      "1": {
+       "name": "Binding"
+      },
+      "2": {
+       "name": "Shackles"
+      },
+      "3": {
+       "name": "Singularity: Pillar"
+      },
+      "4": {
+       "name": "Arbitration"
+      }
+     },
+     "skills_of": 11005,
+     "own": true,
+     "resist": {
+      "AZURE": 0.6,
+      "INDIGO": 0.6
+     }
+    },
+    "98839": {
+     "moves": {
+      "1": {
+       "attributeType": "SCARLET",
+       "atkType": "SLASH",
+       "defaultValue": 15,
+       "coins": [
+        8,
+        8,
+        8
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Laceration",
+         "stack": 4,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "2": {
+       "attributeType": "CRIMSON",
+       "atkType": "PENETRATE",
+       "defaultValue": 16,
+       "coins": [
+        8,
+        8,
+        8,
+        8
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Laceration",
+         "stack": 3,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "onUse": [
+        {
+         "buffKeyword": "Agility",
+         "stack": 2,
+         "activeRound": 0,
+         "target": "Self"
+        }
+       ]
+      },
+      "3": {
+       "attributeType": "CRIMSON",
+       "atkType": "SLASH",
+       "defaultValue": 20,
+       "coins": [
+        10,
+        10,
+        10
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Laceration",
+         "stack": 6,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "onUse": [
+        {
+         "buffKeyword": "Agility",
+         "stack": 4,
+         "activeRound": 0,
+         "target": "Self"
+        }
+       ]
+      },
+      "4": {
+       "attributeType": "VIOLET",
+       "atkType": "SLASH",
+       "defaultValue": 28,
+       "coins": [
+        13,
+        13,
+        13,
+        13
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Laceration",
+         "stack": 8,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "onUse": [
+        {
+         "buffKeyword": "AttackDmgUp",
+         "stack": 6,
+         "activeRound": 0,
+         "target": "Self"
+        },
+        {
+         "buffKeyword": "Protection",
+         "stack": 3,
+         "activeRound": 0,
+         "target": "Self"
+        }
+       ],
+       "super": true,
+       "weight": 3
+      }
+     },
+     "texts": {
+      "1": {
+       "name": "Claw"
+      },
+      "2": {
+       "name": "Pull"
+      },
+      "3": {
+       "name": "Charge"
+      },
+      "4": {
+       "name": "Serum: All"
+      }
+     },
+     "skills_of": 11005,
+     "own": true,
+     "resist": {
+      "SCARLET": 0.5,
+      "CRIMSON": 0.5,
+      "VIOLET": 0.7
+     }
+    }
+   },
+   "bodies": {
+    "98838_ZenaAppearance": {
+     "name": "Arbiter Zena",
+     "donor": "11005_Sinclair_NCorpAppearance",
+     "fallback": "90143_TCorp_EliteAppearance",
+     "lor": {
+      "bundle": "char/char_694.pres",
+      "prefab": "TheHead",
+      "smear": [
+       "move",
+       "S3",
+       "S4"
+      ],
+      "idle_time": 2.0,
+      "map": {
+       "idle": [
+        "Default"
+       ],
+       "move": [
+        "Move"
+       ],
+       "gud": [
+        "Guard"
+       ],
+       "miss": [
+        "Evade"
+       ],
+       "dmg": [
+        "Damaged"
+       ],
+       "dead": [
+        "Damaged"
+       ],
+       "S1": [
+        "S1_Binding"
+       ],
+       "S2": [
+        "S2_Binding",
+        "Slash"
+       ],
+       "S3": [
+        "Area_S3"
+       ],
+       "S4": [
+        "Area_S4"
+       ]
+      }
+     },
+     "boss": true,
+     "sins": {
+      "S1": "AZURE",
+      "S2": "INDIGO",
+      "S3": "AZURE",
+      "S4": "AZURE"
+     }
+    },
+    "98839_BaralAppearance": {
+     "name": "The Claw Baral",
+     "donor": "11005_Sinclair_NCorpAppearance",
+     "fallback": "90143_TCorp_EliteAppearance",
+     "lor": {
+      "bundle": "char/char_693.pres",
+      "prefab": "TheClaw",
+      "smear": [
+       "move",
+       "S1",
+       "S2",
+       "S3"
+      ],
+      "idle_time": 2.0,
+      "map": {
+       "idle": [
+        "Default",
+        "Standing"
+       ],
+       "move": [
+        "Move"
+       ],
+       "gud": [
+        "Guard"
+       ],
+       "miss": [
+        "Evade"
+       ],
+       "dmg": [
+        "Damaged"
+       ],
+       "dead": [
+        "Damaged"
+       ],
+       "S1": [
+        "S1",
+        "S1_SlashUp"
+       ],
+       "S2": [
+        "S2",
+        "S2_Pull"
+       ],
+       "S3": [
+        "S3_ReadyCharge",
+        "S4_Charge",
+        "S5_EndCarge"
+       ],
+       "S4": [
+        "S10_GreenSerum",
+        "S14_AllSerum"
+       ]
+      }
+     },
+     "boss": true,
+     "sins": {
+      "S1": "SCARLET",
+      "S2": "CRIMSON",
+      "S3": "CRIMSON",
+      "S4": "VIOLET"
+     }
+    }
+   },
+   "enemy_names": [
+    "98838",
+    "98839"
+   ],
+   "music": {
+    "request": "EnterExpDungeon",
+    "dungeon": 24,
+    "file": "gone-angels.ogg",
+    "title": "Gone Angels",
+    "by": "Mili - Library of Ruina"
+   }
   }
  },
  "rules": {

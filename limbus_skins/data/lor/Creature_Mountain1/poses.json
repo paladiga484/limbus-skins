@@ -1,0 +1,35 @@
+{
+ "bundle": "char/char_50.pres",
+ "head": null,
+ "poses": {
+  "Damaged": {
+   "file": "Damaged.png",
+   "pivot": [
+    -0.085657,
+    -0.592975
+   ]
+  },
+  "Default": {
+   "file": "Default.png",
+   "pivot": [
+    0.03861,
+    -0.569721
+   ]
+  },
+  "Move": {
+   "file": "Move.png",
+   "pivot": [
+    0.233846,
+    -0.594203
+   ]
+  },
+  "Penetrate": {
+   "file": "Penetrate.png",
+   "pivot": [
+    0.33532,
+    -0.132312
+   ]
+  }
+ },
+ "prefab": "Creature_Mountain1"
+}
