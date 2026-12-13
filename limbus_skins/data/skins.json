@@ -8100,6 +8100,11 @@
        "S2": "SLASH",
        "S3": "HIT",
        "S4": "HIT"
+      },
+      "stands": 16.7,
+      "anchors": {
+       "center": 7.36,
+       "height": 12.15
       }
      }
     },
