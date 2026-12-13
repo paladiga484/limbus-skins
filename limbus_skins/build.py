@@ -18,7 +18,7 @@ from . import art, audit, bundle, cards, covers, game, helpers, lor, lortext, ow
 FORMS = ".forms"  # built/<skin>.forms: another body a skin turns into, swapped in apart from it
 CARD = ".card"    # built/<skin>.card: the identity's card pictures, when they aren't in its body's file
 COVER = ".cover"  # built/<ally>.cover: an identity of our own's own card pictures (covers.py), not swapped in
-FORMAT = 83      # bump when built skins change shape: older builds are rebuilt on apply
+FORMAT = 84      # bump when built skins change shape: older builds are rebuilt on apply
 
 
 def _no_repeats(pairs):
@@ -46,7 +46,7 @@ def catalog():
             skins[key] = dict(e, key=key, kind=one)
             if one in ("fight", "rule"):
                 skins[key].setdefault("identity", 0)        # a stage or a rule: no identity of its own
-    skins = with_own_kits(with_allies(skins))
+    skins = with_phases(with_own_kits(with_allies(skins)))
     check_copies(skins)
     return skins
 
@@ -189,6 +189,82 @@ def with_own_kits(skins):
             src = skins[character(skins, key)]
             if src is not s:
                 out[key] = dict({f: src[f] for f in KIT if f in src}, **s)
+    return out
+
+
+COLD_BODY = 817402        # the game's own passive "HP does not drop below 1"
+
+
+def with_phases(skins):
+    """A fight's bosses that change form in place instead of a new wave ("phases": {enemy id:
+    [{"to": its next form's enemy id, "at": percent of HP it changes below, 1 = at 1 HP}, ...]}):
+    the forms after the first leave every wave (a wave left with nobody new goes too), the first
+    keeps its HP at 1 (COLD_BODY; the client patch kills it past its last form), and the story's
+    lines about a later form become the first's, with the form's number ("phase": 1, 2...)."""
+    out = dict(skins)
+    for key, s in skins.items():
+        chains = s.get("phases") if s.get("kind") == "fight" else None
+        if not chains:
+            continue
+        s = copy.deepcopy(s)
+        forms, chain_ = {}, []
+        for src, steps in chains.items():
+            src = int(src)
+            if not steps or not all(isinstance(st, dict) and int(st.get("to", 0)) > 0 and 1 <= int(st.get("at", 1)) <= 99
+                                    for st in steps):
+                raise ValueError(f"skins.json: fight {key!r}: phases of {src} must be [{{'to', 'at'}}]")
+            for k, st in enumerate(steps, 1):
+                forms[int(st["to"])] = (src, k)
+            chain_.append((src, [(int(st["to"]), int(st.get("at", 1))) for st in steps]))
+        recs = s.setdefault("records", {})
+        for src, _ in chain_:
+            e = recs.setdefault("enemy", {}).setdefault(str(src), {})
+            e["+passives"] = list(dict.fromkeys(list(e.get("+passives") or []) + [COLD_BODY]))
+        for st in (recs.get("battle-exp-dungeon") or {}).values():
+            waves, seen = [], set()
+            for w in st.get("waveList") or []:
+                units = [u for u in w.get("unitList") or [] if int(u.get("unitID", 0)) not in forms]
+                ids = {int(u["unitID"]) for u in units}
+                if waves and ids <= seen:
+                    continue                        # only forms, or adds already fighting: the boss changes instead
+                seen |= ids
+                waves.append(dict(w, unitList=units))
+            st["waveList"] = waves
+        lines = []
+        for line in s.get("story") or []:
+            u = line.get("unit")
+            if isinstance(u, int) and u in forms:
+                if line.get("when") == "enter":
+                    continue                        # it never steps into a wave
+                line = dict(line, unit=forms[u][0], phase=forms[u][1])
+            lines.append(line)
+        s["story"] = lines
+        s["_phase_chain"] = chain_
+        out[key] = s
+    return out
+
+
+def phase_lines(s, enemy_edits, unit_of):
+    """The client patch's phases (phases.txt) of a fight with_phases made: [{"unit", "at", "body",
+    "skills": [[a, b]...], "passives"}] - each form's body, its skills in place of the one before's
+    (place by place) and its own passives. unit_of(enemy id) is the game unit it was copied from."""
+    def attrs(i):
+        e = enemy_edits.get(i, {})
+        lst = e.get("attributeList") or (unit_of(i) or {}).get("attributeList") or []
+        return [a["skillId"] for a in lst if isinstance(a, dict) and a.get("skillId")]
+
+    def body(i):
+        return enemy_edits.get(i, {}).get("appearance") or (unit_of(i) or {}).get("appearance") or ""
+
+    out = []
+    for src, steps in s.get("_phase_chain") or []:
+        prev = attrs(src)
+        for to, at in steps:
+            mine = attrs(to)
+            out.append({"unit": src, "at": at, "body": body(to),
+                        "skills": [[a, b] for a, b in zip(prev, mine) if a != b],
+                        "passives": [p for p in enemy_edits.get(to, {}).get("+passives") or [] if p != COLD_BODY]})
+            prev = [b for _, b in zip(prev, mine)] + prev[len(mine):]
     return out
 
 
@@ -552,7 +628,7 @@ def story_pictures(s, out):
             name = f"{s['key']}-{v}{os.path.splitext(src)[1]}"
             os.makedirs(os.path.join(out, "story"), exist_ok=True)
             shutil.copyfile(src, os.path.join(out, "story", name))
-            lines.append({"when": when, "unit": unit, "file": name})
+            lines.append({"when": when, "unit": unit, **({"phase": line["phase"]} if line.get("phase") else {}), "file": name})
             continue
         if line.get("scene") is not None:          # a story scene, played by the game's own story player in the fight
             when, unit, sid = line.get("when"), line.get("unit", 0), line.get("scene")
@@ -571,14 +647,14 @@ def story_pictures(s, out):
                     raise ValueError(f"story scene {sid}/{f} has no dataList")
                 with open(os.path.join(dst, f), "w", encoding="utf-8") as b:
                     json.dump(doc, b, ensure_ascii=False)
-            lines.append({"when": when, "unit": unit, "file": "@" + sid})
+            lines.append({"when": when, "unit": unit, **({"phase": line["phase"]} if line.get("phase") else {}), "file": "@" + sid})
             continue
         when, unit, pic = line.get("when"), line.get("unit", 0), line.get("picture")
         if when not in STORY_WHEN or not isinstance(unit, int) or (unit > 0) != (when in ("half", "one", "enter")) \
                 or not isinstance(pic, str) or not re.fullmatch(r"[a-z0-9-]{1,40}", pic):
             raise ValueError(f"story line {line} isn't one (when, unit for half/one, picture)")
         if not shown:
-            lines.append({"when": when, "unit": unit, "file": "-"})
+            lines.append({"when": when, "unit": unit, **({"phase": line["phase"]} if line.get("phase") else {}), "file": "-"})
             continue
         name = f"{s['key']}-{pic}.pic"
         if name not in written:
@@ -593,7 +669,7 @@ def story_pictures(s, out):
             with open(os.path.join(out, "story", name), "wb") as f:
                 f.write(data)
             written.add(name)
-        lines.append({"when": when, "unit": unit, "file": name})
+        lines.append({"when": when, "unit": unit, **({"phase": line["phase"]} if line.get("phase") else {}), "file": name})
     return lines
 
 
@@ -1403,6 +1479,12 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                     s.setdefault("_says", {})[ident["attributeList"][int(n_) - 1]["skillId"]] = words_
                 for n_, clip_ in (kit_.get("sounds") or {}).items():  # and its own sound (from the player's LobCorp)
                     s.setdefault("_sounds", {})[ident["attributeList"][int(n_) - 1]["skillId"]] = clip_
+        for s in want_fights:                       # bosses changing form in place: what each form takes
+            if s.get("_phase_chain"):
+                def unit_of_(i_, s_=s):
+                    base_ = record_edits.get("enemy", {}).get(i_, {}).get(helpers.CLONE)
+                    return next((r for rs in units.values() for r in rs if r.get("id") == base_ and "appearance" in r), None)
+                s["_phases"] = phase_lines(s, record_edits.get("enemy", {}), unit_of_)
         for i_ in [k_ for k_ in new_skills if k_ // 100 not in clones and k_ not in fight_skills and k_ not in form_skills]:
             skill_swaps.pop(i_, None)                   # an identity refused: none of its skills
             record_edits.get("skill", {}).pop(i_, None)
@@ -1634,6 +1716,7 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                 json.dump(dict({"format": FORMAT, "kind": "fight", "skins": [key], "files": rels, "notes": notes},
                                **({"music": s["music"]} if s.get("music") else {}),
                                **({"story": story} if story else {}),
+                               **({"phases": s["_phases"]} if s.get("_phases") else {}),
                                **({"scenes": sorted({l["file"][1:] for l in story if l["file"].startswith("@")})}
                                   if any(l["file"].startswith("@") for l in story) else {}),
                                **({"pages": burning} if burning else {}),

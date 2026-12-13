@@ -9156,9 +9156,22 @@
      "when": "one",
      "unit": 98805,
      "scene": "NT_FALL"
+    },
+    {
+     "when": "half",
+     "unit": 98806,
+     "scene": "NT_MEM"
     }
    ],
-   "battlebg": "map_CreatureMap_Nothing.png"
+   "battlebg": "map_CreatureMap_Nothing.png",
+   "phases": {
+    "98805": [
+     {
+      "to": 98806,
+      "at": 1
+     }
+    ]
+   }
   },
   "whitenight": {
    "title": "WhiteNight (EXP Luxcavation, the second of the last three stages' tabs, every day)",
@@ -9647,6 +9660,11 @@
      "when": "one",
      "unit": 98807,
      "scene": "WN_FALL"
+    },
+    {
+     "when": "enter",
+     "unit": 98807,
+     "scene": "WN_MEM"
     }
    ],
    "music": {
@@ -11277,7 +11295,27 @@
     "title": "Was it worth it?",
     "by": "GreenBerry"
    },
-   "battlebg": "map_KETHER_Map.png"
+   "battlebg": "map_KETHER_Map.png",
+   "phases": {
+    "98820": [
+     {
+      "to": 98821,
+      "at": 1
+     },
+     {
+      "to": 98822,
+      "at": 1
+     },
+     {
+      "to": 98823,
+      "at": 1
+     },
+     {
+      "to": 98824,
+      "at": 1
+     }
+    ]
+   }
   },
   "crying-children": {
    "title": "The Crying Children (EXP Luxcavation, stage 20's tab, every day)",
@@ -12342,7 +12380,36 @@
     "title": "Was it worth it?",
     "by": "GreenBerry"
    },
-   "battlebg": "map_InvitationMap_CryingChild.png"
+   "battlebg": "map_InvitationMap_CryingChild.png",
+   "phases": {
+    "98830": [
+     {
+      "to": 98831,
+      "at": 1
+     },
+     {
+      "to": 98832,
+      "at": 1
+     }
+    ]
+   },
+   "story": [
+    {
+     "when": "one",
+     "unit": 98830,
+     "scene": "CC_MEM1"
+    },
+    {
+     "when": "one",
+     "unit": 98831,
+     "scene": "CC_MEM2"
+    },
+    {
+     "when": "one",
+     "unit": 98832,
+     "scene": "CC_END"
+    }
+   ]
   },
   "mountain": {
    "title": "Mountain of Smiling Bodies (EXP Luxcavation, stage 21's tab, every day)",
@@ -13089,7 +13156,36 @@
     "title": "Was it worth it?",
     "by": "GreenBerry"
    },
-   "battlebg": "map_CreatureMap_Mountain.png"
+   "battlebg": "map_CreatureMap_Mountain.png",
+   "phases": {
+    "98833": [
+     {
+      "to": 98834,
+      "at": 1
+     },
+     {
+      "to": 98835,
+      "at": 1
+     }
+    ]
+   },
+   "story": [
+    {
+     "when": "one",
+     "unit": 98833,
+     "scene": "MT_MEM1"
+    },
+    {
+     "when": "one",
+     "unit": 98834,
+     "scene": "MT_MEM2"
+    },
+    {
+     "when": "one",
+     "unit": 98835,
+     "scene": "MT_END"
+    }
+   ]
   },
   "red-mist": {
    "title": "The Red Mist (EXP Luxcavation, stage 22's tab, every day)",
@@ -13332,7 +13428,14 @@
     "title": "Was it worth it?",
     "by": "GreenBerry"
    },
-   "battlebg": "map_GEBURAH_Map.png"
+   "battlebg": "map_GEBURAH_Map.png",
+   "story": [
+    {
+     "when": "half",
+     "unit": 98836,
+     "scene": "RM_MEM"
+    }
+   ]
   },
   "garion": {
    "title": "Arbiter Garion (EXP Luxcavation, stage 23's tab, every day)",
@@ -13581,7 +13684,14 @@
     "title": "Was it worth it?",
     "by": "GreenBerry"
    },
-   "battlebg": "map_BINAH_Map.png"
+   "battlebg": "map_BINAH_Map.png",
+   "story": [
+    {
+     "when": "half",
+     "unit": 98837,
+     "scene": "GA_MEM"
+    }
+   ]
   },
   "the-head": {
    "title": "Arbiter Zena and the Claw Baral (EXP Luxcavation, stage 24's tab, every day)",
@@ -13999,7 +14109,14 @@
     "title": "Was it worth it?",
     "by": "GreenBerry"
    },
-   "battlebg": "map_KETHER_Map.png"
+   "battlebg": "map_KETHER_Map.png",
+   "story": [
+    {
+     "when": "half",
+     "unit": 98838,
+     "scene": "HD_MEM"
+    }
+   ]
   }
  },
  "rules": {

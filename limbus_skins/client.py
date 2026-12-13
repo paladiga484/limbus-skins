@@ -238,17 +238,42 @@ def fight_stories(data_dir, live):
                     or (unit > 0) != (when in ("half", "one", "enter")) or not isinstance(name, str) or not (name == "-" or STORY_FILE.fullmatch(name)
                                                                       or (name[:1] == "@" and SCENE_ID.fullmatch(name[1:]))):
                 continue
+            form = line.get("phase", 0)
+            if not isinstance(form, int) or not 0 <= form < 100:
+                continue
+            tag = f"{fight}\t{form}" if form else fight     # a boss's later form: story.txt's fifth column
             if (name == "-" or name[:1] == "@") and re.fullmatch(r"[a-z0-9-]{1,60}", fight):   # no picture: a fusion, a scene
-                out.append((when, unit, name, None, fight))
+                out.append((when, unit, name, None, tag))
                 continue
             path = os.path.join(folder, "story", name)
             if os.path.isfile(path) and re.fullmatch(r"[a-z0-9-]{1,60}", fight):
-                out.append((when, unit, name, path, fight))
+                out.append((when, unit, name, path, tag))
     return out
 
 
 SCENE_ID = re.compile(r"[A-Za-z0-9_-]{1,40}")
 TEXT_TABLES = ("part", "chapter", "node")
+
+
+APPEARANCE = re.compile(r"[A-Za-z0-9_]{0,80}")
+
+
+def fight_phases(data_dir, live):
+    """phases.txt's lines for the fights in live: a boss's later forms, in order (StoryPatch)."""
+    out = []
+    for _, m in _fights(data_dir, live):
+        for p in m.get("phases") if isinstance(m.get("phases"), list) else []:
+            try:
+                unit, at, body = int(p["unit"]), int(p["at"]), str(p.get("body") or "")
+                pairs = [(int(a), int(b)) for a, b in p.get("skills") or []]
+                passives = [int(x) for x in p.get("passives") or []]
+            except (KeyError, TypeError, ValueError):
+                continue
+            if 0 < unit < 10 ** 9 and 1 <= at <= 99 and APPEARANCE.fullmatch(body) \
+                    and all(0 < x < 10 ** 9 for pr in pairs for x in pr) and all(0 < x < 10 ** 9 for x in passives):
+                out.append(f"{unit}\t{at}\t{body}\t" + ",".join(f"{a}:{b}" for a, b in pairs) + "\t"
+                           + ",".join(map(str, passives)) + "\n")
+    return out
 
 
 def stage_scenes(data_dir, live):
@@ -803,6 +828,7 @@ def configure(folder, data_dir, on=True):
     story = fight_stories(data_dir, live) if on else []
     _replace(os.path.join(folder, "story.txt"), "".join(f"{w}\t{u}\t" + (n if n == "-" or n[:1] == "@" else f"story\\{n}") + f"\t{f}\n"
                                                         for w, u, n, _, f in story))
+    _replace(os.path.join(folder, "phases.txt"), "".join(fight_phases(data_dir, live) if on else []))
     burning = fight_pages(data_dir, live) if on else []
     _replace(os.path.join(folder, "cards.txt"), "".join(f"{i}\t{n}\tstory\\{st}\n" for i, n, st, _ in burning))
     heard = fight_sounds(data_dir, live) if on else []

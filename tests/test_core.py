@@ -2263,7 +2263,7 @@ class SkinPfps(unittest.TestCase):
         own.assert_not_called()
         self.assertEqual(results["rep"], (False, "audit: wrong"))
         self.assertIn("hel", out)
-        self.assertEqual(build.FORMAT, 83)                             # 83: drawn characters play every frame they're drawn in (frames.py), LobCorp's Spine 3.x rigs posed for real (spine.as_v4: the Apocalypse Bird, the Long Bird, WhiteNight re-cut); 82: bodies with a voice of their own say none of their donor's lines, Roland v2 on Roland's pages; 81: Purgatorio stages may play songs of their own (Canto IV: Argalia's, Gone Angels, the distorted Ensemble), named on a card as the fight opens; 80: story standings laid out as the game's pages (whole figure 70% of 2048, feet on the foot), Argalia's whole Ruina story sprites, the Black Forest's birds as Twilight's story illustrations; 79: black coins at grade 9 (break everything, never broken), Purgatorio stages carry their mid-battle scenes in story "others"; 78: Canto IV staged like the game's stories (sprites talk, Ruina CGs fade in through GetCG); 77: Roland and Argalia voiced in the story only (friend); 76: voices in the fight (enter/half/one moments); 75: voiced stories (poem, Argalia), story assets shipped; 74: Greencliff a still, very thin green drawing (tint.still_body, islands_off); 73: hair-thin; 72: balanced then buffed (buffs.json), Canto IV in three stages, Greencliff keeps his head, Ayin sinner-sized; 71: Ayin measured to his drawn top (full size), Roland v1 99/30 without Ruina dice; 70: story characters smaller and facing each other; 69: Roland overwhelming, gold coins until StrikeCoin's black; 68: review fixes (boss-form guards kept, broken pass on new ids only, black coins on own skills); 67: every Black Silence motion of Ruina's, his own story standing; 66: black coins are Muga's purple coins tinted black; 65: Ayin's stage on Keter's floor (story backgrounds of our own); 64: the Black Silence boss's coins black too; 63: Roland v2 back to its own moves with his icons, v1 friend's pfp; 62: the Ayin kit no longer shares the Ayin fight's key; 61: Roland v2 gets v1's kit and icons, v1 its own pfp; 60: the Black Silence's black coins and -45 SP; 59: songs on Purgatorio's stages, Ayin's own; 58: standings carry their words for the client; 57: Ayin stands on the ground (workshop pivots); 56: story characters of our own (standings); 55: fights play story scenes mid-battle; 54: no story pictures at all (Twilight keeps its fusion); 53: Ayin in five phases, bosses of their own (no T Corp. passives, guard or badge); 52: no pop-up story pictures on Blue Reverberation and Ayin (their stories are Purgatorio's); 51: Purgatorio in Cantos; 50: Purgatorio (a map part of its own, stages with stories); 49: Ayin panels use his story standings; 48: Roland the assistant named in Blue Reverberation; 47: Blue Reverberation and Ayin carry written stories; 46: the yellow girl on In the Name of Love and Hate (10312), none on 10913; 45: pfp crops swapped (Vespa/Ezra, the magical girls); 44: pfp pictures also cut the identity select card, the game's own identities get them (built/pfps); 43: donor effects stripped whole (meshes, marks, numbered effect frames), pfp pictures, skills past three (hidden, chained, dealt), mod icons per skill; 42: enemy patterns on their own skills, fight bodies of their own, a skin spared the broken pass; 41: mod bodies fitted to another kit, mid-fight forms, skill icons, kept texts; 40: own identities made broken; 39: fight enemies' own sounds; 38: Twilight back to its working setup; 37: Nothing There speaks, no entrance cards for it or WhiteNight; 36: boss entrances, boss hits, cards in colour, map changes; 35: shorter burning pages, bosses at their bodies' size; 34: Ruina bodies move like Limbus (motion.py); 33: a fight carries its enemies' burning pages; 32: identities with skills of their own; 31: a fight carries its story and its enemies of its own; 28: the shared build records bodies with no death of their own
+        self.assertEqual(build.FORMAT, 84)                             # 84: bosses change form in place (phases), the Library's memories mid-battle; 83: drawn characters play every frame they're drawn in (frames.py), LobCorp's Spine 3.x rigs posed for real (spine.as_v4: the Apocalypse Bird, the Long Bird, WhiteNight re-cut); 82: bodies with a voice of their own say none of their donor's lines, Roland v2 on Roland's pages; 81: Purgatorio stages may play songs of their own (Canto IV: Argalia's, Gone Angels, the distorted Ensemble), named on a card as the fight opens; 80: story standings laid out as the game's pages (whole figure 70% of 2048, feet on the foot), Argalia's whole Ruina story sprites, the Black Forest's birds as Twilight's story illustrations; 79: black coins at grade 9 (break everything, never broken), Purgatorio stages carry their mid-battle scenes in story "others"; 78: Canto IV staged like the game's stories (sprites talk, Ruina CGs fade in through GetCG); 77: Roland and Argalia voiced in the story only (friend); 76: voices in the fight (enter/half/one moments); 75: voiced stories (poem, Argalia), story assets shipped; 74: Greencliff a still, very thin green drawing (tint.still_body, islands_off); 73: hair-thin; 72: balanced then buffed (buffs.json), Canto IV in three stages, Greencliff keeps his head, Ayin sinner-sized; 71: Ayin measured to his drawn top (full size), Roland v1 99/30 without Ruina dice; 70: story characters smaller and facing each other; 69: Roland overwhelming, gold coins until StrikeCoin's black; 68: review fixes (boss-form guards kept, broken pass on new ids only, black coins on own skills); 67: every Black Silence motion of Ruina's, his own story standing; 66: black coins are Muga's purple coins tinted black; 65: Ayin's stage on Keter's floor (story backgrounds of our own); 64: the Black Silence boss's coins black too; 63: Roland v2 back to its own moves with his icons, v1 friend's pfp; 62: the Ayin kit no longer shares the Ayin fight's key; 61: Roland v2 gets v1's kit and icons, v1 its own pfp; 60: the Black Silence's black coins and -45 SP; 59: songs on Purgatorio's stages, Ayin's own; 58: standings carry their words for the client; 57: Ayin stands on the ground (workshop pivots); 56: story characters of our own (standings); 55: fights play story scenes mid-battle; 54: no story pictures at all (Twilight keeps its fusion); 53: Ayin in five phases, bosses of their own (no T Corp. passives, guard or badge); 52: no pop-up story pictures on Blue Reverberation and Ayin (their stories are Purgatorio's); 51: Purgatorio in Cantos; 50: Purgatorio (a map part of its own, stages with stories); 49: Ayin panels use his story standings; 48: Roland the assistant named in Blue Reverberation; 47: Blue Reverberation and Ayin carry written stories; 46: the yellow girl on In the Name of Love and Hate (10312), none on 10913; 45: pfp crops swapped (Vespa/Ezra, the magical girls); 44: pfp pictures also cut the identity select card, the game's own identities get them (built/pfps); 43: donor effects stripped whole (meshes, marks, numbered effect frames), pfp pictures, skills past three (hidden, chained, dealt), mod icons per skill; 42: enemy patterns on their own skills, fight bodies of their own, a skin spared the broken pass; 41: mod bodies fitted to another kit, mid-fight forms, skill icons, kept texts; 40: own identities made broken; 39: fight enemies' own sounds; 38: Twilight back to its working setup; 37: Nothing There speaks, no entrance cards for it or WhiteNight; 36: boss entrances, boss hits, cards in colour, map changes; 35: shorter burning pages, bosses at their bodies' size; 34: Ruina bodies move like Limbus (motion.py); 33: a fight carries its enemies' burning pages; 32: identities with skills of their own; 31: a fight carries its story and its enemies of its own; 28: the shared build records bodies with no death of their own
         # 29: identities of our own moved off ids two of them shared (10593, 10894, 10796), and the
         # builds word each named identity for the client patch (title, and the folder's own text)
         # 30: an identity with art of its own takes its pfp from that art, not the sinner's body it wears
@@ -3029,6 +3029,53 @@ class FightVoices(unittest.TestCase):
             self.assertEqual([(w, u, n) for w, u, n, _, _ in got], [("enter", 98810, "blue-argalia-greet.ogg")])
 
 
+class Phases(unittest.TestCase):
+    """A boss changes form in place: its later forms leave the waves, it keeps 1 HP, its forms'
+    story lines become its own with the form's number, and the client patch gets each form."""
+
+    def fight(self):
+        return {"key": "nt", "kind": "fight", "phases": {"98805": [{"to": 98806, "at": 1}]},
+                "records": {"enemy": {"98805": {"=clone": 1, "+passives": [5]}, "98806": {"=clone": 2, "+passives": [7]}},
+                            "battle-exp-dungeon": {"1": {"waveList": [{"unitList": [{"unitID": 98805}, {"unitID": 50}]},
+                                                                       {"unitList": [{"unitID": 98806}, {"unitID": 50}]},
+                                                                       {"unitList": [{"unitID": 60}]}]}}},
+                "story": [{"when": "one", "unit": 98805, "scene": "A"}, {"when": "half", "unit": 98806, "scene": "B"},
+                          {"when": "enter", "unit": 98806, "scene": "C"}]}
+
+    def test_the_forms_leave_the_waves_and_the_story_follows_the_boss(self):
+        from limbus_skins import build
+        s = build.with_phases({"nt": self.fight()})["nt"]
+        waves = s["records"]["battle-exp-dungeon"]["1"]["waveList"]
+        self.assertEqual([[u["unitID"] for u in w["unitList"]] for w in waves], [[98805, 50], [60]])
+        self.assertEqual(s["records"]["enemy"]["98805"]["+passives"], [5, build.COLD_BODY])
+        self.assertEqual(s["story"], [{"when": "one", "unit": 98805, "scene": "A"},
+                                      {"when": "half", "unit": 98805, "scene": "B", "phase": 1}])
+        self.assertNotIn("_phase_chain", build.with_phases({"x": {"kind": "fight"}})["x"])
+        with self.assertRaises(ValueError):
+            build.with_phases({"nt": dict(self.fight(), phases={"98805": [{"at": 1}]})})
+
+    def test_each_form_takes_the_place_of_the_one_before(self):
+        from limbus_skins import build
+        s = build.with_phases({"nt": self.fight()})["nt"]
+        edits = {98805: {"attributeList": [{"skillId": 11}, {"skillId": 12}]},
+                 98806: {"attributeList": [{"skillId": 21}, {"skillId": 12}, {"skillId": 23}], "+passives": [7, build.COLD_BODY]}}
+        got = build.phase_lines(s, edits, lambda i: {"appearance": f"{i}_Body"})
+        self.assertEqual(got, [{"unit": 98805, "at": 1, "body": "98806_Body", "skills": [[11, 21]], "passives": [7]}])
+
+    def test_the_client_patch_reads_them(self):
+        from limbus_skins import build, client
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "built", "nt")
+            os.makedirs(out)
+            with open(os.path.join(out, "manifest.json"), "w") as f:
+                json.dump({"format": build.FORMAT, "kind": "fight", "skins": ["nt"], "files": [],
+                           "story": [{"when": "half", "unit": 98805, "phase": 1, "file": "@B"}],
+                           "phases": [{"unit": 98805, "at": 1, "body": "98806_Body", "skills": [[11, 21]], "passives": [7]},
+                                      {"unit": 98805, "at": 1, "body": "bad name"}]}, f)
+            self.assertEqual(client.fight_phases(tmp, {"nt"}), ["98805\t1\t98806_Body\t11:21\t7\n"])
+            self.assertEqual([t for *_, t in client.fight_stories(tmp, {"nt"})], ["nt\t1"])
+
+
 class StandingPages(unittest.TestCase):
     """Story standings are laid out as the game's own pages: drawn 2048 tall whatever their pixels,
     so the whole figure must take 70% of the page from its head, feet on the page's foot."""
@@ -3776,7 +3823,7 @@ class BossOfItsOwn(unittest.TestCase):
             for e, kit in cat[fight]["kits"].items():
                 self.assertTrue(kit.get("own"), f"{fight} {e} still wears its unit's passives")
         ayin = cat["ayin"]
-        self.assertEqual(len(ayin["records"]["battle-exp-dungeon"]["19"]["waveList"]), 5)   # Abel, Abram, X, Adam, Ayin
+        self.assertEqual(len(ayin["records"]["battle-exp-dungeon"]["19"]["waveList"]), 1)   # Abel, who becomes Abram, X, Adam, Ayin in place (phases)
         self.assertEqual(set(ayin["kits"]), set(ayin["records"]["enemy"]))
 
 
