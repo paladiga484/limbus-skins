@@ -27,6 +27,7 @@ class RepaintError(Exception):
 KINDS = ("idle", "move", "gud", "miss", "dmg", "dead")
 CLIP_KIND = {"Default": "idle", "Move": "move", "Guard": "gud", "Evade": "miss",
              "Damaged": "dmg", "Dead": "dead", "Retire": "dead"}
+CLIP_BY_WORD = {k.lower(): v for k, v in CLIP_KIND.items()}
 # the game's MOTION_DETAIL, in order: an appearance's motionList names its motions by these numbers
 MOTIONS = ("Default", "Dead", "Evade", "Guard", "Damaged", "Move", "Attack") + tuple(f"S{i}" for i in range(1, 11)) + (
     "Parrying", "Idle", "Parrying_Range", "Special1", "Special2", "Special3", "Parrying_Lose") + tuple(
@@ -958,12 +959,22 @@ def repaint(target, locate, source=None, clips=None, mapping=None, head=None, mi
             mirror = drawn_mirrored(tenv, tobjs) == facing_right
         else:
             mirror = True
+    added_pages = []
     if lor is not None:
         from . import lor as lormod
         try:
             src = lormod.source_table(lor, height=stands)
         except lormod.LorError as e:
             raise RepaintError(str(e))
+        # every frame the character is drawn in, not just as many as the donor body has
+        from . import frames
+        raw, more, added_pages = frames.extend(tenv, target, src, share.foreign(tenv, target))
+        notes += more
+        if raw is not None:
+            tenv = UnityPy.load(raw)
+            tobjs, troots = prefab_objects(tenv, target, forms=True)
+            tobjs -= share.foreign(tenv, target)
+            tclips = clip_frames(tenv, tobjs)
 
     # sprites only another form of the body draws take that form's source
     by_sprite, by_root = {}, {}
@@ -1036,8 +1047,10 @@ def repaint(target, locate, source=None, clips=None, mapping=None, head=None, mi
                 if sp_.path_id in by_sprite:
                     fsrc, fspecial, _ = by_sprite[sp_.path_id]
                     pool = fspecial.get(motion_word(name)) or fsrc["S1"]
-                else:
-                    pool = special.get(motion_word(name)) or base_src["S1"]
+                else:                                    # a drawn character's dash on a frame named "mov"
+                    word = motion_word(name)
+                    own = base_src.get(CLIP_BY_WORD.get(word, "")) if lor is not None else None
+                    pool = special.get(word) or own or base_src["S1"]
                 plan.append((tsp[sp_.path_id], pool[round(i / max(1, n - 1) * (len(pool) - 1))]))
                 done.add(sp_.path_id)
     # every other sprite on the body's atlas keeps its own picture, repacked with the rest
@@ -1116,8 +1129,8 @@ def repaint(target, locate, source=None, clips=None, mapping=None, head=None, mi
             for _, v in o.read_typetree()["m_SavedProperties"]["m_TexEnvs"]:
                 if v["m_Texture"]["m_FileID"] == 0 and v["m_Texture"]["m_PathID"]:
                     users.setdefault(v["m_Texture"]["m_PathID"], set()).add(-1)
-    pages = [o for o in tenv.objects if o.type.name == "Texture2D" and o.path_id in users
-             and users[o.path_id] <= planned and o.read().m_Name.startswith("sactx-")]
+    pages = [o for o in tenv.objects if o.type.name == "Texture2D" and (o.path_id in added_pages or (
+             o.path_id in users and users[o.path_id] <= planned and o.read().m_Name.startswith("sactx-")))]
     if not pages:
         raise RepaintError(f"{target}: no atlas pages it could rewrite (a Spine body?)")
     psize = [(p.read().m_Width, p.read().m_Height) for p in pages]

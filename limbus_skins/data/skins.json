@@ -2431,7 +2431,11 @@
       "Walk1",
       "Walk2",
       "Walk3",
-      "Walk4"
+      "Walk4",
+      "Walk5",
+      "Walk6",
+      "Walk7",
+      "Walk8"
      ],
      "gud": [
       "Guard"
@@ -2448,16 +2452,42 @@
      ],
      "S1": [
       "Beak1",
-      "Beak2"
+      "Beak2",
+      "Beak3",
+      "Beak4",
+      "Beak5",
+      "Beak6",
+      "Beak7",
+      "Beak8",
+      "Beak9",
+      "Beak10",
+      "Beak11",
+      "Beak12"
      ],
      "S2": [
       "Arm1",
-      "Arm2"
+      "Arm2",
+      "Arm3",
+      "Arm4",
+      "Arm5",
+      "Arm6",
+      "Arm7",
+      "Arm8",
+      "Arm9",
+      "Arm10",
+      "Arm11",
+      "Arm12"
      ],
      "S3": [
       "Cast",
       "Laser1",
-      "Laser2"
+      "Laser2",
+      "Laser3",
+      "Laser4",
+      "Laser5",
+      "Laser6",
+      "Laser7",
+      "Laser8"
      ]
     },
     "smear": [
@@ -2466,7 +2496,17 @@
      "S2",
      "S3"
     ],
-    "idle_time": 3.67
+    "idle_time": 3.67,
+    "attacks": {
+     "S1": "PENETRATE",
+     "S2": "SLASH",
+     "S3": "HIT"
+    },
+    "sins": {
+     "S1": "CRIMSON",
+     "S2": "INDIGO",
+     "S3": "AMBER"
+    }
    },
    "stats": {
     "hp": 640,
@@ -7881,17 +7921,24 @@
       "idle_time": 2.4,
       "map": {
        "idle": [
-        "Default",
         "Standing1",
         "Standing2",
         "Standing3",
-        "Standing4"
+        "Standing4",
+        "Standing5",
+        "Standing6",
+        "Standing7",
+        "Standing8"
        ],
        "move": [
         "Walk1",
         "Walk2",
         "Walk3",
-        "Walk4"
+        "Walk4",
+        "Walk5",
+        "Walk6",
+        "Walk7",
+        "Walk8"
        ],
        "gud": [
         "Seeing1"
@@ -7908,17 +7955,27 @@
        "S1": [
         "Judgement1",
         "Judgement2",
-        "Judgement3"
-       ],
-       "S2": [
         "Judgement3",
-        "Judgement4",
-        "Judgement5"
-       ],
-       "S3": [
         "Judgement4",
         "Judgement5",
         "Judgement6"
+       ],
+       "S2": [
+        "Judgement4",
+        "Judgement5",
+        "Judgement6",
+        "Judgement7",
+        "Judgement8",
+        "Judgement9"
+       ],
+       "S3": [
+        "Judgement6",
+        "Judgement7",
+        "Judgement8",
+        "Judgement9",
+        "Judgement10",
+        "Judgement11",
+        "Judgement12"
        ]
       },
       "sins": {
@@ -7952,7 +8009,11 @@
         "Walk1",
         "Walk2",
         "Walk3",
-        "Walk4"
+        "Walk4",
+        "Walk5",
+        "Walk6",
+        "Walk7",
+        "Walk8"
        ],
        "gud": [
         "Guard"
@@ -7969,20 +8030,56 @@
        ],
        "S1": [
         "Beak1",
-        "Beak2"
+        "Beak2",
+        "Beak3",
+        "Beak4",
+        "Beak5",
+        "Beak6",
+        "Beak7",
+        "Beak8",
+        "Beak9",
+        "Beak10",
+        "Beak11",
+        "Beak12"
        ],
        "S2": [
         "Arm1",
-        "Arm2"
+        "Arm2",
+        "Arm3",
+        "Arm4",
+        "Arm5",
+        "Arm6",
+        "Arm7",
+        "Arm8",
+        "Arm9",
+        "Arm10",
+        "Arm11",
+        "Arm12"
        ],
        "S3": [
         "Cast",
         "Laser1",
-        "Laser2"
+        "Laser2",
+        "Laser3",
+        "Laser4",
+        "Laser5",
+        "Laser6",
+        "Laser7",
+        "Laser8"
        ],
        "S4": [
         "Ult1",
-        "Ult2"
+        "Ult2",
+        "Ult3",
+        "Ult4",
+        "Ult5",
+        "Ult6",
+        "Ult7",
+        "Ult8",
+        "Ult9",
+        "Ult10",
+        "Ult11",
+        "Ult12"
        ]
       },
       "smear": [
@@ -7997,6 +8094,12 @@
        "S2": "INDIGO",
        "S3": "VIOLET",
        "S4": "CRIMSON"
+      },
+      "attacks": {
+       "S1": "PENETRATE",
+       "S2": "SLASH",
+       "S3": "HIT",
+       "S4": "HIT"
       }
      }
     },
@@ -9340,14 +9443,18 @@
        "S1",
        "S3"
       ],
-      "idle_time": 3.0,
+      "idle_time": 5.0,
       "stands": 8.5,
       "map": {
        "idle": [
         "Standing1",
         "Standing2",
         "Standing3",
-        "Standing4"
+        "Standing4",
+        "Standing5",
+        "Standing6",
+        "Standing7",
+        "Standing8"
        ],
        "move": [
         "Default"
@@ -9364,24 +9471,49 @@
        "dead": [
         "Dead1",
         "Dead2",
-        "Dead3"
+        "Dead3",
+        "Dead4",
+        "Dead5",
+        "Dead6"
        ],
        "S1": [
+        "Judge1",
         "Judge2",
-        "Judge3"
-       ],
-       "S2": [
         "Judge3",
-        "Judge4"
-       ],
-       "S3": [
         "Judge4",
         "Judge5",
         "Judge6"
        ],
-       "S4": [
+       "S2": [
+        "Judge4",
         "Judge5",
-        "Judge6"
+        "Judge6",
+        "Judge7",
+        "Judge8",
+        "Judge9"
+       ],
+       "S3": [
+        "Judge6",
+        "Judge7",
+        "Judge8",
+        "Judge9",
+        "Judge10",
+        "Judge11",
+        "Judge12"
+       ],
+       "S4": [
+        "Judge1",
+        "Judge2",
+        "Judge3",
+        "Judge4",
+        "Judge5",
+        "Judge6",
+        "Judge7",
+        "Judge8",
+        "Judge9",
+        "Judge10",
+        "Judge11",
+        "Judge12"
        ]
       },
       "boss": true,

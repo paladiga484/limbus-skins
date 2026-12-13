@@ -22,13 +22,17 @@ How the shipped sets were made (2026-11-18):
         AtkB1..3=변신1_공격2_Baked@.1,.27,.44 Dead1..3=변신1_죽음_Baked@.3,.75,1.2
     rig NothingThere2 36503  (아무것도없는_변신2_*: default, 이동, 평타2, 스킬1, 스킬2_로드호그, 데드신)
     rig Apostle 19552        (Apostle_돌격_준비/시작/유지/종료, 원거리기모으기3, 원거리기공격, 근거리_데드신)
-    spine WhiteNight 106084  (0_Default_outsidde, 1_Default_outsidde_special, Dead)
-    spine BossBird 106128 --faces-left  (2026-12-11, the Apocalypse Bird)
+    spine WhiteNight 106084  Default=0_Default_outsidde@0 Standing1..8=0_Default_outsidde@0..7/8
+        Judge1..12=1_Default_outsidde_special@0..11/12 Dead1..6=Dead@.1,.3,.5,.65,.8,.95 (12-13)
+    the Long Bird (lobotomy/긴새; its 긴새.json 6190 + 긴새.atlas 5725, no SkeletonDataAsset): Default=Standing@0
+        Standing1..8=Standing@0..7/8 Walk1..8=Walk@0..7/8 Seeing1..3=Seeing@.35,.6,.9
+        Judgement1..12=Judgement@.1..1 (12-13)
+    spine BossBird 106128 --faces-left  (2026-12-13, after spine.as_v4: LobCorp rigs are Spine 3.5)
         Default=Standing@0 Idle1..11=Standing@1/12..11/12 (the whole idle loop)
-        Walk1=Walking@0 Walk2=Walking@.25 Walk3=Walking@.5 Walk4=Walking@.75
-        Guard=WingLaserStart@.5 Damaged=Dead@.15 Dead=Dead@.9 Arm1=Attack1@.3 Arm2=Attack1@.5
-        Beak1=Attack2@.3 Beak2=Attack2@.55 Laser1=WingLaserFire@.3 Laser2=WingLaserFire@.7
-        Cast=Casting@.5 Ult1=Ultimate@.4 Ult2=Ultimate@.75
+        Walk1..8=Walking@0,1/8..7/8  Guard=WingLaserStart@.5 Damaged=Dead@.15 Dead=Dead@.9
+        Cast=Casting@.5 Ult=Ultimate@.75 (its card)
+        the action of each attack, evenly: Beak1..12=Attack2@.3..1 (Small Beak's grab)
+        Arm1..12=Attack1@.3..95 (Long Arm's sweep)  Laser1..8=WingLaserFire@0..9  Ult1..12=Ultimate@.3..9
 A set is named lobotomy/<prefab, lower case> in poses.json; the Long and Small Birds' older sets keep
 the names they were cut with (lobotomy/긴새, lobotomy/smallbird).
 """

@@ -1,5 +1,15 @@
 # limbus-skins 1.11.0
 
+- **Every frame they're drawn in:** Library of Ruina and Lobotomy Corporation characters play their
+  whole motions now. A body used to show only as many frames as its donor identity had (two to five
+  a skill, one for a guard, hit, dash or death), so they flicked between stills; each move now gets
+  every frame, at the donor's own pacing, the idle and the dash looping. Their dash is their own walk,
+  not a skill's wind-up.
+- **Lobotomy Corporation's animations, for real:** its skeletons are an older Spine format whose turns
+  were read as none, so the Apocalypse Bird, the Long Bird and WhiteNight were cut from what was nearly
+  one pose. Re-cut from their own animations: the bird's Small Beak, Long Arm and Apocalypse (twelve frames
+  each), wing laser, walk and idle, each hit in its sin colour; the Long Bird's Judgement with its scales;
+  WhiteNight's burst and its death into a cross of light.
 - **Apocalypse Bird** is Lobotomy Corporation's own now, as an identity and as Twilight's boss: its body,
   its whole idle and its attacks (Small Beak's grab, Long Arm's sweep, Big Eyes' wing laser, and the boss's
   Apocalypse with its mouth). In the fight it makes Lobotomy Corporation's own sounds, read from your

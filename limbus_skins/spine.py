@@ -943,12 +943,72 @@ def _draw_order(n, index, offsets):
     return order
 
 
+def as_v4(doc):
+    """A Spine 3.x skeleton's animations in the 4.x terms pose() reads, in place (once):
+    - a rotate key holds "angle", not "value", and turns the short way to the next key (3.x
+      wraps each step to +-180 degrees; 4.x turns by exactly the difference);
+    - a curve is [cx1, cy1, cx2, cy2] in 0..1 of the step, for every channel at once; 4.x
+      writes absolute (time, value) handles per channel (a deform's value is its 0..1 mix).
+    Lobotomy Corporation's rigs are 3.5 (the Apocalypse Bird: 3.5.51): read as 4.x, every
+    rotation was 0 and its 3-second attacks stood still (friend, 12-13). 4.x docs pass as they are."""
+    if doc.get("_as_v4") or not str((doc.get("skeleton") or {}).get("spine", "")).startswith("3."):
+        return doc
+
+    def handles(k, n, fields):
+        cv = k.get("curve")
+        if not (isinstance(cv, list) and len(cv) == 4) or n is None:
+            return
+        t0, t1 = k.get("time", 0.0), n.get("time", 0.0)
+        out = []
+        for f, d in fields:
+            a, b = k.get(f, d), n.get(f, d)
+            out += [t0 + cv[0] * (t1 - t0), a + cv[1] * (b - a), t0 + cv[2] * (t1 - t0), a + cv[3] * (b - a)]
+        k["curve"] = out
+
+    for an in (doc.get("animations") or {}).values():
+        for tls in an.get("bones", {}).values():
+            for tl, keys in tls.items():
+                if tl == "rotate":
+                    prev = None
+                    for k in keys:
+                        if "angle" in k and "value" not in k:
+                            k["value"] = k.pop("angle")
+                        v = k.get("value", 0.0)
+                        if prev is not None:          # the short way round, as 3.x turns
+                            r = v - prev
+                            r -= (16384 - int(16384.499999999996 - r / 360)) * 360
+                            k["value"] = v = prev + r
+                        prev = v
+                    fields = [("value", 0.0)]
+                elif tl in ("translate", "shear"):
+                    fields = [("x", 0.0), ("y", 0.0)]
+                elif tl == "scale":
+                    fields = [("x", 1.0), ("y", 1.0)]
+                else:
+                    continue
+                for k, n in zip(keys, keys[1:] + [None]):
+                    handles(k, n, fields)
+        for per_slot in an.get("deform", an.get("ffd", {})).values():
+            for atts in per_slot.values():
+                for keys in atts.values():
+                    for k, n in zip(keys, keys[1:] + [None]):
+                        cv = k.get("curve")
+                        if isinstance(cv, list) and len(cv) == 4 and n is not None:
+                            t0, t1 = k.get("time", 0.0), n.get("time", 0.0)
+                            k["curve"] = [t0 + cv[0] * (t1 - t0), cv[1], t0 + cv[2] * (t1 - t0), cv[3]]
+        if "ffd" in an and "deform" not in an:
+            an["deform"] = an.pop("ffd")
+    doc["_as_v4"] = True
+    return doc
+
+
 def pose(doc, skin=None, anim=None, t=0.0, record=None):
     """The skeleton posed the way the Spine runtime poses it: animation `anim` at time t
     over the setup pose, then bones and constraints updated in the runtime's order.
     -> (world {bone: (a, b, c, d, x, y)}, [(slot, attachment name, colour)] in draw order,
     {slot name: deformed vertices}). record: a dict that gets each IK bone's local values
     just after its IK, (x, y, rotation, scaleX, scaleY, shearX, shearY)."""
+    as_v4(doc)
     bones, ordered = {}, []
     for bd in doc["bones"]:
         b = _Bone(bd, bones.get(bd.get("parent")))

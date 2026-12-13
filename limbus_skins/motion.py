@@ -259,6 +259,8 @@ def hurt(poses):
 
 
 def death(poses, boss=False, rgb=NEUTRAL):
+    if len(poses) >= 4:                              # a death drawn in many poses (Lobotomy Corporation's
+        return [(f"{n}_d{i}", img, pv, k) for i, (n, img, pv, k) in enumerate(poses)]     # own clip) keeps them
     n, img, pv, k = poses[-1]
     if boss:                                         # a boss goes out with a blast: flash, burst, sink, gone dark
         return [(f"{n}_end0", *Pose(img, pv).move(lean=-4).flash((255, 255, 255), rim=1.0, wash=0.45).done(), k),

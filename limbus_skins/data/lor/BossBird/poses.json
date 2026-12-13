@@ -5,49 +5,189 @@
   "Arm1": {
    "file": "Arm1.png",
    "pivot": [
-    0.653643,
+    0.648021,
+    0.0
+   ]
+  },
+  "Arm10": {
+   "file": "Arm10.png",
+   "pivot": [
+    0.669345,
+    0.0
+   ]
+  },
+  "Arm11": {
+   "file": "Arm11.png",
+   "pivot": [
+    0.664253,
+    0.0
+   ]
+  },
+  "Arm12": {
+   "file": "Arm12.png",
+   "pivot": [
+    0.656054,
     0.0
    ]
   },
   "Arm2": {
    "file": "Arm2.png",
    "pivot": [
-    0.652993,
+    0.646379,
+    0.0
+   ]
+  },
+  "Arm3": {
+   "file": "Arm3.png",
+   "pivot": [
+    0.64279,
+    0.0
+   ]
+  },
+  "Arm4": {
+   "file": "Arm4.png",
+   "pivot": [
+    0.639636,
+    0.0
+   ]
+  },
+  "Arm5": {
+   "file": "Arm5.png",
+   "pivot": [
+    0.614908,
+    0.0
+   ]
+  },
+  "Arm6": {
+   "file": "Arm6.png",
+   "pivot": [
+    0.480357,
+    0.0
+   ]
+  },
+  "Arm7": {
+   "file": "Arm7.png",
+   "pivot": [
+    0.422707,
+    0.0
+   ]
+  },
+  "Arm8": {
+   "file": "Arm8.png",
+   "pivot": [
+    0.425421,
+    0.0
+   ]
+  },
+  "Arm9": {
+   "file": "Arm9.png",
+   "pivot": [
+    0.670698,
     0.0
    ]
   },
   "Beak1": {
    "file": "Beak1.png",
    "pivot": [
-    0.64417,
+    0.598275,
+    0.0
+   ]
+  },
+  "Beak10": {
+   "file": "Beak10.png",
+   "pivot": [
+    0.625019,
+    0.0
+   ]
+  },
+  "Beak11": {
+   "file": "Beak11.png",
+   "pivot": [
+    0.638009,
+    0.0
+   ]
+  },
+  "Beak12": {
+   "file": "Beak12.png",
+   "pivot": [
+    0.657975,
     0.0
    ]
   },
   "Beak2": {
    "file": "Beak2.png",
    "pivot": [
-    0.649695,
+    0.657035,
+    0.0
+   ]
+  },
+  "Beak3": {
+   "file": "Beak3.png",
+   "pivot": [
+    0.656243,
+    0.0
+   ]
+  },
+  "Beak4": {
+   "file": "Beak4.png",
+   "pivot": [
+    0.657405,
+    0.0
+   ]
+  },
+  "Beak5": {
+   "file": "Beak5.png",
+   "pivot": [
+    0.667412,
+    0.0
+   ]
+  },
+  "Beak6": {
+   "file": "Beak6.png",
+   "pivot": [
+    0.697964,
+    0.0
+   ]
+  },
+  "Beak7": {
+   "file": "Beak7.png",
+   "pivot": [
+    0.770954,
+    0.0
+   ]
+  },
+  "Beak8": {
+   "file": "Beak8.png",
+   "pivot": [
+    0.72905,
+    0.0
+   ]
+  },
+  "Beak9": {
+   "file": "Beak9.png",
+   "pivot": [
+    0.64632,
     0.0
    ]
   },
   "Cast": {
    "file": "Cast.png",
    "pivot": [
-    0.637687,
+    0.617439,
     0.0
    ]
   },
   "Damaged": {
    "file": "Damaged.png",
    "pivot": [
-    0.663459,
+    0.694877,
     0.0
    ]
   },
   "Dead": {
    "file": "Dead.png",
    "pivot": [
-    0.664846,
+    0.589558,
     0.0
    ]
   },
@@ -61,140 +201,287 @@
   "Guard": {
    "file": "Guard.png",
    "pivot": [
-    0.623148,
+    0.528689,
     0.0
    ]
   },
   "Idle1": {
    "file": "Idle1.png",
    "pivot": [
-    0.656158,
+    0.655388,
     0.0
    ]
   },
   "Idle10": {
    "file": "Idle10.png",
    "pivot": [
-    0.654881,
+    0.652753,
     0.0
    ]
   },
   "Idle11": {
    "file": "Idle11.png",
    "pivot": [
-    0.656158,
+    0.655388,
     0.0
    ]
   },
   "Idle2": {
    "file": "Idle2.png",
    "pivot": [
-    0.65488,
+    0.652195,
     0.0
    ]
   },
   "Idle3": {
    "file": "Idle3.png",
    "pivot": [
-    0.653034,
+    0.650369,
     0.0
    ]
   },
   "Idle4": {
    "file": "Idle4.png",
    "pivot": [
-    0.651171,
+    0.648758,
     0.0
    ]
   },
   "Idle5": {
    "file": "Idle5.png",
    "pivot": [
-    0.64985,
+    0.647101,
     0.0
    ]
   },
   "Idle6": {
    "file": "Idle6.png",
    "pivot": [
-    0.647957,
+    0.645489,
     0.0
    ]
   },
   "Idle7": {
    "file": "Idle7.png",
    "pivot": [
-    0.649851,
+    0.647103,
     0.0
    ]
   },
   "Idle8": {
    "file": "Idle8.png",
    "pivot": [
-    0.651172,
+    0.64876,
     0.0
    ]
   },
   "Idle9": {
    "file": "Idle9.png",
    "pivot": [
-    0.653034,
+    0.650929,
     0.0
    ]
   },
   "Laser1": {
    "file": "Laser1.png",
    "pivot": [
-    0.612552,
+    0.455136,
     0.0
    ]
   },
   "Laser2": {
    "file": "Laser2.png",
    "pivot": [
-    0.613644,
+    0.45312,
+    0.0
+   ]
+  },
+  "Laser3": {
+   "file": "Laser3.png",
+   "pivot": [
+    0.453398,
+    0.0
+   ]
+  },
+  "Laser4": {
+   "file": "Laser4.png",
+   "pivot": [
+    0.453848,
+    0.0
+   ]
+  },
+  "Laser5": {
+   "file": "Laser5.png",
+   "pivot": [
+    0.454465,
+    0.0
+   ]
+  },
+  "Laser6": {
+   "file": "Laser6.png",
+   "pivot": [
+    0.452682,
+    0.0
+   ]
+  },
+  "Laser7": {
+   "file": "Laser7.png",
+   "pivot": [
+    0.452345,
+    0.0
+   ]
+  },
+  "Laser8": {
+   "file": "Laser8.png",
+   "pivot": [
+    0.453248,
+    0.0
+   ]
+  },
+  "Ult": {
+   "file": "Ult.png",
+   "pivot": [
+    0.352267,
     0.0
    ]
   },
   "Ult1": {
    "file": "Ult1.png",
    "pivot": [
-    0.669319,
+    0.418922,
+    0.0
+   ]
+  },
+  "Ult10": {
+   "file": "Ult10.png",
+   "pivot": [
+    0.340672,
+    0.0
+   ]
+  },
+  "Ult11": {
+   "file": "Ult11.png",
+   "pivot": [
+    0.319947,
+    0.0
+   ]
+  },
+  "Ult12": {
+   "file": "Ult12.png",
+   "pivot": [
+    0.354351,
     0.0
    ]
   },
   "Ult2": {
    "file": "Ult2.png",
    "pivot": [
-    0.656431,
+    0.40222,
+    0.0
+   ]
+  },
+  "Ult3": {
+   "file": "Ult3.png",
+   "pivot": [
+    0.401746,
+    0.0
+   ]
+  },
+  "Ult4": {
+   "file": "Ult4.png",
+   "pivot": [
+    0.316432,
+    0.0
+   ]
+  },
+  "Ult5": {
+   "file": "Ult5.png",
+   "pivot": [
+    0.328336,
+    0.0
+   ]
+  },
+  "Ult6": {
+   "file": "Ult6.png",
+   "pivot": [
+    0.330672,
+    0.0
+   ]
+  },
+  "Ult7": {
+   "file": "Ult7.png",
+   "pivot": [
+    0.242794,
+    0.0
+   ]
+  },
+  "Ult8": {
+   "file": "Ult8.png",
+   "pivot": [
+    0.29184,
+    0.0
+   ]
+  },
+  "Ult9": {
+   "file": "Ult9.png",
+   "pivot": [
+    0.352008,
     0.0
    ]
   },
   "Walk1": {
    "file": "Walk1.png",
    "pivot": [
-    0.663606,
+    0.724813,
     0.0
    ]
   },
   "Walk2": {
    "file": "Walk2.png",
    "pivot": [
-    0.663508,
+    0.709039,
     0.0
    ]
   },
   "Walk3": {
    "file": "Walk3.png",
    "pivot": [
-    0.662409,
+    0.693583,
     0.0
    ]
   },
   "Walk4": {
    "file": "Walk4.png",
    "pivot": [
-    0.665736,
+    0.678821,
+    0.0
+   ]
+  },
+  "Walk5": {
+   "file": "Walk5.png",
+   "pivot": [
+    0.682155,
+    0.0
+   ]
+  },
+  "Walk6": {
+   "file": "Walk6.png",
+   "pivot": [
+    0.754166,
+    0.0
+   ]
+  },
+  "Walk7": {
+   "file": "Walk7.png",
+   "pivot": [
+    0.716347,
+    0.0
+   ]
+  },
+  "Walk8": {
+   "file": "Walk8.png",
+   "pivot": [
+    0.688427,
     0.0
    ]
   }

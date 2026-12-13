@@ -5,21 +5,42 @@
   "Dead1": {
    "file": "Dead1.png",
    "pivot": [
-    0.481275,
+    0.4691,
     0.0
    ]
   },
   "Dead2": {
    "file": "Dead2.png",
    "pivot": [
-    0.439624,
+    0.497833,
     0.0
    ]
   },
   "Dead3": {
    "file": "Dead3.png",
    "pivot": [
-    0.4968,
+    0.476202,
+    0.0
+   ]
+  },
+  "Dead4": {
+   "file": "Dead4.png",
+   "pivot": [
+    0.498872,
+    0.0
+   ]
+  },
+  "Dead5": {
+   "file": "Dead5.png",
+   "pivot": [
+    0.495488,
+    0.0
+   ]
+  },
+  "Dead6": {
+   "file": "Dead6.png",
+   "pivot": [
+    0.495533,
     0.0
    ]
   },
@@ -33,42 +54,84 @@
   "Judge1": {
    "file": "Judge1.png",
    "pivot": [
-    0.482359,
+    0.485457,
+    0.0
+   ]
+  },
+  "Judge10": {
+   "file": "Judge10.png",
+   "pivot": [
+    0.503669,
+    0.0
+   ]
+  },
+  "Judge11": {
+   "file": "Judge11.png",
+   "pivot": [
+    0.498456,
+    0.0
+   ]
+  },
+  "Judge12": {
+   "file": "Judge12.png",
+   "pivot": [
+    0.495813,
     0.0
    ]
   },
   "Judge2": {
    "file": "Judge2.png",
    "pivot": [
-    0.446275,
+    0.478533,
     0.0
    ]
   },
   "Judge3": {
    "file": "Judge3.png",
    "pivot": [
-    0.441009,
+    0.49775,
     0.0
    ]
   },
   "Judge4": {
    "file": "Judge4.png",
    "pivot": [
-    0.465246,
+    0.486147,
     0.0
    ]
   },
   "Judge5": {
    "file": "Judge5.png",
    "pivot": [
-    0.501884,
+    0.482436,
     0.0
    ]
   },
   "Judge6": {
    "file": "Judge6.png",
    "pivot": [
-    0.49767,
+    0.468305,
+    0.0
+   ]
+  },
+  "Judge7": {
+   "file": "Judge7.png",
+   "pivot": [
+    0.476484,
+    0.0
+   ]
+  },
+  "Judge8": {
+   "file": "Judge8.png",
+   "pivot": [
+    0.489227,
+    0.0
+   ]
+  },
+  "Judge9": {
+   "file": "Judge9.png",
+   "pivot": [
+    0.488971,
     0.0
    ]
   },
@@ -82,21 +145,49 @@
   "Standing2": {
    "file": "Standing2.png",
    "pivot": [
-    0.47256,
+    0.482219,
     0.0
    ]
   },
   "Standing3": {
    "file": "Standing3.png",
    "pivot": [
-    0.499059,
+    0.474609,
     0.0
    ]
   },
   "Standing4": {
    "file": "Standing4.png",
    "pivot": [
-    0.503961,
+    0.467963,
+    0.0
+   ]
+  },
+  "Standing5": {
+   "file": "Standing5.png",
+   "pivot": [
+    0.47682,
+    0.0
+   ]
+  },
+  "Standing6": {
+   "file": "Standing6.png",
+   "pivot": [
+    0.494601,
+    0.0
+   ]
+  },
+  "Standing7": {
+   "file": "Standing7.png",
+   "pivot": [
+    0.487194,
+    0.0
+   ]
+  },
+  "Standing8": {
+   "file": "Standing8.png",
+   "pivot": [
+    0.487166,
     0.0
    ]
   }

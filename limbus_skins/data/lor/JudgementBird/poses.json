@@ -6,126 +6,224 @@
    "file": "Default.png",
    "pivot": [
     0.7329,
-    0.020176
+    0.0
    ]
   },
   "Judgement1": {
    "file": "Judgement1.png",
    "pivot": [
-    0.838756,
-    0.030295
+    0.699218,
+    0.0
+   ]
+  },
+  "Judgement10": {
+   "file": "Judgement10.png",
+   "pivot": [
+    0.850469,
+    0.0
+   ]
+  },
+  "Judgement11": {
+   "file": "Judgement11.png",
+   "pivot": [
+    0.651022,
+    0.0
+   ]
+  },
+  "Judgement12": {
+   "file": "Judgement12.png",
+   "pivot": [
+    0.825309,
+    0.0
    ]
   },
   "Judgement2": {
    "file": "Judgement2.png",
    "pivot": [
-    0.840525,
-    0.030295
+    0.755042,
+    0.0
    ]
   },
   "Judgement3": {
    "file": "Judgement3.png",
    "pivot": [
-    0.839701,
-    0.030295
+    0.822415,
+    0.0
    ]
   },
   "Judgement4": {
    "file": "Judgement4.png",
    "pivot": [
-    0.839701,
-    0.030295
+    0.834451,
+    0.0
    ]
   },
   "Judgement5": {
    "file": "Judgement5.png",
    "pivot": [
-    0.839701,
-    0.030295
+    0.837765,
+    0.0
    ]
   },
   "Judgement6": {
    "file": "Judgement6.png",
    "pivot": [
-    0.833135,
-    0.023104
+    0.804346,
+    0.0
+   ]
+  },
+  "Judgement7": {
+   "file": "Judgement7.png",
+   "pivot": [
+    0.861031,
+    0.0
+   ]
+  },
+  "Judgement8": {
+   "file": "Judgement8.png",
+   "pivot": [
+    0.862937,
+    0.0
+   ]
+  },
+  "Judgement9": {
+   "file": "Judgement9.png",
+   "pivot": [
+    0.850469,
+    0.0
    ]
   },
   "Seeing1": {
    "file": "Seeing1.png",
    "pivot": [
-    0.771274,
-    0.030883
+    0.603159,
+    0.0
    ]
   },
   "Seeing2": {
    "file": "Seeing2.png",
    "pivot": [
-    0.751759,
-    0.028617
+    0.570314,
+    0.0
    ]
   },
   "Seeing3": {
    "file": "Seeing3.png",
    "pivot": [
-    0.775337,
-    0.023918
+    0.623043,
+    0.0
    ]
   },
   "Standing1": {
    "file": "Standing1.png",
    "pivot": [
     0.7329,
-    0.020176
+    0.0
    ]
   },
   "Standing2": {
    "file": "Standing2.png",
    "pivot": [
-    0.738579,
-    0.02928
+    0.755372,
+    0.0
    ]
   },
   "Standing3": {
    "file": "Standing3.png",
    "pivot": [
-    0.744341,
-    0.038489
+    0.76392,
+    0.0
    ]
   },
   "Standing4": {
    "file": "Standing4.png",
    "pivot": [
-    0.739535,
-    0.031113
+    0.77188,
+    0.0
+   ]
+  },
+  "Standing5": {
+   "file": "Standing5.png",
+   "pivot": [
+    0.780131,
+    0.0
+   ]
+  },
+  "Standing6": {
+   "file": "Standing6.png",
+   "pivot": [
+    0.77983,
+    0.0
+   ]
+  },
+  "Standing7": {
+   "file": "Standing7.png",
+   "pivot": [
+    0.769119,
+    0.0
+   ]
+  },
+  "Standing8": {
+   "file": "Standing8.png",
+   "pivot": [
+    0.757928,
+    0.0
    ]
   },
   "Walk1": {
    "file": "Walk1.png",
    "pivot": [
-    0.693601,
-    0.077161
+    0.723898,
+    0.0
    ]
   },
   "Walk2": {
    "file": "Walk2.png",
    "pivot": [
-    0.70564,
-    0.029335
+    0.705955,
+    0.0
    ]
   },
   "Walk3": {
    "file": "Walk3.png",
    "pivot": [
-    0.787829,
-    0.018107
+    0.705158,
+    0.0
    ]
   },
   "Walk4": {
    "file": "Walk4.png",
    "pivot": [
-    0.752909,
-    -0.005345
+    0.748234,
+    0.0
+   ]
+  },
+  "Walk5": {
+   "file": "Walk5.png",
+   "pivot": [
+    0.707534,
+    0.0
+   ]
+  },
+  "Walk6": {
+   "file": "Walk6.png",
+   "pivot": [
+    0.652172,
+    0.0
+   ]
+  },
+  "Walk7": {
+   "file": "Walk7.png",
+   "pivot": [
+    0.705916,
+    0.0
+   ]
+  },
+  "Walk8": {
+   "file": "Walk8.png",
+   "pivot": [
+    0.763165,
+    0.0
    ]
   }
  },
