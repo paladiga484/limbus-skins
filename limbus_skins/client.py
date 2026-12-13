@@ -292,6 +292,35 @@ def standings(data_dir, live):
     return out
 
 
+def part_cards(data_dir, live):
+    """{"<part>.dxt": path} - the Part card pictures of the rules in live play that name one
+    ("purgatorio": {"card": a picture in <data dir>/art/partcard/}), made once into built/partcard/."""
+    from PIL import Image
+    from .covers import dxt1_file
+    from importlib import resources
+    with resources.files("limbus_skins").joinpath("data/skins.json").open(encoding="utf-8") as f:
+        rules = json.load(f).get("rules") or {}
+    out = {}
+    for key, rule in rules.items():
+        spec = rule.get("purgatorio") if key in live else None
+        name = (spec or {}).get("card")
+        if not isinstance(name, str) or "/" in name or "\\" in name or name.startswith("."):
+            continue
+        src = os.path.join(data_dir, "art", "partcard", name)
+        if not os.path.isfile(src):
+            continue
+        dst = os.path.join(data_dir, "built", "partcard", f"{int(spec['part'])}.dxt")
+        if not os.path.isfile(dst) or os.path.getmtime(dst) < os.path.getmtime(src):
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            with open(dst, "wb") as f:
+                f.write(dxt1_file(Image.open(src).convert("RGB").resize(CARD_SIZE, Image.LANCZOS)))
+        out[os.path.basename(dst)] = dst
+    return out
+
+
+CARD_SIZE = (1024, 576)
+
+
 def backgrounds(data_dir, live):
     """[(scene prefix, the game's background name or "*", file name, path)] (built/backgrounds/)."""
     m = _json(os.path.join(data_dir, "built", "backgrounds", "manifest.json"))
@@ -741,6 +770,7 @@ def configure(folder, data_dir, on=True):
     _replace(os.path.join(folder, "intros.txt"), "".join(f"{u}\tstory\\{n}\n" for u, n, _ in entrances))
     _sync(os.path.join(folder, "story"), dict({n: p for _, _, n, p, _ in story if p}, **{k: v for *_, f in burning for k, v in f.items()},
                                               **{n: p for _, n, p in entrances}, **{n: p for _, n, p in heard}))
+    _sync(os.path.join(folder, "partcard"), part_cards(data_dir, live) if on else {})
     bgs = backgrounds(data_dir, live) if on else []
     _sync(os.path.join(folder, "backgrounds"), {f: p for _, _, f, p in bgs})
     _replace(os.path.join(folder, "backgrounds.txt"), "".join(f"{a}\t{b}\tbackgrounds\\{f}\n" for a, b, f, _ in bgs))

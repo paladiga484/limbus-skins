@@ -13688,12 +13688,117 @@
       ]
      },
      {
-      "subchapter": 204,
+      "subchapter": 206,
+      "company": "The Library",
+      "area": "The Floor of Literature",
+      "chaptertitle": "The Crying Children",
+      "timeline": "???",
+      "stages": [
+       {
+        "fight": "crying-children",
+        "node": 20601,
+        "enter": "PG206A",
+        "exit": "PG206B",
+        "title": "The Crying Children",
+        "place": "The Floor of Literature",
+        "desc": "A book that weeps. Every tear is on fire."
+       }
+      ],
       "number": "4",
+      "chapter": "Canto IV",
+      "chapterNumber": "04"
+     },
+     {
+      "subchapter": 207,
+      "company": "The Library",
+      "area": "The Floor of Language",
+      "chaptertitle": "Mountain of Smiling Bodies",
+      "timeline": "???",
+      "stages": [
+       {
+        "fight": "mountain",
+        "node": 20701,
+        "enter": "PG207A",
+        "exit": "PG207B",
+        "title": "Mountain of Smiling Bodies",
+        "place": "The Floor of Language",
+        "desc": "It smiles with every face it has eaten."
+       }
+      ],
+      "number": "5",
+      "chapter": "Canto V",
+      "chapterNumber": "05"
+     },
+     {
+      "subchapter": 208,
+      "company": "The Library",
+      "area": "The Floor of Language",
+      "chaptertitle": "The Red Mist",
+      "timeline": "???",
+      "stages": [
+       {
+        "fight": "red-mist",
+        "node": 20801,
+        "enter": "PG208A",
+        "exit": "PG208B",
+        "title": "The Red Mist",
+        "place": "The Floor of Language",
+        "desc": "A book of the strongest Fixer the City ever had."
+       }
+      ],
+      "number": "6",
+      "chapter": "Canto VI",
+      "chapterNumber": "06"
+     },
+     {
+      "subchapter": 209,
+      "company": "The Library",
+      "area": "The Floor of Philosophy",
+      "chaptertitle": "Arbiter Garion",
+      "timeline": "???",
+      "stages": [
+       {
+        "fight": "garion",
+        "node": 20901,
+        "enter": "PG209A",
+        "exit": "PG209B",
+        "title": "Arbiter Garion",
+        "place": "The Floor of Philosophy",
+        "desc": "The Head's Arbiter, from before she was anyone else."
+       }
+      ],
+      "number": "7",
+      "chapter": "Canto VII",
+      "chapterNumber": "07"
+     },
+     {
+      "subchapter": 210,
+      "company": "The Library",
+      "area": "The Library Entrance",
+      "chaptertitle": "Zena and Baral",
+      "timeline": "???",
+      "stages": [
+       {
+        "fight": "the-head",
+        "node": 21001,
+        "enter": "PG210A",
+        "exit": "PG210B",
+        "title": "Zena and Baral",
+        "place": "The Library Entrance",
+        "desc": "The Head sends its own to close the Library."
+       }
+      ],
+      "number": "8",
+      "chapter": "Canto VIII",
+      "chapterNumber": "08"
+     },
+     {
+      "subchapter": 204,
+      "number": "9",
       "company": "The Library",
       "area": "Floor of General Works",
-      "chapter": "Canto IV",
-      "chapterNumber": "04",
+      "chapter": "Canto IX",
+      "chapterNumber": "09",
       "chaptertitle": "The Blue Reverberation",
       "timeline": "???",
       "stages": [
@@ -13752,11 +13857,11 @@
      },
      {
       "subchapter": 205,
-      "number": "5",
+      "number": "10",
       "company": "The Library",
       "area": "The Kether Floor",
-      "chapter": "Canto V",
-      "chapterNumber": "05",
+      "chapter": "Canto X",
+      "chapterNumber": "10",
       "chaptertitle": "Ayin",
       "timeline": "???",
       "stages": [
@@ -13771,7 +13876,8 @@
        }
       ]
      }
-    ]
+    ],
+    "card": "library.png"
    }
   }
  },
@@ -13940,6 +14046,27 @@
     "tw_shut": "shut.png",
     "tw_lowered": "lowered.png",
     "tw_red": "red.png"
+   }
+  },
+  "library-floors": {
+   "scenes": [
+    "PG206",
+    "PG207",
+    "PG208",
+    "PG209",
+    "PG210"
+   ],
+   "map": {
+    "ch1_library_inside": "ch1_library_inside.png",
+    "ch7_library_inside_1": "ch7_library_inside_1.png",
+    "ch5_The_Crying_Children_3": "ch5_The_Crying_Children_3.png",
+    "ch5_SmilingFaces": "ch5_SmilingFaces.png",
+    "ch6_RedMist_4": "ch6_RedMist_4.png",
+    "ch6_RedMist_1": "ch6_RedMist_1.png",
+    "ch8_Binah_ep5_3": "ch8_Binah_ep5_3.png",
+    "ch8_Binah_ep5_5": "ch8_Binah_ep5_5.png",
+    "ch7_End_1": "ch7_End_1.png",
+    "ch7_End_3": "ch7_End_3.png"
    }
   }
  },
