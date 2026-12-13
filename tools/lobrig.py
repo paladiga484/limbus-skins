@@ -33,6 +33,7 @@ How the shipped sets were made (2026-11-18):
         Cast=Casting@.5 Ult=Ultimate@.75 (its card)
         the action of each attack, evenly: Beak1..12=Attack2@.3..1 (Small Beak's grab)
         Arm1..12=Attack1@.3..95 (Long Arm's sweep)  Laser1..8=WingLaserFire@0..9  Ult1..12=Ultimate@.3..9
+        Charge1..8=WingLaserStart@0..1 Beam1..16=WingLaserFire@0..1, then tools/bird_beam.py paints the beam
 A set is named lobotomy/<prefab, lower case> in poses.json; the Long and Small Birds' older sets keep
 the names they were cut with (lobotomy/긴새, lobotomy/smallbird).
 """

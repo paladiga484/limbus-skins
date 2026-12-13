@@ -1,4 +1,5 @@
 {
+ "beam": true,
  "bundle": "lobotomy/bossbird",
  "head": null,
  "poses": {
@@ -170,10 +171,178 @@
     0.0
    ]
   },
+  "Beam1": {
+   "file": "Beam1.png",
+   "pivot": [
+    0.858238,
+    0.0
+   ]
+  },
+  "Beam10": {
+   "file": "Beam10.png",
+   "pivot": [
+    0.86072,
+    0.0
+   ]
+  },
+  "Beam11": {
+   "file": "Beam11.png",
+   "pivot": [
+    0.854855,
+    0.0
+   ]
+  },
+  "Beam12": {
+   "file": "Beam12.png",
+   "pivot": [
+    0.860287,
+    0.0
+   ]
+  },
+  "Beam13": {
+   "file": "Beam13.png",
+   "pivot": [
+    0.854484,
+    0.0
+   ]
+  },
+  "Beam14": {
+   "file": "Beam14.png",
+   "pivot": [
+    0.86042,
+    0.0
+   ]
+  },
+  "Beam15": {
+   "file": "Beam15.png",
+   "pivot": [
+    0.861387,
+    0.0
+   ]
+  },
+  "Beam16": {
+   "file": "Beam16.png",
+   "pivot": [
+    0.858003,
+    0.0
+   ]
+  },
+  "Beam2": {
+   "file": "Beam2.png",
+   "pivot": [
+    0.857444,
+    0.0
+   ]
+  },
+  "Beam3": {
+   "file": "Beam3.png",
+   "pivot": [
+    0.860784,
+    0.0
+   ]
+  },
+  "Beam4": {
+   "file": "Beam4.png",
+   "pivot": [
+    0.859994,
+    0.0
+   ]
+  },
+  "Beam5": {
+   "file": "Beam5.png",
+   "pivot": [
+    0.860207,
+    0.0
+   ]
+  },
+  "Beam6": {
+   "file": "Beam6.png",
+   "pivot": [
+    0.855,
+    0.0
+   ]
+  },
+  "Beam7": {
+   "file": "Beam7.png",
+   "pivot": [
+    0.860673,
+    0.0
+   ]
+  },
+  "Beam8": {
+   "file": "Beam8.png",
+   "pivot": [
+    0.855157,
+    0.0
+   ]
+  },
+  "Beam9": {
+   "file": "Beam9.png",
+   "pivot": [
+    0.860885,
+    0.0
+   ]
+  },
   "Cast": {
    "file": "Cast.png",
    "pivot": [
     0.617439,
+    0.0
+   ]
+  },
+  "Charge1": {
+   "file": "Charge1.png",
+   "pivot": [
+    0.657973,
+    0.0
+   ]
+  },
+  "Charge2": {
+   "file": "Charge2.png",
+   "pivot": [
+    0.604692,
+    0.0
+   ]
+  },
+  "Charge3": {
+   "file": "Charge3.png",
+   "pivot": [
+    0.559689,
+    0.0
+   ]
+  },
+  "Charge4": {
+   "file": "Charge4.png",
+   "pivot": [
+    0.528888,
+    0.0
+   ]
+  },
+  "Charge5": {
+   "file": "Charge5.png",
+   "pivot": [
+    0.509807,
+    0.0
+   ]
+  },
+  "Charge6": {
+   "file": "Charge6.png",
+   "pivot": [
+    0.468752,
+    0.0
+   ]
+  },
+  "Charge7": {
+   "file": "Charge7.png",
+   "pivot": [
+    0.442753,
+    0.0
+   ]
+  },
+  "Charge8": {
+   "file": "Charge8.png",
+   "pivot": [
+    0.441232,
     0.0
    ]
   },
@@ -208,28 +377,28 @@
   "Idle1": {
    "file": "Idle1.png",
    "pivot": [
-    0.655388,
+    0.65539,
     0.0
    ]
   },
   "Idle10": {
    "file": "Idle10.png",
    "pivot": [
-    0.652753,
+    0.652751,
     0.0
    ]
   },
   "Idle11": {
    "file": "Idle11.png",
    "pivot": [
-    0.655388,
+    0.65539,
     0.0
    ]
   },
   "Idle2": {
    "file": "Idle2.png",
    "pivot": [
-    0.652195,
+    0.652193,
     0.0
    ]
   },
@@ -243,14 +412,14 @@
   "Idle4": {
    "file": "Idle4.png",
    "pivot": [
-    0.648758,
+    0.64876,
     0.0
    ]
   },
   "Idle5": {
    "file": "Idle5.png",
    "pivot": [
-    0.647101,
+    0.647099,
     0.0
    ]
   },
@@ -264,14 +433,14 @@
   "Idle7": {
    "file": "Idle7.png",
    "pivot": [
-    0.647103,
+    0.647101,
     0.0
    ]
   },
   "Idle8": {
    "file": "Idle8.png",
    "pivot": [
-    0.64876,
+    0.648762,
     0.0
    ]
   },

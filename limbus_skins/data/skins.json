@@ -8057,17 +8057,6 @@
         "Arm12"
        ],
        "S3": [
-        "Cast",
-        "Laser1",
-        "Laser2",
-        "Laser3",
-        "Laser4",
-        "Laser5",
-        "Laser6",
-        "Laser7",
-        "Laser8"
-       ],
-       "S4": [
         "Ult1",
         "Ult2",
         "Ult3",
@@ -8080,6 +8069,32 @@
         "Ult10",
         "Ult11",
         "Ult12"
+       ],
+       "S4": [
+        "Charge1",
+        "Charge2",
+        "Charge3",
+        "Charge4",
+        "Charge5",
+        "Charge6",
+        "Charge7",
+        "Charge8",
+        "Beam1",
+        "Beam2",
+        "Beam3",
+        "Beam4",
+        "Beam5",
+        "Beam6",
+        "Beam7",
+        "Beam8",
+        "Beam9",
+        "Beam10",
+        "Beam11",
+        "Beam12",
+        "Beam13",
+        "Beam14",
+        "Beam15",
+        "Beam16"
        ]
       },
       "smear": [
