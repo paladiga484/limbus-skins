@@ -1,0 +1,21 @@
+{
+ "bundle": "char/char_53.pres",
+ "head": null,
+ "poses": {
+  "Default": {
+   "file": "Default.png",
+   "pivot": [
+    0.347826,
+    -0.411538
+   ]
+  },
+  "Fire": {
+   "file": "Fire.png",
+   "pivot": [
+    0.347826,
+    -0.497664
+   ]
+  }
+ },
+ "prefab": "Creature_MountainChild"
+}

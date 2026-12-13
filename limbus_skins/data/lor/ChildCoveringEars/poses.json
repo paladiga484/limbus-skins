@@ -1,0 +1,70 @@
+{
+ "bundle": "char/char_434.pres",
+ "head": null,
+ "poses": {
+  "Damaged": {
+   "file": "Damaged.png",
+   "pivot": [
+    0.321244,
+    -0.327273
+   ]
+  },
+  "Default": {
+   "file": "Default.png",
+   "pivot": [
+    0.433862,
+    -0.324786
+   ]
+  },
+  "Evade": {
+   "file": "Evade.png",
+   "pivot": [
+    0.284974,
+    -0.335294
+   ]
+  },
+  "Guard": {
+   "file": "Guard.png",
+   "pivot": [
+    0.321244,
+    -0.327273
+   ]
+  },
+  "Hit": {
+   "file": "Hit.png",
+   "pivot": [
+    0.576359,
+    -0.261574
+   ]
+  },
+  "Move": {
+   "file": "Move.png",
+   "pivot": [
+    0.59434,
+    -0.337243
+   ]
+  },
+  "Penetrate": {
+   "file": "Penetrate.png",
+   "pivot": [
+    0.456576,
+    -0.333333
+   ]
+  },
+  "Slash": {
+   "file": "Slash.png",
+   "pivot": [
+    0.576359,
+    -0.261574
+   ]
+  },
+  "Standing": {
+   "file": "Standing.png",
+   "pivot": [
+    0.433862,
+    -0.324786
+   ]
+  }
+ },
+ "prefab": "ChildCoveringEars"
+}

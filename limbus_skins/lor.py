@@ -214,6 +214,9 @@ def shipped_poses(bundle, prefab, head):
     this source (or it was cut with another bundle, prefab or head)."""
     from PIL import Image
     folder = mod_poses_dir(prefab) if bundle == "mod" else _shipped_dir(prefab)
+    twin = _shipped_dir(f"{prefab}@{os.path.basename(bundle).split('.')[0]}")   # a prefab named as another
+    if bundle != "mod" and twin.joinpath("poses.json").is_file():               # one's (Ruina's Unseeing Child)
+        folder = twin
     try:
         index = json.loads(folder.joinpath("poses.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -239,7 +242,8 @@ def source_table(spec, height=2.6):
     """repaint()'s source table from a skins.json "lor" entry: {"bundle", "prefab", "map":
     {kind: [motion, ...]}, "smear": [kind, ...], "sources": {name: {"bundle", "prefab"}},
     "head": {...} (see poses), "idle_time": seconds per idle cycle, "stands": units tall,
-    "scale": times that, "measure": "figure" to measure from the feet to the drawn top (not the picture's), "motion": false for the poses as they are (motion.animate otherwise),
+    "scale": times that, "measure": "figure" to measure from the feet to the drawn top (not the picture's), "ground": true to
+    stand a pose drawn above its origin on the floor (Ruina lifts its abnormalities), "motion": false for the poses as they are (motion.animate otherwise),
     "sins"/"attacks": {kind: sin / attack type} for the hits it draws}.
     A motion written "name:Motion" comes from that extra source (e.g. the character's E.G.O.
     form for one skill). Each source's pixels per unit make its standing pose stands() units
@@ -266,6 +270,8 @@ def source_table(spec, height=2.6):
                 got = poses(bundle_path(bundle), prefab, head=head)
             if "Default" not in got:
                 raise LorError(f"{prefab} has no Default pose")
+            if spec.get("ground"):                         # feet on the floor: a pose drawn hovering
+                got = {m: (im, (px, max(0.0, py))) for m, (im, (px, py)) in got.items()}   # comes down to it
             img, (_, py) = got["Default"]                  # its feet to the top of its head,
             top = 0                                        # not a blade hanging below them; "measure":
             if spec.get("measure") == "figure":            # "figure" stops at its drawn top, not the

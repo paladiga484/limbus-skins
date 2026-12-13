@@ -8710,7 +8710,8 @@
       "4": "BossBird_Ulti_Mouth"
      }
     }
-   }
+   },
+   "battlebg": "map_CreatureMap_ApocalypseBird.png"
   },
   "nothing-there": {
    "title": "Nothing There (EXP Luxcavation, the first of the last three stages' tabs, every day)",
@@ -9156,7 +9157,8 @@
      "unit": 98805,
      "scene": "NT_FALL"
     }
-   ]
+   ],
+   "battlebg": "map_CreatureMap_Nothing.png"
   },
   "whitenight": {
    "title": "WhiteNight (EXP Luxcavation, the second of the last three stages' tabs, every day)",
@@ -9646,7 +9648,19 @@
      "unit": 98807,
      "scene": "WN_FALL"
     }
-   ]
+   ],
+   "music": {
+    "request": "EnterExpDungeon",
+    "dungeon": 17,
+    "file": "twilight-1.ogg",
+    "second": {
+     "file": "twilight-2.ogg",
+     "at": 182000
+    },
+    "title": "Was it worth it?",
+    "by": "GreenBerry"
+   },
+   "battlebg": "map_CreatureMap_WhiteNight.png"
   },
   "blue-reverberation": {
    "title": "The Blue Reverberation vs. the Black Silence (EXP Luxcavation, stage 15's tab, every day)",
@@ -10170,9 +10184,13 @@
    "music": {
     "request": "EnterExpDungeon",
     "dungeon": 15,
-    "file": "gone-angels.ogg",
-    "title": "Gone Angels",
-    "by": "Mili - Library of Ruina"
+    "file": "twilight-1.ogg",
+    "second": {
+     "file": "twilight-2.ogg",
+     "at": 182000
+    },
+    "title": "Was it worth it?",
+    "by": "GreenBerry"
    },
    "story": [
     {
@@ -10259,7 +10277,9 @@
         "Durandal_S13",
         "Durandal_S14"
        ]
-      }
+      },
+      "ground": true,
+      "motion": false
      },
      "sins": {
       "S1": "INDIGO",
@@ -10267,7 +10287,8 @@
       "S3": "VIOLET"
      }
     }
-   }
+   },
+   "battlebg": "map_InvitationMap_ReverberationBand4.png"
   },
   "ayin": {
    "title": "Ayin (EXP Luxcavation, stage 19's tab, every day)",
@@ -11255,7 +11276,8 @@
     },
     "title": "Was it worth it?",
     "by": "GreenBerry"
-   }
+   },
+   "battlebg": "map_KETHER_Map.png"
   },
   "crying-children": {
    "title": "The Crying Children (EXP Luxcavation, stage 20's tab, every day)",
@@ -11272,6 +11294,21 @@
         "unitList": [
          {
           "unitID": 98830,
+          "unitCount": 1,
+          "unitLevel": 63
+         },
+         {
+          "unitID": 98840,
+          "unitCount": 1,
+          "unitLevel": 63
+         },
+         {
+          "unitID": 98841,
+          "unitCount": 1,
+          "unitLevel": 63
+         },
+         {
+          "unitID": 98842,
           "unitCount": 1,
           "unitLevel": 63
          }
@@ -11291,6 +11328,21 @@
           "unitID": 98831,
           "unitCount": 1,
           "unitLevel": 63
+         },
+         {
+          "unitID": 98840,
+          "unitCount": 1,
+          "unitLevel": 63
+         },
+         {
+          "unitID": 98841,
+          "unitCount": 1,
+          "unitLevel": 63
+         },
+         {
+          "unitID": 98842,
+          "unitCount": 1,
+          "unitLevel": 63
          }
         ],
         "bgmList": [
@@ -11306,6 +11358,21 @@
         "unitList": [
          {
           "unitID": 98832,
+          "unitCount": 1,
+          "unitLevel": 63
+         },
+         {
+          "unitID": 98840,
+          "unitCount": 1,
+          "unitLevel": 63
+         },
+         {
+          "unitID": 98841,
+          "unitCount": 1,
+          "unitLevel": 63
+         },
+         {
+          "unitID": 98842,
           "unitCount": 1,
           "unitLevel": 63
          }
@@ -11400,6 +11467,66 @@
       ],
       "maxActionSlotNum": 4,
       "appearance": "98832_CryingChildrenAppearance"
+     },
+     "98840": {
+      "=clone": 90143,
+      "hp": {
+       "defaultStat": 420,
+       "incrementByLevel": 12
+      },
+      "minSpeedList": [
+       3
+      ],
+      "maxSpeedList": [
+       6
+      ],
+      "startActionSlotNumList": [
+       1,
+       1,
+       2
+      ],
+      "maxActionSlotNum": 2,
+      "appearance": "98840_UnhearingChildAppearance"
+     },
+     "98841": {
+      "=clone": 90143,
+      "hp": {
+       "defaultStat": 420,
+       "incrementByLevel": 12
+      },
+      "minSpeedList": [
+       3
+      ],
+      "maxSpeedList": [
+       6
+      ],
+      "startActionSlotNumList": [
+       1,
+       1,
+       2
+      ],
+      "maxActionSlotNum": 2,
+      "appearance": "98841_UnseeingChildAppearance"
+     },
+     "98842": {
+      "=clone": 90143,
+      "hp": {
+       "defaultStat": 420,
+       "incrementByLevel": 12
+      },
+      "minSpeedList": [
+       3
+      ],
+      "maxSpeedList": [
+       6
+      ],
+      "startActionSlotNumList": [
+       1,
+       1,
+       2
+      ],
+      "maxActionSlotNum": 2,
+      "appearance": "98842_UnspeakingChildAppearance"
      }
     }
    },
@@ -11676,6 +11803,219 @@
       "CRIMSON": 0.5,
       "AZURE": 1.5
      }
+    },
+    "98840": {
+     "moves": {
+      "1": {
+       "attributeType": "CRIMSON",
+       "atkType": "HIT",
+       "defaultValue": 6,
+       "coins": [
+        4,
+        4
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Combustion",
+         "stack": 2,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "2": {
+       "attributeType": "CRIMSON",
+       "atkType": "HIT",
+       "defaultValue": 5,
+       "coins": [
+        3,
+        3,
+        3,
+        3
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Combustion",
+         "stack": 2,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "3": {
+       "attributeType": "CRIMSON",
+       "atkType": "HIT",
+       "defaultValue": 8,
+       "coins": [
+        4,
+        4,
+        4
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Combustion",
+         "stack": 3,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      }
+     },
+     "texts": {
+      "1": {
+       "name": "Weep"
+      },
+      "2": {
+       "name": "Cling"
+      },
+      "3": {
+       "name": "Cry Out"
+      }
+     },
+     "skills_of": 11005,
+     "own": true
+    },
+    "98841": {
+     "moves": {
+      "1": {
+       "attributeType": "CRIMSON",
+       "atkType": "HIT",
+       "defaultValue": 6,
+       "coins": [
+        4,
+        4
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Combustion",
+         "stack": 2,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "2": {
+       "attributeType": "CRIMSON",
+       "atkType": "HIT",
+       "defaultValue": 5,
+       "coins": [
+        3,
+        3,
+        3,
+        3
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Combustion",
+         "stack": 2,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "3": {
+       "attributeType": "CRIMSON",
+       "atkType": "HIT",
+       "defaultValue": 8,
+       "coins": [
+        4,
+        4,
+        4
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Combustion",
+         "stack": 3,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      }
+     },
+     "texts": {
+      "1": {
+       "name": "Weep"
+      },
+      "2": {
+       "name": "Cling"
+      },
+      "3": {
+       "name": "Cry Out"
+      }
+     },
+     "skills_of": 11005,
+     "own": true
+    },
+    "98842": {
+     "moves": {
+      "1": {
+       "attributeType": "CRIMSON",
+       "atkType": "HIT",
+       "defaultValue": 6,
+       "coins": [
+        4,
+        4
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Combustion",
+         "stack": 2,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "2": {
+       "attributeType": "CRIMSON",
+       "atkType": "HIT",
+       "defaultValue": 5,
+       "coins": [
+        3,
+        3,
+        3,
+        3
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Combustion",
+         "stack": 2,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "3": {
+       "attributeType": "CRIMSON",
+       "atkType": "HIT",
+       "defaultValue": 8,
+       "coins": [
+        4,
+        4,
+        4
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Combustion",
+         "stack": 3,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      }
+     },
+     "texts": {
+      "1": {
+       "name": "Weep"
+      },
+      "2": {
+       "name": "Cling"
+      },
+      "3": {
+       "name": "Cry Out"
+      }
+     },
+     "skills_of": 11005,
+     "own": true
     }
    },
    "bodies": {
@@ -11719,7 +12059,9 @@
         "S4"
        ]
       },
-      "stands": 5.0
+      "stands": 5.0,
+      "ground": true,
+      "motion": false
      },
      "boss": true,
      "sins": {
@@ -11768,7 +12110,9 @@
         "Damaged_1_S4"
        ]
       },
-      "stands": 5.0
+      "stands": 5.0,
+      "ground": true,
+      "motion": false
      },
      "boss": true,
      "sins": {
@@ -11817,7 +12161,9 @@
         "Damaged_2_S4"
        ]
       },
-      "stands": 5.0
+      "stands": 5.0,
+      "ground": true,
+      "motion": false
      },
      "boss": true,
      "sins": {
@@ -11825,20 +12171,178 @@
       "S2": "CRIMSON",
       "S3": "SCARLET"
      }
+    },
+    "98840_UnhearingChildAppearance": {
+     "name": "Unhearing Child",
+     "donor": "11005_Sinclair_NCorpAppearance",
+     "fallback": "90143_TCorp_EliteAppearance",
+     "boss": false,
+     "lor": {
+      "bundle": "char/char_434.pres",
+      "prefab": "ChildCoveringEars",
+      "smear": [],
+      "idle_time": 2.0,
+      "stands": 2.2,
+      "ground": true,
+      "motion": false,
+      "map": {
+       "idle": [
+        "Default",
+        "Standing"
+       ],
+       "move": [
+        "Move"
+       ],
+       "gud": [
+        "Guard"
+       ],
+       "miss": [
+        "Evade"
+       ],
+       "dmg": [
+        "Damaged"
+       ],
+       "dead": [
+        "Damaged"
+       ],
+       "S1": [
+        "Slash"
+       ],
+       "S2": [
+        "Penetrate"
+       ],
+       "S3": [
+        "Hit"
+       ]
+      }
+     },
+     "sins": {
+      "S1": "CRIMSON",
+      "S2": "CRIMSON",
+      "S3": "CRIMSON"
+     }
+    },
+    "98841_UnseeingChildAppearance": {
+     "name": "Unseeing Child",
+     "donor": "11005_Sinclair_NCorpAppearance",
+     "fallback": "90143_TCorp_EliteAppearance",
+     "boss": false,
+     "lor": {
+      "bundle": "char/char_435.pres",
+      "prefab": "ChildCoveringEars",
+      "smear": [],
+      "idle_time": 2.0,
+      "stands": 2.2,
+      "ground": true,
+      "motion": false,
+      "map": {
+       "idle": [
+        "Default",
+        "Standing"
+       ],
+       "move": [
+        "Move"
+       ],
+       "gud": [
+        "Guard"
+       ],
+       "miss": [
+        "Evade"
+       ],
+       "dmg": [
+        "Damaged"
+       ],
+       "dead": [
+        "Damaged"
+       ],
+       "S1": [
+        "Slash"
+       ],
+       "S2": [
+        "Penetrate"
+       ],
+       "S3": [
+        "Hit"
+       ]
+      }
+     },
+     "sins": {
+      "S1": "CRIMSON",
+      "S2": "CRIMSON",
+      "S3": "CRIMSON"
+     }
+    },
+    "98842_UnspeakingChildAppearance": {
+     "name": "Unspeaking Child",
+     "donor": "11005_Sinclair_NCorpAppearance",
+     "fallback": "90143_TCorp_EliteAppearance",
+     "boss": false,
+     "lor": {
+      "bundle": "char/char_436.pres",
+      "prefab": "ChildCoveringMouth",
+      "smear": [],
+      "idle_time": 2.0,
+      "stands": 2.2,
+      "ground": true,
+      "motion": false,
+      "map": {
+       "idle": [
+        "Default",
+        "Standing"
+       ],
+       "move": [
+        "Move"
+       ],
+       "gud": [
+        "Guard"
+       ],
+       "miss": [
+        "Evade"
+       ],
+       "dmg": [
+        "Damaged"
+       ],
+       "dead": [
+        "Damaged"
+       ],
+       "S1": [
+        "Slash"
+       ],
+       "S2": [
+        "Penetrate"
+       ],
+       "S3": [
+        "Hit"
+       ]
+      }
+     },
+     "sins": {
+      "S1": "CRIMSON",
+      "S2": "CRIMSON",
+      "S3": "CRIMSON"
+     }
     }
    },
    "enemy_names": [
     "98830",
     "98831",
-    "98832"
+    "98832",
+    "98840",
+    "98841",
+    "98842"
    ],
    "music": {
     "request": "EnterExpDungeon",
     "dungeon": 20,
-    "file": "gone-angels.ogg",
-    "title": "Gone Angels",
-    "by": "Mili - Library of Ruina"
-   }
+    "file": "twilight-1.ogg",
+    "second": {
+     "file": "twilight-2.ogg",
+     "at": 182000
+    },
+    "title": "Was it worth it?",
+    "by": "GreenBerry"
+   },
+   "battlebg": "map_InvitationMap_CryingChild.png"
   },
   "mountain": {
    "title": "Mountain of Smiling Bodies (EXP Luxcavation, stage 21's tab, every day)",
@@ -11857,6 +12361,11 @@
           "unitID": 98833,
           "unitCount": 1,
           "unitLevel": 63
+         },
+         {
+          "unitID": 98843,
+          "unitCount": 4,
+          "unitLevel": 63
          }
         ],
         "bgmList": [
@@ -11874,6 +12383,11 @@
           "unitID": 98834,
           "unitCount": 1,
           "unitLevel": 63
+         },
+         {
+          "unitID": 98843,
+          "unitCount": 4,
+          "unitLevel": 63
          }
         ],
         "bgmList": [
@@ -11890,6 +12404,11 @@
          {
           "unitID": 98835,
           "unitCount": 1,
+          "unitLevel": 63
+         },
+         {
+          "unitID": 98843,
+          "unitCount": 4,
           "unitLevel": 63
          }
         ],
@@ -11983,6 +12502,26 @@
       ],
       "maxActionSlotNum": 4,
       "appearance": "98835_MountainAppearance"
+     },
+     "98843": {
+      "=clone": 90143,
+      "hp": {
+       "defaultStat": 380,
+       "incrementByLevel": 12
+      },
+      "minSpeedList": [
+       3
+      ],
+      "maxSpeedList": [
+       6
+      ],
+      "startActionSlotNumList": [
+       1,
+       1,
+       2
+      ],
+      "maxActionSlotNum": 2,
+      "appearance": "98843_MeltedCorpsesAppearance"
      }
     }
    },
@@ -12262,6 +12801,77 @@
       "SCARLET": 0.8,
       "AZURE": 1.4
      }
+    },
+    "98843": {
+     "moves": {
+      "1": {
+       "attributeType": "VIOLET",
+       "atkType": "HIT",
+       "defaultValue": 6,
+       "coins": [
+        4,
+        4
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Sinking",
+         "stack": 2,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "2": {
+       "attributeType": "VIOLET",
+       "atkType": "HIT",
+       "defaultValue": 5,
+       "coins": [
+        3,
+        3,
+        3,
+        3
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Sinking",
+         "stack": 2,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      },
+      "3": {
+       "attributeType": "VIOLET",
+       "atkType": "HIT",
+       "defaultValue": 8,
+       "coins": [
+        4,
+        4,
+        4
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Sinking",
+         "stack": 3,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ]
+      }
+     },
+     "texts": {
+      "1": {
+       "name": "Crawl"
+      },
+      "2": {
+       "name": "Seep"
+      },
+      "3": {
+       "name": "Melt"
+      }
+     },
+     "skills_of": 11005,
+     "own": true
     }
    },
    "bodies": {
@@ -12303,7 +12913,9 @@
         "Penetrate"
        ]
       },
-      "stands": 4.5
+      "stands": 4.5,
+      "ground": true,
+      "motion": false
      },
      "boss": true,
      "sins": {
@@ -12350,7 +12962,9 @@
         "AreaAtkShout_S1"
        ]
       },
-      "stands": 6.5
+      "stands": 6.5,
+      "ground": true,
+      "motion": false
      },
      "boss": true,
      "sins": {
@@ -12397,7 +13011,9 @@
         "DownAtk_S2"
        ]
       },
-      "stands": 8.5
+      "stands": 8.5,
+      "ground": true,
+      "motion": false
      },
      "boss": true,
      "sins": {
@@ -12405,20 +13021,75 @@
       "S2": "AZURE",
       "S3": "VIOLET"
      }
+    },
+    "98843_MeltedCorpsesAppearance": {
+     "name": "Melted Corpses",
+     "donor": "11005_Sinclair_NCorpAppearance",
+     "fallback": "90143_TCorp_EliteAppearance",
+     "boss": false,
+     "lor": {
+      "bundle": "char/char_53.pres",
+      "prefab": "Creature_MountainChild",
+      "smear": [],
+      "idle_time": 2.0,
+      "stands": 1.8,
+      "ground": true,
+      "motion": false,
+      "map": {
+       "idle": [
+        "Default"
+       ],
+       "move": [
+        "Default"
+       ],
+       "gud": [
+        "Default"
+       ],
+       "miss": [
+        "Default"
+       ],
+       "dmg": [
+        "Default"
+       ],
+       "dead": [
+        "Default"
+       ],
+       "S1": [
+        "Fire"
+       ],
+       "S2": [
+        "Fire"
+       ],
+       "S3": [
+        "Fire"
+       ]
+      }
+     },
+     "sins": {
+      "S1": "VIOLET",
+      "S2": "VIOLET",
+      "S3": "VIOLET"
+     }
     }
    },
    "enemy_names": [
     "98833",
     "98834",
-    "98835"
+    "98835",
+    "98843"
    ],
    "music": {
     "request": "EnterExpDungeon",
     "dungeon": 21,
-    "file": "gone-angels.ogg",
-    "title": "Gone Angels",
-    "by": "Mili - Library of Ruina"
-   }
+    "file": "twilight-1.ogg",
+    "second": {
+     "file": "twilight-2.ogg",
+     "at": 182000
+    },
+    "title": "Was it worth it?",
+    "by": "GreenBerry"
+   },
+   "battlebg": "map_CreatureMap_Mountain.png"
   },
   "red-mist": {
    "title": "The Red Mist (EXP Luxcavation, stage 22's tab, every day)",
@@ -12635,7 +13306,9 @@
        "S3": [
         "A5"
        ]
-      }
+      },
+      "ground": true,
+      "motion": false
      },
      "boss": true,
      "sins": {
@@ -12651,10 +13324,15 @@
    "music": {
     "request": "EnterExpDungeon",
     "dungeon": 22,
-    "file": "gone-angels.ogg",
-    "title": "Gone Angels",
-    "by": "Mili - Library of Ruina"
-   }
+    "file": "twilight-1.ogg",
+    "second": {
+     "file": "twilight-2.ogg",
+     "at": 182000
+    },
+    "title": "Was it worth it?",
+    "by": "GreenBerry"
+   },
+   "battlebg": "map_GEBURAH_Map.png"
   },
   "garion": {
    "title": "Arbiter Garion (EXP Luxcavation, stage 23's tab, every day)",
@@ -12877,7 +13555,9 @@
         "S5",
         "Special"
        ]
-      }
+      },
+      "ground": true,
+      "motion": false
      },
      "boss": true,
      "sins": {
@@ -12893,10 +13573,15 @@
    "music": {
     "request": "EnterExpDungeon",
     "dungeon": 23,
-    "file": "gone-angels.ogg",
-    "title": "Gone Angels",
-    "by": "Mili - Library of Ruina"
-   }
+    "file": "twilight-1.ogg",
+    "second": {
+     "file": "twilight-2.ogg",
+     "at": 182000
+    },
+    "title": "Was it worth it?",
+    "by": "GreenBerry"
+   },
+   "battlebg": "map_BINAH_Map.png"
   },
   "the-head": {
    "title": "Arbiter Zena and the Claw Baral (EXP Luxcavation, stage 24's tab, every day)",
@@ -13230,7 +13915,9 @@
        "S3": [
         "Area_S4"
        ]
-      }
+      },
+      "ground": true,
+      "motion": false
      },
      "boss": true,
      "sins": {
@@ -13285,7 +13972,9 @@
         "S10_GreenSerum",
         "S14_AllSerum"
        ]
-      }
+      },
+      "ground": true,
+      "motion": false
      },
      "boss": true,
      "sins": {
@@ -13302,10 +13991,15 @@
    "music": {
     "request": "EnterExpDungeon",
     "dungeon": 24,
-    "file": "gone-angels.ogg",
-    "title": "Gone Angels",
-    "by": "Mili - Library of Ruina"
-   }
+    "file": "twilight-1.ogg",
+    "second": {
+     "file": "twilight-2.ogg",
+     "at": 182000
+    },
+    "title": "Was it worth it?",
+    "by": "GreenBerry"
+   },
+   "battlebg": "map_KETHER_Map.png"
   }
  },
  "rules": {
@@ -13548,12 +14242,7 @@
         "exit": "PG204B",
         "title": "The Blue Reverberation",
         "place": "Floor of General Works",
-        "desc": "Roland's brother-in-law has walked out of his book.",
-        "music": {
-         "file": "argalia-reverberation.ogg",
-         "title": "The Reverberation Ensemble - Argalia",
-         "by": "Library of Ruina"
-        }
+        "desc": "Roland's brother-in-law has walked out of his book."
        },
        {
         "fight": "blue-reverberation",
@@ -13565,12 +14254,7 @@
         "exit": "PG204F",
         "title": "The Distorted Reverberation",
         "place": "Floor of General Works",
-        "desc": "The book would not close. He changed instead.",
-        "music": {
-         "file": "blue-distorted.ogg",
-         "title": "The Blue Reverberation - Distorted",
-         "by": "Library of Ruina"
-        }
+        "desc": "The book would not close. He changed instead."
        },
        {
         "fight": "blue-reverberation",
@@ -13582,12 +14266,7 @@
         "exit": "PG204D",
         "title": "The Black Silence",
         "place": "Library Entrance",
-        "desc": "Roland, with nothing left but the grief.",
-        "music": {
-         "file": "gone-angels.ogg",
-         "title": "Gone Angels",
-         "by": "Mili - Library of Ruina"
-        }
+        "desc": "Roland, with nothing left but the grief."
        }
       ]
      },

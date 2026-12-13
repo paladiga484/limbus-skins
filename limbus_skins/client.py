@@ -292,6 +292,47 @@ def standings(data_dir, live):
     return out
 
 
+def fight_backdrops(data_dir, live):
+    """[(request, dungeon id, "<map>.dxt", path)] - the LoR battle map each fight in live is fought
+    on (skins.json fights.<fight>.battlebg: a picture in <data dir>/backgrounds/src/), made once
+    into built/battlebg/; its Purgatorio stages get the same one."""
+    from PIL import Image
+    from .covers import dxt1_file
+    from importlib import resources
+    with resources.files("limbus_skins").joinpath("data/skins.json").open(encoding="utf-8") as f:
+        fights = json.load(f).get("fights") or {}
+    story_stages = {}
+    for man in sorted(glob.glob(os.path.join(data_dir, "built", "*", "manifest.json"))):
+        m = _json(man)
+        if m.get("kind") == "stages" and set(m.get("skins") or []) & live and isinstance(m.get("stages"), dict):
+            for f, n in m["stages"].items():
+                nodes = [n] if isinstance(n, int) else n if isinstance(n, list) else []
+                story_stages.setdefault(f, []).extend(x for x in nodes if isinstance(x, int) and 0 < x < 10 ** 9)
+    out = []
+    for man in sorted(glob.glob(os.path.join(data_dir, "built", "*", "manifest.json"))):
+        m = _json(man)
+        mus = m.get("music")
+        if m.get("kind") != "fight" or not isinstance(mus, dict) or not set(m.get("skins") or []) & live:
+            continue
+        fight = os.path.basename(os.path.dirname(man))
+        name = (fights.get(fight) or {}).get("battlebg")
+        req, dungeon = mus.get("request"), mus.get("dungeon")
+        if not (isinstance(name, str) and re.fullmatch(r"[A-Za-z0-9_-]+\.png", name) and isinstance(req, str) and req.isalnum()
+                and isinstance(dungeon, int) and 0 < dungeon < 10 ** 9):
+            continue
+        src = os.path.join(data_dir, "backgrounds", "src", name)
+        if not os.path.isfile(src):
+            continue
+        dst = os.path.join(data_dir, "built", "battlebg", name[:-4] + ".dxt")
+        if not os.path.isfile(dst) or os.path.getmtime(dst) < os.path.getmtime(src):
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            with open(dst, "wb") as f:
+                f.write(dxt1_file(Image.open(src).convert("RGB")))
+        out.append((req, dungeon, os.path.basename(dst), dst))
+        out.extend(("EnterStageBattle", node, os.path.basename(dst), dst) for node in story_stages.get(fight, []))
+    return out
+
+
 def part_cards(data_dir, live):
     """{"<part>.dxt": path} - the Part card pictures of the rules in live play that name one
     ("purgatorio": {"card": a picture in <data dir>/art/partcard/}), made once into built/partcard/."""
@@ -771,6 +812,9 @@ def configure(folder, data_dir, on=True):
     _sync(os.path.join(folder, "story"), dict({n: p for _, _, n, p, _ in story if p}, **{k: v for *_, f in burning for k, v in f.items()},
                                               **{n: p for _, n, p in entrances}, **{n: p for _, n, p in heard}))
     _sync(os.path.join(folder, "partcard"), part_cards(data_dir, live) if on else {})
+    backdrops = fight_backdrops(data_dir, live) if on else []
+    _sync(os.path.join(folder, "battlebg"), {f: p for _, _, f, p in backdrops})
+    _replace(os.path.join(folder, "battlebg.txt"), "".join(f"{r}\t{d}\tbattlebg\\{f}\n" for r, d, f, _ in backdrops))
     bgs = backgrounds(data_dir, live) if on else []
     _sync(os.path.join(folder, "backgrounds"), {f: p for _, _, f, p in bgs})
     _replace(os.path.join(folder, "backgrounds.txt"), "".join(f"{a}\t{b}\tbackgrounds\\{f}\n" for a, b, f, _ in bgs))
