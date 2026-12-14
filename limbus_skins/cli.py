@@ -645,6 +645,8 @@ def _main(argv, held):
         _check_game_files(sess, looking=cmd in ("restore", "watch"))     # a build from a modded copy, or a session beside one, leaks
 
     if cmd == "build":
+        verbose = any(a in ("-v", "--verbose") for a in args)
+        args = [a for a in args if a not in ("-v", "--verbose")]
         refuse_locked(args, locked, allskins)
         keys = select(args, skins) if args else st["on"]
         if not keys:
@@ -654,7 +656,10 @@ def _main(argv, held):
         if game_running():                  # it reads these very files, and a build needs the memory
             raise SystemExit("Limbus is running - close it first")
         keys = with_shared(keys, st, skins)
-        res = build(keys, g, c, data, boss=set(st["boss"]))
+        def quiet(line):                    # only what went wrong, unless asked for every line
+            if verbose or any(w in line for w in ("FAIL", "error", "Error", "warning", "refused", "missing")):
+                print(line)
+        res = build(keys, g, c, data, boss=set(st["boss"]), log=quiet)
         bad = [k for k, (ok, _) in res.items() if not ok]
         print(f"built {len(res) - len(bad)} of {len(res)}" + (f"; failed: {', '.join(bad)}" if bad else ""))
         return 1 if bad else 0
