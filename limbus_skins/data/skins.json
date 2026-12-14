@@ -8,7 +8,7 @@
    "becomes": "Arayashiki Ryōshū (stage 9-49)",
    "tested": true,
    "cover": "Araya_Twenties",
-   "name": "Ryōshū",
+   "name": "MUGA",
    "game_title": "Arayashiki",
    "pfp": "nishikujic-6",
    "pfp_box": [
@@ -729,7 +729,8 @@
     335,
     0,
     337
-   ]
+   ],
+   "standing": "gebura.png"
   },
   "binah": {
    "identity": 10901,
@@ -919,7 +920,8 @@
     0,
     0,
     320
-   ]
+   ],
+   "standing": "binah.png"
   },
   "baral": {
    "identity": 10801,
@@ -1107,7 +1109,8 @@
     0,
     0,
     348
-   ]
+   ],
+   "standing": "baral.png"
   },
   "malkuth": {
    "identity": 10309,
@@ -1296,7 +1299,8 @@
    },
    "card": "malkuth",
    "name": "Malkuth",
-   "game_title": "Floor of\nHistory"
+   "game_title": "Floor of\nHistory",
+   "standing": "malkuth.png"
   },
   "yesod": {
    "identity": 10501,
@@ -1477,7 +1481,8 @@
     "stands": 5.0
    },
    "name": "Yesod",
-   "game_title": "Floor of\nTechnological Sciences"
+   "game_title": "Floor of\nTechnological Sciences",
+   "standing": "yesod.png"
   },
   "hod": {
    "identity": 11002,
@@ -1671,7 +1676,8 @@
     "stands": 5.0
    },
    "name": "Hod",
-   "game_title": "Floor of\nLiterature"
+   "game_title": "Floor of\nLiterature",
+   "standing": "hod.png"
   },
   "netzach": {
    "identity": 10601,
@@ -1850,7 +1856,8 @@
     "stands": 5.0
    },
    "name": "Netzach",
-   "game_title": "Floor of\nArt"
+   "game_title": "Floor of\nArt",
+   "standing": "netzach.png"
   },
   "tiphereth": {
    "identity": 10101,
@@ -2046,7 +2053,8 @@
     "stands": 5.0
    },
    "name": "Tiphereth",
-   "game_title": "Floor of\nNatural Sciences"
+   "game_title": "Floor of\nNatural Sciences",
+   "standing": "tiphereth.png"
   },
   "chesed": {
    "identity": 10201,
@@ -2227,7 +2235,8 @@
     "stands": 5.0
    },
    "name": "Chesed",
-   "game_title": "Floor of\nSocial Sciences"
+   "game_title": "Floor of\nSocial Sciences",
+   "standing": "chesed.png"
   },
   "hokma": {
    "identity": 11110,
@@ -2420,7 +2429,8 @@
    },
    "card": "hokma",
    "name": "Hokma",
-   "game_title": "Floor of\nReligion"
+   "game_title": "Floor of\nReligion",
+   "standing": "hokma.png"
   },
   "apocalypse-bird": {
    "identity": 10704,
@@ -2524,7 +2534,8 @@
      "S1": "CRIMSON",
      "S2": "INDIGO",
      "S3": "AMBER"
-    }
+    },
+    "stands": 9.0
    },
    "stats": {
     "hp": 640,
@@ -3060,7 +3071,6 @@
    "title": "Baral, an identity of his own - Ishmael",
    "name": "Baral",
    "dupe_of": "baral",
-   "cover_art": "baral",
    "game_title": "The Claw",
    "own_body": true,
    "own_skills": true
@@ -3073,7 +3083,6 @@
    "title": "Binah, an identity of her own - Rodion",
    "name": "Binah",
    "dupe_of": "binah",
-   "cover_art": "binah",
    "game_title": "Floor of\nPhilosophy",
    "own_body": true,
    "own_skills": true
@@ -3081,7 +3090,7 @@
   "ayin-id": {
    "identity": 11293,
    "base": 11201,
-   "becomes": "Ayin as an identity of their own (Gregor's slot), with Ayin's kit, on Ayin's own body from the Kether Final Realization workshop mod; below half HP, Ayin's last form",
+   "becomes": "Ayin, the Patron Librarian, as an identity of their own (Gregor's slot), with Ayin's kit, on Ayin's own body from the Kether Final Realization workshop mod",
    "tested": false,
    "title": "Ayin, an identity of their own - Gregor",
    "name": "Ayin",
@@ -3098,24 +3107,6 @@
      "S2",
      "S3"
     ],
-    "sources": {
-     "abel": {
-      "bundle": "mod",
-      "prefab": "ayin-1"
-     },
-     "abram": {
-      "bundle": "mod",
-      "prefab": "ayin-2"
-     },
-     "x": {
-      "bundle": "mod",
-      "prefab": "ayin-3"
-     },
-     "adam": {
-      "bundle": "mod",
-      "prefab": "ayin-4"
-     }
-    },
     "map": {
      "idle": [
       "Default"
@@ -3141,74 +3132,18 @@
      ],
      "S2": [
       "Penetrate",
-      "Aim",
-      "Frie"
+      "Aim"
      ],
      "S3": [
-      "abel:Slash",
-      "abram:Penetrate",
-      "x:Hit",
-      "adam:Slash",
-      "Slash"
+      "Slash",
+      "Penetrate",
+      "Hit",
+      "Frie"
      ]
     },
     "chain": [
      "S3"
     ]
-   },
-   "evolves": {
-    "hp": 50,
-    "word": "Realized",
-    "lor": {
-     "bundle": "mod",
-     "prefab": "ayin-5",
-     "measure": "figure",
-     "idle_time": 2.4,
-     "smear": [
-      "move",
-      "S1",
-      "S2",
-      "S3"
-     ],
-     "map": {
-      "idle": [
-       "Default"
-      ],
-      "move": [
-       "Move"
-      ],
-      "gud": [
-       "Guard"
-      ],
-      "miss": [
-       "Evade"
-      ],
-      "dmg": [
-       "Damaged"
-      ],
-      "dead": [
-       "Damaged"
-      ],
-      "S1": [
-       "Slash",
-       "Hit"
-      ],
-      "S2": [
-       "Penetrate",
-       "Aim",
-       "Fire"
-      ],
-      "S3": [
-       "Slash",
-       "Penetrate",
-       "Hit",
-       "Fire"
-      ]
-     },
-     "chain": [
-      "S3"
-     ]
-    }
    },
    "credit": "Kether Final Realization - Ayin (Steam Workshop 2884559316)"
   },
@@ -3220,7 +3155,6 @@
    "title": "Malkuth, an identity of their own - Don Quixote",
    "name": "Malkuth",
    "dupe_of": "malkuth",
-   "cover_art": "malkuth",
    "game_title": "Floor of\nHistory",
    "own_body": true,
    "own_skills": true,
@@ -3353,7 +3287,6 @@
    "title": "Yesod, an identity of their own - Meursault",
    "name": "Yesod",
    "dupe_of": "yesod",
-   "cover_art": "yesod",
    "game_title": "Floor of\nTechnological Sciences",
    "own_body": true,
    "own_skills": true,
@@ -3473,7 +3406,6 @@
    "title": "Hod, an identity of their own - Sinclair",
    "name": "Hod",
    "dupe_of": "hod",
-   "cover_art": "hod",
    "game_title": "Floor of\nLiterature",
    "own_body": true,
    "own_skills": true,
@@ -3599,7 +3531,6 @@
    "title": "Netzach, an identity of their own - Hong Lu",
    "name": "Netzach",
    "dupe_of": "netzach",
-   "cover_art": "netzach",
    "game_title": "Floor of\nArt",
    "own_body": true,
    "own_skills": true,
@@ -3712,7 +3643,6 @@
    "title": "Tiphereth, an identity of their own - Yi Sang",
    "name": "Tiphereth",
    "dupe_of": "tiphereth",
-   "cover_art": "tiphereth",
    "game_title": "Floor of\nNatural Sciences",
    "own_body": true,
    "own_skills": true,
@@ -3822,7 +3752,6 @@
    "title": "Chesed, an identity of their own - Faust",
    "name": "Chesed",
    "dupe_of": "chesed",
-   "cover_art": "chesed",
    "game_title": "Floor of\nSocial Sciences",
    "own_body": true,
    "own_skills": true,
@@ -3930,7 +3859,6 @@
    "title": "Hokma, an identity of their own - Outis",
    "name": "Hokma",
    "dupe_of": "hokma",
-   "cover_art": "hokma",
    "game_title": "Floor of\nReligion",
    "own_body": true,
    "own_skills": true,
@@ -4225,7 +4153,8 @@
     }
    },
    "pfp": "roland-plush",
-   "voices": "roland-black-silence-elite-redux"
+   "voices": "roland-black-silence-elite-redux",
+   "standing": "roland-1.png"
   },
   "argalia-ruina": {
    "identity": 10630,
@@ -4444,7 +4373,8 @@
     132,
     0,
     384
-   ]
+   ],
+   "standing": "argalia-full.png"
   },
   "iori-ruina": {
    "identity": 10930,
@@ -4600,7 +4530,8 @@
     "defense": {
      "lor_card": 609003
     }
-   }
+   },
+   "standing": "iori.png"
   },
   "vermilion-cross-ruina": {
    "identity": 10730,
@@ -4993,7 +4924,8 @@
     },
     "hp": 50,
     "word": "Ego"
-   }
+   },
+   "standing": "xiao.png"
   },
   "philip-ruina": {
    "identity": 11030,
@@ -5232,7 +5164,8 @@
     },
     "hp": 50,
     "word": "Ego"
-   }
+   },
+   "standing": "philip.png"
   },
   "yuna-ruina": {
    "identity": 10230,
@@ -5402,7 +5335,8 @@
     "defense": {
      "lor_card": 403003
     }
-   }
+   },
+   "standing": "yuna.png"
   },
   "salvador-ruina": {
    "identity": 11230,
@@ -5598,7 +5532,8 @@
     "defense": {
      "lor_card": 403001
     }
-   }
+   },
+   "standing": "salvador.png"
   },
   "oscar-ruina": {
    "identity": 11130,
@@ -5754,7 +5689,8 @@
     "defense": {
      "lor_card": 408001
     }
-   }
+   },
+   "standing": "oscar.png"
   },
   "pamela-ruina": {
    "identity": 10330,
@@ -5912,7 +5848,8 @@
     "defense": {
      "lor_card": 408005
     }
-   }
+   },
+   "standing": "pamela.png"
   },
   "pameli-ruina": {
    "identity": 10430,
@@ -6070,7 +6007,8 @@
     "defense": {
      "lor_card": 408005
     }
-   }
+   },
+   "standing": "pameli.png"
   },
   "philip-limbus": {
    "identity": 11031,
@@ -7664,6 +7602,296 @@
     "body": "11213_Gregor_AllenAppearance"
    },
    "credit": "11213 KurokumoKumicho mod (2026-11-27)"
+  },
+  "ayin-abel": {
+   "identity": 10132,
+   "base": 10101,
+   "roster": true,
+   "tested": false,
+   "name": "Abel",
+   "game_title": "Poor Screenwriter's Note",
+   "title": "Abel (Ayin's phases) - Yi Sang",
+   "becomes": "Abel, one of Ayin's phases from the Kether Final Realization workshop mod, as an identity of their own (Yi Sang's slot): the mod's body, 10101's kit",
+   "own_body": true,
+   "credit": "Kether Final Realization - Ayin (Steam Workshop 2884559316)",
+   "lor": {
+    "bundle": "mod",
+    "prefab": "ayin-1",
+    "measure": "figure",
+    "idle_time": 2.4,
+    "smear": [
+     "move",
+     "S1",
+     "S2",
+     "S3"
+    ],
+    "map": {
+     "idle": [
+      "Default"
+     ],
+     "move": [
+      "Move"
+     ],
+     "gud": [
+      "Guard"
+     ],
+     "miss": [
+      "Evade"
+     ],
+     "dmg": [
+      "Damaged"
+     ],
+     "dead": [
+      "Damaged"
+     ],
+     "S1": [
+      "Slash"
+     ],
+     "S2": [
+      "Penetrate"
+     ],
+     "S3": [
+      "Slash",
+      "Penetrate",
+      "Hit"
+     ]
+    },
+    "chain": [
+     "S3"
+    ]
+   }
+  },
+  "ayin-abram": {
+   "identity": 10234,
+   "base": 10201,
+   "roster": true,
+   "tested": false,
+   "name": "Abram",
+   "game_title": "The Dreaming Current",
+   "title": "Abram (Ayin's phases) - Faust",
+   "becomes": "Abram, one of Ayin's phases from the Kether Final Realization workshop mod, as an identity of their own (Faust's slot): the mod's body, 10201's kit",
+   "own_body": true,
+   "credit": "Kether Final Realization - Ayin (Steam Workshop 2884559316)",
+   "lor": {
+    "bundle": "mod",
+    "prefab": "ayin-2",
+    "measure": "figure",
+    "idle_time": 2.4,
+    "smear": [
+     "move",
+     "S1",
+     "S2",
+     "S3"
+    ],
+    "map": {
+     "idle": [
+      "Default"
+     ],
+     "move": [
+      "Move"
+     ],
+     "gud": [
+      "Guard"
+     ],
+     "miss": [
+      "Evade"
+     ],
+     "dmg": [
+      "Damaged"
+     ],
+     "dead": [
+      "Damaged"
+     ],
+     "S1": [
+      "Slash"
+     ],
+     "S2": [
+      "Penetrate"
+     ],
+     "S3": [
+      "Slash",
+      "Penetrate",
+      "Hit"
+     ]
+    },
+    "chain": [
+     "S3"
+    ]
+   }
+  },
+  "ayin-x": {
+   "identity": 10531,
+   "base": 10501,
+   "roster": true,
+   "tested": false,
+   "name": "X",
+   "game_title": "[CENSORED]",
+   "title": "X (Ayin's phases) - Meursault",
+   "becomes": "X, one of Ayin's phases from the Kether Final Realization workshop mod, as an identity of their own (Meursault's slot): the mod's body, 10501's kit",
+   "own_body": true,
+   "credit": "Kether Final Realization - Ayin (Steam Workshop 2884559316)",
+   "lor": {
+    "bundle": "mod",
+    "prefab": "ayin-3",
+    "measure": "figure",
+    "idle_time": 2.4,
+    "smear": [
+     "move",
+     "S1",
+     "S2",
+     "S3"
+    ],
+    "map": {
+     "idle": [
+      "Default"
+     ],
+     "move": [
+      "Move"
+     ],
+     "gud": [
+      "Guard"
+     ],
+     "miss": [
+      "Evade"
+     ],
+     "dmg": [
+      "Damaged"
+     ],
+     "dead": [
+      "Damaged"
+     ],
+     "S1": [
+      "Slash"
+     ],
+     "S2": [
+      "Penetrate"
+     ],
+     "S3": [
+      "Slash",
+      "Penetrate",
+      "Hit"
+     ]
+    },
+    "chain": [
+     "S3"
+    ]
+   }
+  },
+  "ayin-adam": {
+   "identity": 10932,
+   "base": 10901,
+   "roster": true,
+   "tested": false,
+   "name": "Adam",
+   "game_title": "WhiteNight",
+   "title": "Adam (Ayin's phases) - Rodion",
+   "becomes": "Adam, one of Ayin's phases from the Kether Final Realization workshop mod, as an identity of their own (Rodion's slot): the mod's body, 10901's kit",
+   "own_body": true,
+   "credit": "Kether Final Realization - Ayin (Steam Workshop 2884559316)",
+   "lor": {
+    "bundle": "mod",
+    "prefab": "ayin-4",
+    "measure": "figure",
+    "idle_time": 2.4,
+    "smear": [
+     "move",
+     "S1",
+     "S2",
+     "S3"
+    ],
+    "map": {
+     "idle": [
+      "Default"
+     ],
+     "move": [
+      "Move"
+     ],
+     "gud": [
+      "Guard"
+     ],
+     "miss": [
+      "Evade"
+     ],
+     "dmg": [
+      "Damaged"
+     ],
+     "dead": [
+      "Damaged"
+     ],
+     "S1": [
+      "Slash"
+     ],
+     "S2": [
+      "Penetrate"
+     ],
+     "S3": [
+      "Slash",
+      "Penetrate",
+      "Hit"
+     ]
+    },
+    "chain": [
+     "S3"
+    ]
+   }
+  },
+  "ayin-realized": {
+   "identity": 11033,
+   "base": 11001,
+   "roster": true,
+   "tested": false,
+   "name": "Ayin",
+   "game_title": "Kether's Last Realization",
+   "title": "Ayin (Ayin's phases) - Sinclair",
+   "becomes": "Ayin, one of Ayin's phases from the Kether Final Realization workshop mod, as an identity of their own (Sinclair's slot): the mod's body, 11001's kit",
+   "own_body": true,
+   "credit": "Kether Final Realization - Ayin (Steam Workshop 2884559316)",
+   "lor": {
+    "bundle": "mod",
+    "prefab": "ayin-5",
+    "measure": "figure",
+    "idle_time": 2.4,
+    "smear": [
+     "move",
+     "S1",
+     "S2",
+     "S3"
+    ],
+    "map": {
+     "idle": [
+      "Default"
+     ],
+     "move": [
+      "Move"
+     ],
+     "gud": [
+      "Guard"
+     ],
+     "miss": [
+      "Evade"
+     ],
+     "dmg": [
+      "Damaged"
+     ],
+     "dead": [
+      "Damaged"
+     ],
+     "S1": [
+      "Slash"
+     ],
+     "S2": [
+      "Penetrate"
+     ],
+     "S3": [
+      "Slash",
+      "Penetrate",
+      "Hit"
+     ]
+    },
+    "chain": [
+     "S3"
+    ]
+   }
   }
  },
  "kits": {

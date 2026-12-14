@@ -19,6 +19,7 @@ from PIL import Image, ImageDraw, ImageFilter
 SIN_RGB = {"CRIMSON": (236, 58, 34), "SCARLET": (240, 112, 40), "AMBER": (248, 196, 52), "SHAMROCK": (128, 208, 72),
            "AZURE": (72, 168, 244), "INDIGO": (96, 104, 236), "VIOLET": (178, 92, 226)}
 NEUTRAL = (255, 224, 150)
+DRAWN_HITS = False      # only the attack effects drawn in a character's own poses
 SLASH, PIERCE, BLUNT = "SLASH", "PENETRATE", "HIT"
 _WORDS = ((BLUNT, ("greatsword", "mace", "hammer", "gauntlet", "hit", "blunt", "smash", "punch", "slam", "grab")),
           (PIERCE, ("penetrate", "panetrate", "pierce", "thrust", "stab", "lunge", "charge", "peck", "spear", "lance",
@@ -81,7 +82,10 @@ class Pose:
         return self
 
     def flash(self, rgb=(255, 255, 255), rim=0.75, wash=0.06):
-        """A bright rim round the body and a wash over it: the moment of the hit."""
+        """A bright rim round the body and a wash over it: the moment of the hit. Off (DRAWN_HITS):
+        a character shows only the attack effects drawn in its own poses."""
+        if not DRAWN_HITS:
+            return self
         x0, y0, x1, y1 = self.body()
         m = int(self.h / 30) + 6
         box = (max(0, x0 - m), max(0, y0 - m), min(self.img.width, x1 + m), min(self.img.height, y1 + m))
@@ -114,6 +118,8 @@ class Pose:
 
     def fx(self, attack, rgb, big=1.0):
         """The hit itself, drawn where the blow lands (in front, to the left); big: a boss's, larger."""
+        if not DRAWN_HITS:
+            return self
         x0, y0, x1, y1 = self.body()
         h = self.h * big
         hx, hy = self.front()

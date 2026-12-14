@@ -18,7 +18,7 @@ from . import art, audit, bundle, cards, covers, game, helpers, lor, lortext, ow
 FORMS = ".forms"  # built/<skin>.forms: another body a skin turns into, swapped in apart from it
 CARD = ".card"    # built/<skin>.card: the identity's card pictures, when they aren't in its body's file
 COVER = ".cover"  # built/<ally>.cover: an identity of our own's own card pictures (covers.py), not swapped in
-FORMAT = 85      # bump when built skins change shape: older builds are rebuilt on apply
+FORMAT = 86      # bump when built skins change shape: older builds are rebuilt on apply
 
 
 def _no_repeats(pairs):
@@ -1879,7 +1879,13 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                     pfp_face = mine["spec"].get("pfp_face")
                     pfp_art = mine.get("profile")         # a pfp picture of its own (profile.png)
                     zoom = zoom if zoom is not None else mine["spec"].get("zoom")
-                if s.get("lor") and not s.get("cover") and not s.get("cover_art"):
+                stand = s.get("standing") or skins.get(character(skins, k), {}).get("standing")
+                if stand and not s.get("cover_art"):    # its story standing, as the Library drew it (friend, 12-15)
+                    from PIL import Image
+                    with Image.open(story_asset(data_dir, "standings", "src", stand)) as im_:
+                        portrait, idle = im_.convert("RGBA"), None
+                    s = dict(s, cover="story standing")
+                elif s.get("lor") and not s.get("cover") and not s.get("cover_art"):
                     # a Ruina identity: its card and pfp are its standing pose (the body its base
                     # lends the game is its sinner's, never shown)
                     from . import lor as lormod
