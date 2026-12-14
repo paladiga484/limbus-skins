@@ -18,7 +18,7 @@ from . import art, audit, bundle, cards, covers, game, helpers, lor, lortext, ow
 FORMS = ".forms"  # built/<skin>.forms: another body a skin turns into, swapped in apart from it
 CARD = ".card"    # built/<skin>.card: the identity's card pictures, when they aren't in its body's file
 COVER = ".cover"  # built/<ally>.cover: an identity of our own's own card pictures (covers.py), not swapped in
-FORMAT = 84      # bump when built skins change shape: older builds are rebuilt on apply
+FORMAT = 85      # bump when built skins change shape: older builds are rebuilt on apply
 
 
 def _no_repeats(pairs):
@@ -32,9 +32,25 @@ def _no_repeats(pairs):
     return dict(pairs)
 
 
+def local_skins():
+    """The player's own skins.json sections, kept beside their data (LIMBUS_SKINS_LOCAL, else
+    <data dir>/local-skins.json): skins made from someone else's mod that must never ship."""
+    from . import paths
+    p = os.environ.get("LIMBUS_SKINS_LOCAL")
+    if p is None:
+        p = os.path.join(paths.home_dirs()[1], "local-skins.json")
+    if not p or not os.path.isfile(p):
+        return {}
+    with open(p, encoding="utf-8") as f:
+        return json.load(f, object_pairs_hook=_no_repeats)
+
+
 def catalog():
     with resources.files("limbus_skins").joinpath("data/skins.json").open(encoding="utf-8") as f:
         doc = json.load(f, object_pairs_hook=_no_repeats)
+    for kind, more in local_skins().items():        # the player's own, never shipped
+        if isinstance(more, dict):
+            doc.setdefault(kind, {}).update(more)
     skins = {}
     for kind, one in (("helpers", "helper"), ("repaints", "repaint"), ("tints", "tint"), ("identities", "identity"),
                       ("bosses", "boss"), ("kits", "kit"), ("fights", "fight"), ("rules", "rule"), ("dresses", "dress")):
@@ -855,7 +871,8 @@ def lacking(skins, data_dir):
     for k, s in skins.items():
         files, poses = mods_needed(s)
         gone = [f for f in sorted(files) if not glob.glob(os.path.join(glob.escape(os.path.join(root, f)), "files", "*", "*", "__data"))]
-        gone += [f for f in sorted(poses) if not lor.mod_poses_dir(f).joinpath("poses.json").is_file()]
+        gone += [f for f in sorted(poses) if not lor.mod_poses_dir(f).joinpath("poses.json").is_file()
+                 and not lor._shipped_dir(f).joinpath("poses.json").is_file()]
         if s["kind"] == "dress" and not voices_there(s, root):
             gone.append(s["voices"])
         if gone:

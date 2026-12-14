@@ -1,0 +1,21 @@
+{
+ "bundle": "mod",
+ "head": null,
+ "poses": {
+  "Default": {
+   "file": "Default.png",
+   "pivot": [
+    0.498047,
+    0.204102
+   ]
+  },
+  "S1": {
+   "file": "S1.png",
+   "pivot": [
+    0.498047,
+    0.204102
+   ]
+  }
+ },
+ "prefab": "ayin-5b"
+}

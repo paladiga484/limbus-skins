@@ -3081,11 +3081,136 @@
   "ayin-id": {
    "identity": 11293,
    "base": 11201,
-   "becomes": "Ayin as an identity of their own (Gregor's slot), with Ayin's kit, wearing what 11201 wears",
+   "becomes": "Ayin as an identity of their own (Gregor's slot), with Ayin's kit, on Ayin's own body from the Kether Final Realization workshop mod; below half HP, Ayin's last form",
    "tested": false,
    "title": "Ayin, an identity of their own - Gregor",
    "name": "Ayin",
-   "dupe_of": "ayin-gregor"
+   "dupe_of": "ayin-gregor",
+   "own_body": true,
+   "lor": {
+    "bundle": "mod",
+    "prefab": "ayin-player",
+    "measure": "figure",
+    "idle_time": 2.4,
+    "smear": [
+     "move",
+     "S1",
+     "S2",
+     "S3"
+    ],
+    "sources": {
+     "abel": {
+      "bundle": "mod",
+      "prefab": "ayin-1"
+     },
+     "abram": {
+      "bundle": "mod",
+      "prefab": "ayin-2"
+     },
+     "x": {
+      "bundle": "mod",
+      "prefab": "ayin-3"
+     },
+     "adam": {
+      "bundle": "mod",
+      "prefab": "ayin-4"
+     }
+    },
+    "map": {
+     "idle": [
+      "Default"
+     ],
+     "move": [
+      "Move"
+     ],
+     "gud": [
+      "Guard"
+     ],
+     "miss": [
+      "Evade"
+     ],
+     "dmg": [
+      "Damaged"
+     ],
+     "dead": [
+      "Damaged"
+     ],
+     "S1": [
+      "Slash",
+      "Hit"
+     ],
+     "S2": [
+      "Penetrate",
+      "Aim",
+      "Frie"
+     ],
+     "S3": [
+      "abel:Slash",
+      "abram:Penetrate",
+      "x:Hit",
+      "adam:Slash",
+      "Slash"
+     ]
+    },
+    "chain": [
+     "S3"
+    ]
+   },
+   "evolves": {
+    "hp": 50,
+    "word": "Realized",
+    "lor": {
+     "bundle": "mod",
+     "prefab": "ayin-5",
+     "measure": "figure",
+     "idle_time": 2.4,
+     "smear": [
+      "move",
+      "S1",
+      "S2",
+      "S3"
+     ],
+     "map": {
+      "idle": [
+       "Default"
+      ],
+      "move": [
+       "Move"
+      ],
+      "gud": [
+       "Guard"
+      ],
+      "miss": [
+       "Evade"
+      ],
+      "dmg": [
+       "Damaged"
+      ],
+      "dead": [
+       "Damaged"
+      ],
+      "S1": [
+       "Slash",
+       "Hit"
+      ],
+      "S2": [
+       "Penetrate",
+       "Aim",
+       "Fire"
+      ],
+      "S3": [
+       "Slash",
+       "Penetrate",
+       "Hit",
+       "Fire"
+      ]
+     },
+     "chain": [
+      "S3"
+     ]
+    }
+   },
+   "credit": "Kether Final Realization - Ayin (Steam Workshop 2884559316)"
   },
   "malkuth-id": {
    "identity": 10393,
@@ -3973,7 +4098,17 @@
       "Penetrate"
      ],
      "S3": [
+      "Revolver_S1",
+      "Revolver_S2",
+      "LongSword_S3",
+      "LongSword_S4",
+      "Gauntlet_S5",
+      "Gauntlet_S6",
+      "ShortSword_S7",
+      "Axe_S8",
+      "Mace_S9",
       "GreatSword_S10",
+      "ShotGun_S11",
       "Durandal_S12",
       "Durandal_S13",
       "Durandal_S14",
@@ -3987,7 +4122,12 @@
      "S3"
     ],
     "idle_time": 2.4,
-    "stands": 5.0
+    "stands": 5.0,
+    "chain": [
+     "S1",
+     "S2",
+     "S3"
+    ]
    },
    "moves": {
     "1": {

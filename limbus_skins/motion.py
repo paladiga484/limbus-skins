@@ -271,7 +271,30 @@ def death(poses, boss=False, rgb=NEUTRAL):
             for i in range(3)]
 
 
-def animate(kind, poses, attack=None, sin=None, boss=False):
+def flurry(poses, attack, rgb, boss=False):
+    """A flurry: every pose is a weapon of its own that steps in, strikes and lands its own hit,
+    the body closing in a little more each blow; the last one lands as a finisher, held."""
+    big, rim = (1.6, 1.0) if boss else (1.0, 0.75)
+    out = []
+    n, img, pv, k = poses[0]
+    out.append((f"{n}_windup", *Pose(img, pv).move(lean=-5, sx=1.03, sy=0.965, dx=0.025).done(), k))
+    last = len(poses) - 1
+    for i, (n, img, pv, k) in enumerate(poses):
+        kind, dx = attack_of(n, attack), -0.02 - 0.004 * i
+        side = 1 if i % 2 else -1
+        out.append((f"{n}_step{i}", *Pose(img, pv).move(lean=4 * side, sx=0.98, sy=1.02, dx=dx).smear().done(), k))
+        out.append((f"{n}_blow{i}", *Pose(img, pv).move(lean=2, dx=dx - 0.01).flash(_toward_white(rgb), rim=rim)
+                    .fx(kind, rgb, big * (1.5 if i == last else 1.0)).done(), k))
+        if i == last:
+            for h in range(2):
+                out.append((f"{n}_finish{h}", *Pose(img, pv).move(lean=2, dx=dx - 0.01).flash(_toward_white(rgb), rim=rim * (0.7 - 0.2 * h))
+                            .fx(kind, rgb, big * (1.7 + 0.15 * h)).done(), k))
+    n, img, pv, k = poses[-1]
+    out.append((f"{n}_recover", *Pose(img, pv).move(lean=1, dx=-0.01).done(), k))
+    return out
+
+
+def animate(kind, poses, attack=None, sin=None, boss=False, chain=False):
     """[(name, picture, pivot, tag)] for a motion kind ("idle", "move", "gud", "miss", "dmg", "dead",
     "S1"...) from its still poses [(name, picture, pivot, tag)] - the tag (the source's pixels per
     unit, say) rides along with each frame drawn from that pose. boss: a boss's - bigger hits, a
@@ -289,6 +312,8 @@ def animate(kind, poses, attack=None, sin=None, boss=False):
         return hurt(poses)
     if kind == "dead":
         return death(poses, boss, rgb)
+    if kind.startswith("S") and chain and len(poses) > 1:
+        return flurry(poses, attack or BLUNT, rgb, boss)
     if kind.startswith("S"):
         return skill(poses, attack or {"S1": SLASH, "S2": PIERCE}.get(kind, BLUNT), rgb, boss)
     return list(poses)

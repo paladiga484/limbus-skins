@@ -1,0 +1,70 @@
+{
+ "bundle": "mod",
+ "head": null,
+ "poses": {
+  "Damaged": {
+   "file": "Damaged.png",
+   "pivot": [
+    0.463867,
+    0.235352
+   ]
+  },
+  "Default": {
+   "file": "Default.png",
+   "pivot": [
+    0.484375,
+    0.227539
+   ]
+  },
+  "Evade": {
+   "file": "Evade.png",
+   "pivot": [
+    0.488281,
+    0.242188
+   ]
+  },
+  "Guard": {
+   "file": "Guard.png",
+   "pivot": [
+    0.488281,
+    0.242188
+   ]
+  },
+  "Hit": {
+   "file": "Hit.png",
+   "pivot": [
+    0.486328,
+    0.239258
+   ]
+  },
+  "Move": {
+   "file": "Move.png",
+   "pivot": [
+    0.493164,
+    0.243164
+   ]
+  },
+  "Penetrate": {
+   "file": "Penetrate.png",
+   "pivot": [
+    0.77832,
+    0.232422
+   ]
+  },
+  "Penetrate_front": {
+   "file": "Penetrate_front.png",
+   "pivot": [
+    0.5,
+    0.479492
+   ]
+  },
+  "Slash": {
+   "file": "Slash.png",
+   "pivot": [
+    0.486328,
+    0.262695
+   ]
+  }
+ },
+ "prefab": "ayin-1"
+}

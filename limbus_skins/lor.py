@@ -214,6 +214,8 @@ def shipped_poses(bundle, prefab, head):
     this source (or it was cut with another bundle, prefab or head)."""
     from PIL import Image
     folder = mod_poses_dir(prefab) if bundle == "mod" else _shipped_dir(prefab)
+    if bundle == "mod" and not folder.joinpath("poses.json").is_file():    # a workshop skin shipped with us (Ayin)
+        folder = _shipped_dir(prefab)
     twin = _shipped_dir(f"{prefab}@{os.path.basename(bundle).split('.')[0]}")   # a prefab named as another
     if bundle != "mod" and twin.joinpath("poses.json").is_file():               # one's (Ruina's Unseeing Child)
         folder = twin
@@ -243,7 +245,7 @@ def source_table(spec, height=2.6):
     {kind: [motion, ...]}, "smear": [kind, ...], "sources": {name: {"bundle", "prefab"}},
     "head": {...} (see poses), "idle_time": seconds per idle cycle, "stands": units tall,
     "scale": times that, "measure": "figure" to measure from the feet to the drawn top (not the picture's), "ground": true to
-    stand a pose drawn above its origin on the floor (Ruina lifts its abnormalities), "motion": false for the poses as they are (motion.animate otherwise),
+    stand a pose drawn above its origin on the floor (Ruina lifts its abnormalities), "motion": false for the poses as they are (motion.animate otherwise), "chain": [kind, ...] for skills whose every pose lands a blow of its own (Furioso),
     "sins"/"attacks": {kind: sin / attack type} for the hits it draws}.
     A motion written "name:Motion" comes from that extra source (e.g. the character's E.G.O.
     form for one skill). Each source's pixels per unit make its standing pose stands() units
@@ -294,7 +296,8 @@ def source_table(spec, height=2.6):
                 (img, pv), ppu = pose(m)
                 stills.append((m, img, pv, ppu))
             for name, img, pv, ppu in motion.animate(kind, stills, (spec.get("attacks") or {}).get(kind),
-                                                     (spec.get("sins") or {}).get(kind), bool(spec.get("boss"))):
+                                                     (spec.get("sins") or {}).get(kind), bool(spec.get("boss")),
+                                                     chain=kind in set(spec.get("chain", ()))):
                 frames.append(Frame(name, img, pv, ppu))
             table[kind] = frames
             continue
