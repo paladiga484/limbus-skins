@@ -1466,7 +1466,9 @@ class BossSkills(unittest.TestCase):
 
     def test_a_body_made_from_a_mod_where_the_player_has_it(self):
         from limbus_skins import build
-        s = build.catalog()["roland-ruina"]
+        s = dict(build.catalog()["roland-ruina"], mod_if={"folder": "black-silence-elite-redux-v2",
+                                                          "body": "10115_YiSang_Index_FatherAppearance"})
+        self.assertNotIn("mod_if", build.catalog()["roland-ruina"])            # his own Ruina body, Furioso and all
         self.assertEqual(build.lacking({"roland-ruina": s}, "/nowhere"), {})    # without the mod: still there
         with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"LIMBUS_SKINS_MODS": tmp}):
             self.assertFalse(build.mod_here(s["mod_if"], tmp))

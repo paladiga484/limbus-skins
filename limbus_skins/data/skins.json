@@ -4225,19 +4225,7 @@
     }
    },
    "pfp": "roland-plush",
-   "voices": "roland-black-silence-elite-redux",
-   "mod_if": {
-    "folder": "black-silence-elite-redux-v2",
-    "body": "10115_YiSang_Index_FatherAppearance",
-    "fallback": "10101_YiSang_BaseAppearance",
-    "fit": {
-     "replace": {
-      "S1": "S2",
-      "S2": "S6",
-      "S3": "S7"
-     }
-    }
-   }
+   "voices": "roland-black-silence-elite-redux"
   },
   "argalia-ruina": {
    "identity": 10630,
