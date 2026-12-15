@@ -7603,64 +7603,6 @@
    },
    "credit": "11213 KurokumoKumicho mod (2026-11-27)"
   },
-  "ayin-abel": {
-   "identity": 10132,
-   "base": 10101,
-   "roster": true,
-   "tested": false,
-   "name": "Abel",
-   "game_title": "Poor Screenwriter's Note",
-   "title": "Abel (Ayin's phases) - Yi Sang",
-   "becomes": "Abel, one of Ayin's phases from the Kether Final Realization workshop mod, as an identity of their own (Yi Sang's slot): the mod's body, 10101's kit",
-   "own_body": true,
-   "credit": "Kether Final Realization - Ayin (Steam Workshop 2884559316)",
-   "lor": {
-    "bundle": "mod",
-    "prefab": "ayin-1",
-    "measure": "figure",
-    "idle_time": 2.4,
-    "smear": [
-     "move",
-     "S1",
-     "S2",
-     "S3"
-    ],
-    "map": {
-     "idle": [
-      "Default"
-     ],
-     "move": [
-      "Move"
-     ],
-     "gud": [
-      "Guard"
-     ],
-     "miss": [
-      "Evade"
-     ],
-     "dmg": [
-      "Damaged"
-     ],
-     "dead": [
-      "Damaged"
-     ],
-     "S1": [
-      "Slash"
-     ],
-     "S2": [
-      "Penetrate"
-     ],
-     "S3": [
-      "Slash",
-      "Penetrate",
-      "Hit"
-     ]
-    },
-    "chain": [
-     "S3"
-    ]
-   }
-  },
   "ayin-abram": {
    "identity": 10234,
    "base": 10201,
@@ -7840,7 +7782,7 @@
    "base": 11001,
    "roster": true,
    "tested": false,
-   "name": "Ayin",
+   "name": "One Sin",
    "game_title": "Kether's Last Realization",
    "title": "Ayin (Ayin's phases) - Sinclair",
    "becomes": "Ayin, one of Ayin's phases from the Kether Final Realization workshop mod, as an identity of their own (Sinclair's slot): the mod's body, 11001's kit",

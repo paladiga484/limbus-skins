@@ -131,6 +131,26 @@ def premultiply(img):
     return Image.merge("RGBA", (ImageChops.multiply(r, a), ImageChops.multiply(g, a), ImageChops.multiply(b, a), a))
 
 
+def straight(img):
+    """True when a picture's half-see-through pixels are brighter than their alpha allows in a
+    premultiplied picture: it was drawn straight (LoR, mod and story art), not as the game packs."""
+    a = img.convert("RGBA")
+    if a.width * a.height > 65536:
+        a = a.resize((256, max(1, 256 * a.height // max(1, a.width))))
+    semi = bright = 0
+    for r, g, b, al in a.getdata():
+        if 8 < al < 240:
+            semi += 1
+            bright += max(r, g, b) > al + 12
+    return semi > 20 and bright > semi * 0.2
+
+
+def for_page(img, pma):
+    """img as a page that is premultiplied (pma) stores it: straight drawings there glow at every
+    edge, a pale rim round the whole body."""
+    return premultiply(img) if pma and straight(img) else img
+
+
 def unpremultiply(img):
     px = img.load()
     out = img.copy()

@@ -1134,6 +1134,8 @@ def repaint(target, locate, source=None, clips=None, mapping=None, head=None, mi
     if not pages:
         raise RepaintError(f"{target}: no atlas pages it could rewrite (a Spine body?)")
     psize = [(p.read().m_Width, p.read().m_Height) for p in pages]
+    olds = [p.read().image for p in pages if p.path_id not in added_pages]
+    pma = any(not spine.straight(im) for im in olds) if olds else True
     scale = 1.0
     ids = sorted(rendered, key=lambda i: -rendered[i][0].height)   # tall first packs tighter
     while True:
@@ -1155,7 +1157,7 @@ def repaint(target, locate, source=None, clips=None, mapping=None, head=None, mi
     for i, (pg, x, y), (w, h) in zip(ids, placed, sizes):
         img = rendered[i][0].resize((w, h), Image.LANCZOS) if scale != 1.0 else rendered[i][0]
         # Unity textures are bottom-up; PIL is top-down
-        canvases[pg].alpha_composite(img, (x, psize[pg][1] - y - h))
+        canvases[pg].alpha_composite(spine.for_page(img, pma), (x, psize[pg][1] - y - h))
         where[i] = (pg, x, y, w, h)
 
     # rewrite the target sprites + atlas entries

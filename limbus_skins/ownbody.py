@@ -12,6 +12,7 @@ files every body shares - the game has loaded in any fight.
 import hashlib
 import re
 
+from . import spine
 from .game import unitypy
 
 NAME = re.compile(r"[A-Za-z0-9_]{1,96}")
@@ -386,6 +387,7 @@ class _PaintState:
         self.atlases = [o for o in env.objects if o.type.name == "SpriteAtlas"]
         self.amaps = {o.path_id: o.read_typetree() for o in self.atlases}
         self.pages = {}                             # page texture id -> [picture, its first height, shelf x, y, h]
+        self.pma = {}                               # page texture id -> its pictures are premultiplied
 
     def flush(self):
         import UnityPy
@@ -446,6 +448,8 @@ def _paint(env, objs, own_ids, spec, state):
         if tex.path_id not in pages:
             old = tex.read().image.convert("RGBA")
             pages[tex.path_id] = [old, old.height, 0, old.height, 0]
+            state.pma[tex.path_id] = not spine.straight(old)
+        img = spine.for_page(img, state.pma[tex.path_id])
         pg = pages[tex.path_id]
         page, base_h, sx, sy, sh = pg
         if w + 2 > page.width:                      # wider than the page: it grows to the right

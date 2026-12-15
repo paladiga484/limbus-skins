@@ -4224,3 +4224,18 @@ class Sturdy(unittest.TestCase):
         self.assertEqual(ownbody.drop_voices(env), 3)                   # its donor's voice, whatever the track is called
         self.assertEqual((voice.tree["m_Clips"], renamed.tree["m_Clips"], len(sound.tree["m_Clips"])), ([], [], 3))
 
+
+
+class PagesKeepTheirAlpha(unittest.TestCase):
+    def test_straight_drawings_are_premultiplied_for_a_premultiplied_page(self):
+        from PIL import Image
+        from limbus_skins import spine
+        img = Image.new("RGBA", (40, 40), (0, 0, 0, 0))
+        for x in range(40):
+            for y in range(10, 30):
+                img.putpixel((x, y), (255, 255, 255, 6 * x + 10))
+        self.assertTrue(spine.straight(img))
+        out = spine.for_page(img, True)
+        self.assertFalse(spine.straight(out))
+        self.assertIs(spine.for_page(img, False), img)
+        self.assertIs(spine.for_page(out, True), out)
