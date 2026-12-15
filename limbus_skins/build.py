@@ -883,10 +883,12 @@ def mod_here(m, data_dir):
     return bool(glob.glob(os.path.join(glob.escape(os.path.join(mods_dir(data_dir), m["folder"])), "files", "*", "*", "__data")))
 
 
-def own_voice(s, data_dir):
-    """Does s speak with a voice of its own here? Its body then says none of its donor's lines (a mod's
-    body may even say those of the enemy it was drawn over)."""
-    return s["kind"] in ("identity", "dress") and bool(s.get("voices")) and voices_there(s, mods_dir(data_dir))
+def silences_donor(s, data_dir):
+    """Does s speak with a voice of its own here, or with none ("voiceless": true)? Its body then says
+    none of its donor's lines (a mod's body may even say those of the enemy it was drawn over)."""
+    if s["kind"] not in ("identity", "dress"):
+        return False
+    return s.get("voiceless") is True or bool(s.get("voices")) and voices_there(s, mods_dir(data_dir))
 
 
 def lacking(skins, data_dir):
@@ -958,7 +960,7 @@ def mod_body(s, data_dir, built_root, log=print):
             fit["paint"] = jobs
         bundle = ownbody.own(raw, body, name, ownbody.fit_kit(fit.get("states"), fit.get("motions"), fit.get("replace"),
                                                               fit.get("redraw"), fit.get("timelines"), fit.get("paint"))
-                             if fit else None, voiceless=own_voice(s, data_dir))
+                             if fit else None, voiceless=silences_donor(s, data_dir))
         del raw
         with open(os.path.join(out, name + ".bundle"), "wb") as f:
             f.write(bundle)
@@ -1077,7 +1079,7 @@ def own_body(s, skins, game_dir, cache, data_dir, built_root, log=print):
         if findings:
             raise repaint.RepaintError("audit: " + "; ".join(findings))
         with open(os.path.join(out, name + ".bundle"), "wb") as f:
-            f.write(ownbody.own(raw, donor, name, voiceless=own_voice(s, data_dir)))
+            f.write(ownbody.own(raw, donor, name, voiceless=silences_donor(s, data_dir)))
         return name, notes
 
     word = s.get("name") or s["key"]

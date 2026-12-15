@@ -1521,6 +1521,10 @@ class BossSkills(unittest.TestCase):
                                                          "roland-elite-redux-v1", "roland-elite-redux-v2")},
                          {"roland-black-silence-elite-redux"})
         self.assertNotIn("voices", c["roland-ruina"])
+        with tempfile.TemporaryDirectory() as tmp:            # nor Yi Sang's lines, the ones his body was drawn over
+            self.assertTrue(build.silences_donor(c["roland-ruina"], tmp))
+            self.assertFalse(build.silences_donor(c["black-silence-elite-redux"], tmp))     # without the mod: its donor's
+            self.assertFalse(build.silences_donor(c["argalia-ruina"], tmp))
 
     def test_moved_coins_keep_the_hosts_animation_cues(self):
         self.skills[2]["skillData"][0]["coinList"] = [{"scale": 1, "actionIndex": 1, "color": "x", "grade": 2},
