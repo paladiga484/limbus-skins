@@ -912,7 +912,22 @@ def _load_source(source, locate, clips, mapping, dash, notes):
         if pick is not None:
             src["move"] = [pick]
             notes.append(f"{source}: dash uses a lunge from its skills")
+    for kind in ("gud", "miss"):                         # a boss is drawn with no guard or dodge:
+        if kind not in src:                              # its standing drawing braces or leans back
+            src[kind] = drawn_from(src["idle"][0], kind)
+            notes.append(f"{source}: {'guard' if kind == 'gud' else 'evade'} drawn from its idle")
     return src, special, rigs
+
+
+def drawn_from(sprite_reader, kind):
+    """A motion kind ("gud", "miss") a character has no drawings for, made from one of its
+    drawings as Library of Ruina poses are (motion.animate): frames repaint packs like its own."""
+    from . import motion
+    from .lor import Frame
+    s = sprite_reader.read()
+    pivot = (float(s.m_Pivot.x), float(s.m_Pivot.y))
+    return [Frame(name, img, pv, s.m_PixelsToUnits)
+            for name, img, pv, _ in motion.animate(kind, [(s.m_Name, s.image.convert("RGBA"), pivot, None)])]
 
 
 def repaint(target, locate, source=None, clips=None, mapping=None, head=None, mirror=None, dash=None, forms=None,
