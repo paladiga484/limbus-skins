@@ -1507,12 +1507,31 @@ class BossSkills(unittest.TestCase):
                                                           "body": "10115_YiSang_Index_FatherAppearance"})
         self.assertNotIn("mod_if", build.catalog()["roland-ruina"])            # his own Ruina body, Furioso and all
         self.assertEqual(build.lacking({"roland-ruina": s}, "/nowhere"), {})    # without the mod: still there
-        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"LIMBUS_SKINS_MODS": tmp}):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"LIMBUS_SKINS_MODS": tmp}), \
+                mock.patch.object(build, "SHIPPED_MODS", os.path.join(tmp, "shipped")):
             self.assertFalse(build.mod_here(s["mod_if"], tmp))
             at = os.path.join(tmp, s["mod_if"]["folder"], "files", "a", "b")
             os.makedirs(at)
             open(os.path.join(at, "__data"), "w").close()
             self.assertTrue(build.mod_here(s["mod_if"], tmp))
+
+    def test_a_mod_shipped_with_its_makers_leave_stands_in_for_the_players_own(self):
+        from limbus_skins import build
+        c = build.catalog()
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"LIMBUS_SKINS_MODS": os.path.join(tmp, "mods")}), \
+                mock.patch.object(build, "SHIPPED_MODS", os.path.join(tmp, "shipped")):
+            want = {"black-silence-elite-redux-v2": "black-silence-elite-redux-v2", "roland-elite-redux-v2": "black-silence-elite-redux-v2"}
+            self.assertEqual(build.lacking({k: c[k] for k in want}, tmp), want)
+            for d in ("black-silence-elite-redux-v2/files/a/b", "roland-black-silence-elite-redux/voices"):
+                os.makedirs(os.path.join(tmp, "shipped", d))
+            open(os.path.join(tmp, "shipped", "black-silence-elite-redux-v2/files/a/b/__data"), "w").close()
+            open(os.path.join(tmp, "shipped", "roland-black-silence-elite-redux/voices/voices.json"), "w").close()
+            self.assertEqual(build.lacking({k: c[k] for k in want}, tmp), {})
+            self.assertEqual(build.mod_root(os.path.join(tmp, "mods"), "black-silence-elite-redux-v2"),
+                             os.path.join(tmp, "shipped", "black-silence-elite-redux-v2"))
+            os.makedirs(os.path.join(tmp, "mods", "black-silence-elite-redux-v2"))      # the player's own comes first
+            self.assertEqual(build.mod_root(os.path.join(tmp, "mods"), "black-silence-elite-redux-v2"),
+                             os.path.join(tmp, "mods", "black-silence-elite-redux-v2"))
 
     def test_the_black_silence_rolands_have_the_voice_and_roland_of_ruina_none(self):
         from limbus_skins import build
@@ -4237,7 +4256,8 @@ class Sturdy(unittest.TestCase):
         from limbus_skins import build, client
         doc = {"mute": True, "skills": {"1011505": ["a.ogg"], "1015130": ["b.ogg"]}, "attacks": {"1011501": ["b.ogg"], "1015101": ["b.ogg"]}, "lines": {"battle_kill_{id}": ["kill.ogg"], "formation_10115": ["a.ogg", "b.ogg"]}, "sp": {"at": -45, "files": ["a.ogg"]}}
         s = {"key": "r", "identity": 10115, "kind": "dress", "voices": "pack", "mod": {"folder": "pack"}}
-        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"LIMBUS_SKINS_MODS": os.path.join(tmp, "mods")}):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"LIMBUS_SKINS_MODS": os.path.join(tmp, "mods")}), \
+                mock.patch.object(build, "SHIPPED_MODS", os.path.join(tmp, "shipped")):
             src, body = os.path.join(tmp, "mods", "pack", "voices"), os.path.join(tmp, "built", "r.body")
             os.makedirs(src)
             os.makedirs(body)

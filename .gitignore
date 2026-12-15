@@ -14,3 +14,6 @@ limbus_skins/data/stories/
 limbus_skins/data/standings/
 limbus_skins/data/backgrounds/
 limbus_skins/data/voices/
+
+# the Black Silence Elite Redux Rolands (zhumo's and MVsir's, shipped with their leave): put in at release, never in git
+limbus_skins/data/mods/

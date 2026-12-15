@@ -1,29 +1,30 @@
 # limbus-skins 1.11.0
 
-- **Every frame they're drawn in:** Library of Ruina and Lobotomy Corporation characters play their
-  whole motions now. A body used to show only as many frames as its donor identity had (two to five
-  a skill, one for a guard, hit, dash or death), so they flicked between stills; each move now gets
-  every frame, at the donor's own pacing, the idle and the dash looping. Their dash is their own walk,
-  not a skill's wind-up.
-- **New fights from Library of Ruina, EXP Luxcavation stages 20-24:** the Crying Children (three waves, breaking), the Mountain of Smiling Bodies (three growths), the Red Mist, Arbiter Garion, and Arbiter Zena with the Claw Baral together - each in its own Library of Ruina sprites, with its own skills, sins and resistances.
-- **Twilight's Apocalypse Bird is huge; its fourth skill is the wing laser, charged then fired across the field:** twice the Long Bird's height (16.7 units), its skill slots and
-  hit point raised with it.
-- **Lobotomy Corporation's animations, for real:** its skeletons are an older Spine format whose turns
-  were read as none, so the Apocalypse Bird, the Long Bird and WhiteNight were cut from what was nearly
-  one pose. Re-cut from their own animations: the bird's Small Beak, Long Arm and Apocalypse (twelve frames
-  each), wing laser, walk and idle, each hit in its sin colour; the Long Bird's Judgement with its scales;
-  WhiteNight's burst and its death into a cross of light.
-- **Apocalypse Bird** is Lobotomy Corporation's own now, as an identity and as Twilight's boss: its body,
-  its whole idle and its attacks (Small Beak's grab, Long Arm's sweep, Big Eyes' wing laser, and the boss's
-  Apocalypse with its mouth). In the fight it makes Lobotomy Corporation's own sounds, read from your
-  install if you have it.
-- **Dresses:** a game identity in a mod's body, its own kit kept, with a voice of its own (random takes, the
-  rest muted, lines at an SP). Changing between them rebuilds nothing. `roland-elite-redux-v1`/`-v2`: Rien
-  Yi Sang as Roland (bodies by zhumo and MVsir; where the mod is).
-- **Roland v2** goes far past the game's numbers (an identity can ship its own buffs); all three Rolands
-  share his voice, and a body with its own voice says none of its donor's lines.
-- **Bosses** fight with the skills this build writes, harder, their guard their own; Roland is masked everywhere.
-- Purgatorio's order: Argalia, Argalia distorted, the Black Silence.
+New IDs
+- Ayin's phases: Abram (Faust), X (Meursault), Adam (Rodion) and One Sin (Sinclair).
+- Roland from Library of Ruina, redone. Every skill is one of his Ruina pages: S1 Durandal, S2 Crystal
+  Atelier or Atelier Logic, S3 Wheels Industry or Furioso. The page burns on screen when he uses it
+  (the page art comes from your own Library of Ruina). He doesn't talk.
+- Black Silence Elite Redux Roland v1 and v2 (zhumo and MVsir's mod, included now): his own IDs, and Rien Yi Sang dressed as him, with his voice.
+
+New fights, EXP Luxcavation 20-24
+- The Crying Children, Mountain of Smiling Bodies, the Red Mist, Arbiter Garion, and Arbiter Zena with
+  the Claw Baral.
+- Nothing There, Ayin, the Crying Children and the Mountain change form mid-fight.
+- The Black Silence uses every workshop weapon, then Furioso.
+- Twilight's Apocalypse Bird is Lobotomy Corporation's own now: huge, with the wing laser, and the game's
+  own sounds if you have Lobotomy Corporation.
+- Bosses hit harder and guard with their own moves.
+- Purgatorio has ten cantos, one per fight, with Library of Ruina's story art and memories that play
+  mid-battle.
+
+Fixes
+- Ruina and Lobotomy Corporation characters play every frame of their animations, not two or three.
+- No pale outline around redrawn characters.
+- Guard and evade poses for the bodies that had none.
+- Redrawn characters only show their own attack effects.
+- Closing the game and opening it again right away no longer loses your skins.
+- Arayashiki Ryoshu is called MUGA.
 
 # limbus-skins 1.10.1
 

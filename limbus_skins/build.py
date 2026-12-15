@@ -822,6 +822,9 @@ def _write(out_dir, cache, stock_path, raw):
 BODY = ".body"
 
 
+SHIPPED_MODS = resources.files("limbus_skins").joinpath("data", "mods")
+
+
 def mods_dir(data_dir):
     """Where the player keeps cache mods, one folder each with files/<bundle>/<version>/__data
     (as limbus-ps's mods.sh imports them): LIMBUS_SKINS_MODS, else <data dir>/mods."""
@@ -873,14 +876,21 @@ def mods_needed(skin):
     return files, poses
 
 
+def mod_root(root, folder):
+    """A mod's folder: the player's own (root: their mods folder), else the copy limbus-skins ships with
+    its makers' leave (data/mods: the Black Silence Elite Redux Rolands, zhumo's and MVsir's)."""
+    mine, shipped = os.path.join(root, folder), os.path.join(str(SHIPPED_MODS), folder)
+    return mine if os.path.isdir(mine) or not os.path.isdir(shipped) else shipped
+
+
 def voices_there(skin, root):
     """The mods/ folder of the voices a skin brings is there (or it brings none)."""
-    return not skin.get("voices") or os.path.isfile(os.path.join(root, skin["voices"], "voices", "voices.json"))
+    return not skin.get("voices") or os.path.isfile(os.path.join(mod_root(root, skin["voices"]), "voices", "voices.json"))
 
 
 def mod_here(m, data_dir):
     """Is this mod ({"folder", ...}) in the player's mods folder?"""
-    return bool(glob.glob(os.path.join(glob.escape(os.path.join(mods_dir(data_dir), m["folder"])), "files", "*", "*", "__data")))
+    return bool(glob.glob(os.path.join(glob.escape(mod_root(mods_dir(data_dir), m["folder"])), "files", "*", "*", "__data")))
 
 
 def silences_donor(s, data_dir):
@@ -893,12 +903,13 @@ def silences_donor(s, data_dir):
 
 def lacking(skins, data_dir):
     """{skin: mod folder} for the skins made from someone else's mod that isn't on this machine. The
-    mods are their makers' and never shipped: without one its identity would wear the body of the
+    mods are their makers' and not shipped, but for those limbus-skins carries with their leave (mod_root):
+    without one its identity would wear the body of the
     identity it copies, and a fight would have enemies with no body at all."""
     root, out = mods_dir(data_dir), {}
     for k, s in skins.items():
         files, poses = mods_needed(s)
-        gone = [f for f in sorted(files) if not glob.glob(os.path.join(glob.escape(os.path.join(root, f)), "files", "*", "*", "__data"))]
+        gone = [f for f in sorted(files) if not glob.glob(os.path.join(glob.escape(mod_root(root, f)), "files", "*", "*", "__data"))]
         gone += [f for f in sorted(poses) if not lor.mod_poses_dir(f).joinpath("poses.json").is_file()
                  and not lor._shipped_dir(f).joinpath("poses.json").is_file()]
         if s["kind"] == "dress" and not voices_there(s, root):
@@ -911,14 +922,14 @@ def lacking(skins, data_dir):
 def mod_body(s, data_dir, built_root, log=print):
     """Build identity s's own body from a cache mod the player has ("mod": {"folder", "body"}):
     the mod's file holding `body` (the appearance it was made for), under the identity's own
-    appearance name - beside the game's body, which stays as the game has it. Nothing of the
-    mod is shipped: it is read from the player's own mods folder. Returns the name.
+    appearance name - beside the game's body, which stays as the game has it. The mod is read
+    from the player's own mods folder, else the copy limbus-skins carries (mod_root). Returns the name.
     "fit": ownbody.fit_kit's arguments, for a body playing another kit than its own. "forms":
     [{"body", "word", "hp", "fit"}] - more of the mod's bodies, each the identity's own too, that it
     turns into below hp% of its HP (the lowest one passed wins). "fallback": the game's body shown
     if one of ours won't load."""
     m = s["mod"]
-    files = sorted(glob.glob(os.path.join(mods_dir(data_dir), m["folder"], "files", "*", "*", "__data")))
+    files = sorted(glob.glob(os.path.join(mod_root(mods_dir(data_dir), m["folder"]), "files", "*", "*", "__data")))
     if not files:
         raise OSError(f"the mod {m['folder']} isn't in {mods_dir(data_dir)}")
     UnityPy = game.unitypy()
@@ -954,7 +965,7 @@ def mod_body(s, data_dir, built_root, log=print):
             for job in (fit["paint"] if isinstance(fit["paint"], list) else [fit["paint"]]):
                 pics = []
                 for rel in job["frames"]:
-                    with Image.open(os.path.join(mods_dir(data_dir), m["folder"], *rel.split("/"))) as img:
+                    with Image.open(os.path.join(mod_root(mods_dir(data_dir), m["folder"]), *rel.split("/"))) as img:
                         pics.append(img.convert("RGBA"))
                 jobs.append(dict(job, frames=pics))
             fit["paint"] = jobs
@@ -978,7 +989,7 @@ def mod_body(s, data_dir, built_root, log=print):
         for nn, rel in sorted(m["icons"].items()):
             if not re.fullmatch(r"\d{2}", nn):
                 raise ValueError(f"icons: {nn!r} - a skill's last two digits (its own id is <identity><nn>)")
-            src = os.path.join(mods_dir(data_dir), m["folder"], *rel.split("/"))
+            src = os.path.join(mod_root(mods_dir(data_dir), m["folder"]), *rel.split("/"))
             with Image.open(src) as img:
                 pic = img.convert("RGBA")
             f_ = f"{s['identity'] * 100 + int(nn)}.dxt"
@@ -993,7 +1004,7 @@ def mod_body(s, data_dir, built_root, log=print):
         for kw, rel in sorted(m["bufficons"].items()):
             if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", kw):
                 raise ValueError(f"bufficons: {kw!r} isn't a buff keyword")
-            with Image.open(os.path.join(mods_dir(data_dir), m["folder"], *rel.split("/"))) as img:
+            with Image.open(os.path.join(mod_root(mods_dir(data_dir), m["folder"]), *rel.split("/"))) as img:
                 pic = img.convert("RGBA")
             with open(os.path.join(out, "bufficons", kw + ".dxt"), "wb") as f:
                 f.write(covers.dxt5_file(pic))
@@ -1016,7 +1027,7 @@ def voice_pack(s, data_dir, built_root):
     folder = s.get("voices")
     if not folder:
         return ""
-    src = os.path.join(mods_dir(data_dir), folder, "voices")
+    src = os.path.join(mod_root(mods_dir(data_dir), folder), "voices")
     with open(os.path.join(src, "voices.json"), encoding="utf-8") as f:
         doc = json.load(f)
     lines, sp = {k.replace("{id}", str(s["identity"])): v for k, v in (doc.get("lines") or {}).items()}, doc.get("sp") or {}
@@ -1933,7 +1944,7 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                     portrait, idle = got.get("Default", (None,))[0], None
                     s = dict(s, cover="Ruina pose")
                 card_mod = None if s.get("cover_art") else (s.get("card_mod") or (s.get("mod") or {}).get("folder"))
-                shipped = covers.mod_cards(os.path.join(mods_dir(data_dir), card_mod)) if card_mod else {}
+                shipped = covers.mod_cards(mod_root(mods_dir(data_dir), card_mod)) if card_mod else {}
                 if shipped:                             # only what the mod drew: the game's own card isn't news
                     shipped = covers.changed(shipped, covers.stock_pictures(game_dir, cache, shipped["_of"]))
                 if s.get("pfp"):                        # a pfp picture of its own, over whatever else it has
