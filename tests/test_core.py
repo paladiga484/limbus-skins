@@ -1514,11 +1514,13 @@ class BossSkills(unittest.TestCase):
             open(os.path.join(at, "__data"), "w").close()
             self.assertTrue(build.mod_here(s["mod_if"], tmp))
 
-    def test_all_three_rolands_have_the_voice(self):
+    def test_the_black_silence_rolands_have_the_voice_and_roland_of_ruina_none(self):
         from limbus_skins import build
         c = build.catalog()
-        self.assertEqual({c[k].get("voices") for k in ("roland-ruina", "black-silence-elite-redux", "black-silence-elite-redux-v2")},
+        self.assertEqual({c[k].get("voices") for k in ("black-silence-elite-redux", "black-silence-elite-redux-v2",
+                                                         "roland-elite-redux-v1", "roland-elite-redux-v2")},
                          {"roland-black-silence-elite-redux"})
+        self.assertNotIn("voices", c["roland-ruina"])
 
     def test_moved_coins_keep_the_hosts_animation_cues(self):
         self.skills[2]["skillData"][0]["coinList"] = [{"scale": 1, "actionIndex": 1, "color": "x", "grade": 2},
