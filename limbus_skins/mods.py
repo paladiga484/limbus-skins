@@ -225,7 +225,8 @@ class Session:
         self.restore(log=log)
         applied, files = self.plan(mods, log)
         folders = [os.path.abspath(f) for f in folders]
-        self._save({"mods": applied, "folders": folders, "files": sorted(files)})   # first: a crash can still clear
+        self._save({"id": os.urandom(8).hex(), "mods": applied, "folders": folders,
+                    "files": sorted(files)})            # first: a crash can still clear
         for f in folders:
             sync_tree(os.path.join(f, MODCACHE), files)
         return applied
@@ -283,23 +284,27 @@ class Session:
         return n + self.heal_leftovers(log, leave_kept=True)
 
     def watch(self, appear_timeout=600, log=print):
-        """Wait for the game to start, then to exit, then restore."""
+        """Wait for the game to start, then to exit, then restore - unless the game was started
+        again meanwhile: that session's skins stay, and its own watch ends it."""
+        mine = (self.current() or {}).get("id")
         t = time.time()
         while not game_running():
             if time.time() - t > appear_timeout:
-                log("the game never started - restoring now")
-                return self._restore_alone(log)
+                return self._restore_alone(log, mine)
             time.sleep(3)
         while game_running():
             time.sleep(3)
         time.sleep(3)
-        return self._restore_alone(log)
+        return self._restore_alone(log, mine)
 
-    def _restore_alone(self, log):
-        """restore, after any other limbus-skins has finished."""
+    def _restore_alone(self, log, mine=None):
+        """restore, after any other limbus-skins has finished, if the session is still the one
+        that was live when the watch began."""
         lock = Lock(self.data)
         lock.acquire(log)
         try:
+            if (self.current() or {}).get("id") != mine:
+                return 0
             return self.restore(log=log)
         finally:
             lock.release()

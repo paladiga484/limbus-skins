@@ -110,6 +110,43 @@ class Sessions(unittest.TestCase):
         self.assertIsNone(s.current())
         self.assertEqual(self.stock(), (b"stock-a", b"info-a", b"stock-b"))
 
+    def test_a_watch_ends_its_own_session(self):
+        s, c, quiet = mods.Session(self.cache, self.data), self.client(), (lambda *a: None)
+        s.apply([self.mod("one", {"aa/11/__data": b"ONE"})], [c], log=quiet)
+        playing = iter([True, False])
+        with mock.patch.object(mods, "game_running", side_effect=lambda: next(playing, False)), \
+                mock.patch.object(mods.time, "sleep"):
+            s.watch(log=quiet)
+        self.assertFalse(os.path.exists(os.path.join(c, mods.MODCACHE)))
+        self.assertIsNone(s.current())
+
+    def test_a_game_started_again_at_once_keeps_its_skins(self):
+        # closed and reopened within seconds: the first session's watch wakes after the second
+        # session's skins went in, and must leave them for the second game
+        s, c, quiet = mods.Session(self.cache, self.data), self.client(), (lambda *a: None)
+        s.apply([self.mod("one", {"aa/11/__data": b"ONE"})], [c], log=quiet)
+        playing = iter([True, False])
+
+        def next_session(_):
+            s.apply([self.mod("two", {"aa/11/__data": b"TWO"})], [c], log=quiet)
+        with mock.patch.object(mods, "game_running", side_effect=lambda: next(playing, False)), \
+                mock.patch.object(mods.time, "sleep", side_effect=next_session):
+            s.watch(log=quiet)
+        self.assertEqual(self.read("aa/11/__data", os.path.join(c, mods.MODCACHE)), b"TWO")
+        self.assertEqual(s.current()["mods"], ["two"])
+
+    def test_a_watch_whose_game_never_came_leaves_a_later_session_alone(self):
+        s, c, quiet = mods.Session(self.cache, self.data), self.client(), (lambda *a: None)
+        s.apply([self.mod("one", {"aa/11/__data": b"ONE"})], [c], log=quiet)
+
+        def next_session(_):
+            s.apply([self.mod("two", {"aa/11/__data": b"TWO"})], [c], log=quiet)
+        with mock.patch.object(mods.time, "time", side_effect=[0, 0, 601]), \
+                mock.patch.object(mods.time, "sleep", side_effect=next_session):
+            s.watch(log=quiet)
+        self.assertEqual(self.read("aa/11/__data", os.path.join(c, mods.MODCACHE)), b"TWO")
+        self.assertEqual(s.current()["mods"], ["two"])
+
     def test_a_session_that_ends_badly_leaves_the_official_game_stock(self):
         # the window closed, the PC rebooted: nothing ran restore - and nothing needs to have
         s, c = mods.Session(self.cache, self.data), self.client()
