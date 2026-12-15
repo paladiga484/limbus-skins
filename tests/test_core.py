@@ -2267,7 +2267,7 @@ class SkinPfps(unittest.TestCase):
         own.assert_not_called()
         self.assertEqual(results["rep"], (False, "audit: wrong"))
         self.assertIn("hel", out)
-        self.assertEqual(build.FORMAT, 87)                             # 87: straight drawings premultiplied on premultiplied pages (no pale rim), Ayin phases Abram, X, Adam, One Sin, the Apocalypse Bird half again taller, guard and evade drawn for bodies with none (Kromer, Niko, Linamovible); 86: only a character's own drawn attack effects (no glow, wash or hit of ours), Ruina cards and pfps from the Library's story standings, Ayin the Patron Librarian alone plus an identity per phase, MUGA, a tall Apocalypse Bird; 85: Roland's Furioso (every weapon lands its own blow, motion.flurry), Ayin on his own workshop body (shipped) with his realized form; 84: bosses change form in place (phases), the Library's memories mid-battle; 83: drawn characters play every frame they're drawn in (frames.py), LobCorp's Spine 3.x rigs posed for real (spine.as_v4: the Apocalypse Bird, the Long Bird, WhiteNight re-cut); 82: bodies with a voice of their own say none of their donor's lines, Roland v2 on Roland's pages; 81: Purgatorio stages may play songs of their own (Canto IV: Argalia's, Gone Angels, the distorted Ensemble), named on a card as the fight opens; 80: story standings laid out as the game's pages (whole figure 70% of 2048, feet on the foot), Argalia's whole Ruina story sprites, the Black Forest's birds as Twilight's story illustrations; 79: black coins at grade 9 (break everything, never broken), Purgatorio stages carry their mid-battle scenes in story "others"; 78: Canto IV staged like the game's stories (sprites talk, Ruina CGs fade in through GetCG); 77: Roland and Argalia voiced in the story only (friend); 76: voices in the fight (enter/half/one moments); 75: voiced stories (poem, Argalia), story assets shipped; 74: Greencliff a still, very thin green drawing (tint.still_body, islands_off); 73: hair-thin; 72: balanced then buffed (buffs.json), Canto IV in three stages, Greencliff keeps his head, Ayin sinner-sized; 71: Ayin measured to his drawn top (full size), Roland v1 99/30 without Ruina dice; 70: story characters smaller and facing each other; 69: Roland overwhelming, gold coins until StrikeCoin's black; 68: review fixes (boss-form guards kept, broken pass on new ids only, black coins on own skills); 67: every Black Silence motion of Ruina's, his own story standing; 66: black coins are Muga's purple coins tinted black; 65: Ayin's stage on Keter's floor (story backgrounds of our own); 64: the Black Silence boss's coins black too; 63: Roland v2 back to its own moves with his icons, v1 friend's pfp; 62: the Ayin kit no longer shares the Ayin fight's key; 61: Roland v2 gets v1's kit and icons, v1 its own pfp; 60: the Black Silence's black coins and -45 SP; 59: songs on Purgatorio's stages, Ayin's own; 58: standings carry their words for the client; 57: Ayin stands on the ground (workshop pivots); 56: story characters of our own (standings); 55: fights play story scenes mid-battle; 54: no story pictures at all (Twilight keeps its fusion); 53: Ayin in five phases, bosses of their own (no T Corp. passives, guard or badge); 52: no pop-up story pictures on Blue Reverberation and Ayin (their stories are Purgatorio's); 51: Purgatorio in Cantos; 50: Purgatorio (a map part of its own, stages with stories); 49: Ayin panels use his story standings; 48: Roland the assistant named in Blue Reverberation; 47: Blue Reverberation and Ayin carry written stories; 46: the yellow girl on In the Name of Love and Hate (10312), none on 10913; 45: pfp crops swapped (Vespa/Ezra, the magical girls); 44: pfp pictures also cut the identity select card, the game's own identities get them (built/pfps); 43: donor effects stripped whole (meshes, marks, numbered effect frames), pfp pictures, skills past three (hidden, chained, dealt), mod icons per skill; 42: enemy patterns on their own skills, fight bodies of their own, a skin spared the broken pass; 41: mod bodies fitted to another kit, mid-fight forms, skill icons, kept texts; 40: own identities made broken; 39: fight enemies' own sounds; 38: Twilight back to its working setup; 37: Nothing There speaks, no entrance cards for it or WhiteNight; 36: boss entrances, boss hits, cards in colour, map changes; 35: shorter burning pages, bosses at their bodies' size; 34: Ruina bodies move like Limbus (motion.py); 33: a fight carries its enemies' burning pages; 32: identities with skills of their own; 31: a fight carries its story and its enemies of its own; 28: the shared build records bodies with no death of their own
+        self.assertEqual(build.FORMAT, 88)                             # 88: Roland of Ruina plays one Ruina page a skill (attack slots of his own, each die's pose held a coin, Furioso four times slower, no donor effects), an identity's pages burn on its own side, a held pose packed once; 87: straight drawings premultiplied on premultiplied pages (no pale rim), Ayin phases Abram, X, Adam, One Sin, the Apocalypse Bird half again taller, guard and evade drawn for bodies with none (Kromer, Niko, Linamovible); 86: only a character's own drawn attack effects (no glow, wash or hit of ours), Ruina cards and pfps from the Library's story standings, Ayin the Patron Librarian alone plus an identity per phase, MUGA, a tall Apocalypse Bird; 85: Roland's Furioso (every weapon lands its own blow, motion.flurry), Ayin on his own workshop body (shipped) with his realized form; 84: bosses change form in place (phases), the Library's memories mid-battle; 83: drawn characters play every frame they're drawn in (frames.py), LobCorp's Spine 3.x rigs posed for real (spine.as_v4: the Apocalypse Bird, the Long Bird, WhiteNight re-cut); 82: bodies with a voice of their own say none of their donor's lines, Roland v2 on Roland's pages; 81: Purgatorio stages may play songs of their own (Canto IV: Argalia's, Gone Angels, the distorted Ensemble), named on a card as the fight opens; 80: story standings laid out as the game's pages (whole figure 70% of 2048, feet on the foot), Argalia's whole Ruina story sprites, the Black Forest's birds as Twilight's story illustrations; 79: black coins at grade 9 (break everything, never broken), Purgatorio stages carry their mid-battle scenes in story "others"; 78: Canto IV staged like the game's stories (sprites talk, Ruina CGs fade in through GetCG); 77: Roland and Argalia voiced in the story only (friend); 76: voices in the fight (enter/half/one moments); 75: voiced stories (poem, Argalia), story assets shipped; 74: Greencliff a still, very thin green drawing (tint.still_body, islands_off); 73: hair-thin; 72: balanced then buffed (buffs.json), Canto IV in three stages, Greencliff keeps his head, Ayin sinner-sized; 71: Ayin measured to his drawn top (full size), Roland v1 99/30 without Ruina dice; 70: story characters smaller and facing each other; 69: Roland overwhelming, gold coins until StrikeCoin's black; 68: review fixes (boss-form guards kept, broken pass on new ids only, black coins on own skills); 67: every Black Silence motion of Ruina's, his own story standing; 66: black coins are Muga's purple coins tinted black; 65: Ayin's stage on Keter's floor (story backgrounds of our own); 64: the Black Silence boss's coins black too; 63: Roland v2 back to its own moves with his icons, v1 friend's pfp; 62: the Ayin kit no longer shares the Ayin fight's key; 61: Roland v2 gets v1's kit and icons, v1 its own pfp; 60: the Black Silence's black coins and -45 SP; 59: songs on Purgatorio's stages, Ayin's own; 58: standings carry their words for the client; 57: Ayin stands on the ground (workshop pivots); 56: story characters of our own (standings); 55: fights play story scenes mid-battle; 54: no story pictures at all (Twilight keeps its fusion); 53: Ayin in five phases, bosses of their own (no T Corp. passives, guard or badge); 52: no pop-up story pictures on Blue Reverberation and Ayin (their stories are Purgatorio's); 51: Purgatorio in Cantos; 50: Purgatorio (a map part of its own, stages with stories); 49: Ayin panels use his story standings; 48: Roland the assistant named in Blue Reverberation; 47: Blue Reverberation and Ayin carry written stories; 46: the yellow girl on In the Name of Love and Hate (10312), none on 10913; 45: pfp crops swapped (Vespa/Ezra, the magical girls); 44: pfp pictures also cut the identity select card, the game's own identities get them (built/pfps); 43: donor effects stripped whole (meshes, marks, numbered effect frames), pfp pictures, skills past three (hidden, chained, dealt), mod icons per skill; 42: enemy patterns on their own skills, fight bodies of their own, a skin spared the broken pass; 41: mod bodies fitted to another kit, mid-fight forms, skill icons, kept texts; 40: own identities made broken; 39: fight enemies' own sounds; 38: Twilight back to its working setup; 37: Nothing There speaks, no entrance cards for it or WhiteNight; 36: boss entrances, boss hits, cards in colour, map changes; 35: shorter burning pages, bosses at their bodies' size; 34: Ruina bodies move like Limbus (motion.py); 33: a fight carries its enemies' burning pages; 32: identities with skills of their own; 31: a fight carries its story and its enemies of its own; 28: the shared build records bodies with no death of their own
         # 29: identities of our own moved off ids two of them shared (10593, 10894, 10796), and the
         # builds word each named identity for the client patch (title, and the folder's own text)
         # 30: an identity with art of its own takes its pfp from that art, not the sinner's body it wears
@@ -2651,6 +2651,24 @@ class NewRecords(unittest.TestCase):
             with self.assertRaises(ValueError):
                 build.page_frames({"_pages": {9880701: ("../x", "VIOLET")}}, tmp)
 
+    def test_a_page_comes_from_the_wheel_else_the_players_own_ruina(self):
+        from PIL import Image
+        from limbus_skins import build, lor
+        with tempfile.TemporaryDirectory() as tmp:
+            art = Image.new("RGBA", (410, 310), (90, 90, 90, 255))
+            with mock.patch.object(lor, "card_art", return_value={"Roland9": art}) as ruina:
+                found = build.page_art(["ApocalypseBird_Atk", "Roland9", "Nobody"], tmp)
+                self.assertEqual(ruina.call_args[0][0], ["Roland9", "Nobody"])   # only what the wheel lacks
+            kept = os.path.join(tmp, "art", "pages", "Roland9.png")
+            self.assertEqual(found["Roland9"], kept)
+            self.assertNotIn("Nobody", found)
+            self.assertTrue(os.path.isfile(kept))
+            with mock.patch.object(lor, "card_art", side_effect=AssertionError("read again")):
+                self.assertEqual(build.page_art(["Roland9"], tmp), {"Roland9": kept})   # kept: Ruina isn't read again
+            lines = build.page_frames({"_pages": {1013001: ("Roland9", "CRIMSON")}}, tmp, tmp)
+            self.assertEqual(lines, [{"skill": 1013001, "frames": 6, "stem": "page-1013001"}])
+        self.assertEqual(build.page_art(["Roland9"]), {})                    # no data dir: the wheel's alone
+
     def test_a_story_line_that_isnt_one_is_refused(self):
         from limbus_skins import build
         for line in ({"when": "later", "picture": "a"}, {"when": "half", "picture": "a"}, {"when": "start", "unit": 5, "picture": "a"},
@@ -2822,6 +2840,26 @@ class ClientPatch(unittest.TestCase):
         self.assertEqual(self.read("client", "story.txt"), "")
         self.assertEqual(self.read("client", "enemies.txt"), "")
         self.assertEqual(os.listdir(os.path.join(self.client, "story")), [])
+
+    def test_an_identitys_burning_pages_go_beside_the_patch_while_it_is_live(self):
+        from limbus_skins import client
+        story = os.path.join(self.data, "built", "helpers", "story")
+        os.makedirs(story)
+        for sid in (1013001, 1013102):
+            for k in range(2):
+                with open(os.path.join(story, f"page-{sid}-{k}.pic"), "wb") as f:
+                    f.write(b"LSD5")
+        with open(os.path.join(self.data, "built", "helpers", "manifest.json"), "w") as f:
+            json.dump({"skins": ["roland-ruina"], "pages": [
+                {"skin": "roland-ruina", "skill": 1013001, "frames": 2, "stem": "page-1013001"},
+                {"skin": "someone-else", "skill": 1013102, "frames": 2, "stem": "page-1013102"}, "junk"]}, f)
+        self.applied("helpers")
+        client.configure(self.client, self.data)
+        self.assertEqual(self.read("client", "cards.txt"), "1013001\t2\tstory\\page-1013001\n")
+        self.assertEqual(sorted(os.listdir(os.path.join(self.client, "story"))), ["page-1013001-0.pic", "page-1013001-1.pic"])
+        self.applied()
+        client.configure(self.client, self.data)
+        self.assertEqual(self.read("client", "cards.txt"), "")
 
     def test_a_fights_burning_pages_go_beside_the_patch(self):
         from limbus_skins import client
@@ -4284,3 +4322,104 @@ class DrawnGuard(unittest.TestCase):
                 self.assertEqual(s.m_PixelsToUnits, 100.0)
                 self.assertTrue(0.0 <= s.m_Pivot.x <= 1.0 and 0.0 <= s.m_Pivot.y <= 1.0)
                 self.assertGreater(s.image.getchannel("A").getbbox()[3], 50)
+
+
+class PageSlots(unittest.TestCase):
+    """slots.py: Roland of Library of Ruina plays one Ruina page a skill (friend, 12-16: "each of
+    his skills takes 1 combat page from lor"; "i want roland lor animations not new ones") - five
+    pages on a body made for three, each die's pose held over its own coin."""
+
+    @staticmethod
+    def _clip(words, mapping, curves=1, discrete=2):
+        return {"m_Name": "X_S1", "m_MuscleClipSize": 100,
+                "m_ClipBindingConstant": {"pptrCurveMapping": [{"m_FileID": 0, "m_PathID": p} for p in mapping]},
+                "m_MuscleClip": {"m_StartTime": 0.0, "m_StopTime": 1.5,
+                                 "m_ValueArrayDelta": [{"m_Start": 0.0, "m_Stop": 0.0} for _ in range(curves + discrete)],
+                                 "m_Clip": {"data": {"m_StreamedClip": {"curveCount": curves, "discreteCurveCount": discrete,
+                                                                         "data": words}}}}}
+
+    def test_each_coin_holds_its_own_frames(self):
+        from limbus_skins import slots
+        coins = [(0.0, 0.5), (0.5, 1.0), (1.0, 1.5)]
+        self.assertEqual(slots.plan(coins, [1, 1, 1]), [0.0, 0.5, 1.0])
+        t = slots.plan(coins, [2, 1, 1], [1, 3, 1, 1])
+        self.assertEqual([round(x, 3) for x in t], [0.0, 0.125, 0.5, 1.0])     # the second pose held three times as long
+        with self.assertRaises(slots.SlotError):
+            slots.plan(coins, [1, 1, 1], [1, 1])
+        t = slots.plan([(0.0, 0.0), (0.0, 0.5)], [1, 1])
+        self.assertGreater(t[1], t[0])                                        # never two on one instant
+
+    def test_a_slower_coin_keeps_its_camera_at_its_own_pace(self):
+        from limbus_skins import slots
+        g = slots.slower(4.0, 0.5)
+        self.assertEqual((g(0.0), g(0.25), g(0.5)), (0.0, 1.0, 2.0))
+        self.assertAlmostEqual(g(0.9167), 2.4167)
+
+    def test_retime_rewrites_the_body_track_alone(self):
+        from types import SimpleNamespace
+        from limbus_skins import slots
+        f = slots._w
+
+        def sprite(name):
+            return SimpleNamespace(type=SimpleNamespace(name="Sprite"), read=lambda: SimpleNamespace(m_Name=name))
+        objs = {1: sprite("skill3_1"), 2: sprite("skill3_2"), 3: sprite("skill3_2_e1")}
+        words = [slots.NEG, 3, 0, 7, 7, 7, f(1.5), 1, 0, 0, 0, f(0.0), 2, 0, 0, 0, f(2.0),
+                 f(0.333), 2, 0, 8, 8, 8, f(2.5), 1, 0, 0, 0, f(1.0),
+                 f(0.9), 1, 2, 0, 0, 0, f(2.0),
+                 slots.INF, 0]
+        t = self._clip(words, [1, 2, 3])
+        made = []
+        ids = slots.retime(objs, t, [(0.0, 0.5), (0.5, 1.0), (1.0, 1.5)], [1, 1, 1], None,
+                           lambda k, tpl: made.append((k, tpl)) or 100 + k)
+        self.assertEqual(ids, [101, 102, 103])
+        self.assertEqual(made, [(1, 1), (2, 1), (3, 1)])                     # copies of the frame it opened on
+        self.assertEqual([p["m_PathID"] for p in t["m_ClipBindingConstant"]["pptrCurveMapping"]], [101, 102, 103, 3])
+        rows = slots._rows(t["m_MuscleClip"]["m_Clip"]["data"]["m_StreamedClip"]["data"])
+        body = [(round(slots._f(tw), 3) if tw != slots.NEG else None, slots._f(ws[3]))
+                for tw, ks in rows for c, ws in ks if c == 1]
+        self.assertEqual(body, [(None, 0.0), (0.5, 1.0), (1.0, 2.0)])
+        slide = [(tw, ws) for tw, ks in rows for c, ws in ks if c == 0]
+        self.assertEqual(slide, [(slots.NEG, [7, 7, 7, f(1.5)]), (f(0.333), [8, 8, 8, f(2.5)])])
+        effect = [slots._f(ws[3]) for tw, ks in rows for c, ws in ks if c == 2]
+        self.assertEqual(effect, [3.0, 3.0])                                  # after the three new frames
+        self.assertEqual(rows[-1], (slots.INF, []))
+        delta = t["m_MuscleClip"]["m_ValueArrayDelta"]
+        self.assertEqual((delta[1], delta[2]), ({"m_Start": 0.0, "m_Stop": 2.0}, {"m_Start": 3.0, "m_Stop": 3.0}))
+        self.assertEqual(t["m_MuscleClipSize"], 100 + 4 * (len(t["m_MuscleClip"]["m_Clip"]["data"]["m_StreamedClip"]["data"]) - len(words)))
+
+    def test_a_slot_says_what_it_copies_and_how(self):
+        from limbus_skins import slots
+        self.assertEqual(slots._spec("S4", "S3"), ("S3", 1.0, None, None))
+        self.assertEqual(slots._spec("S3", {"frames": [1, 1, 1]}), (None, 1.0, [1, 1, 1], None))
+        for bad in ({"like": "S3", "stretch": 9}, {"stretch": 2, "frames": [1]}, {"frames": [0]},
+                    {"like": "S3", "holds": [1]}, {}, 3):
+            with self.assertRaises(slots.SlotError, msg=bad):
+                slots._spec("S5", bad)
+
+    def test_rolands_pages_each_play_their_own_poses(self):
+        from limbus_skins import build
+        s = build.catalog()["roland-ruina"]
+        lor, moves = s["lor"], s["moves"]
+        self.assertIs(lor.get("motion"), False)
+        self.assertIs(lor.get("effects"), False)
+        played = {m["motion"]: n for n, m in moves.items() if n.isdigit()}
+        self.assertEqual(sorted(played), ["S1", "S2", "S3", "S4", "S5"])       # five pages, five motions
+        for motion, n in played.items():
+            spec = lor["slots"][motion]
+            self.assertEqual(sum(spec["frames"]), len(lor["map"][motion]), motion)
+            self.assertEqual(len(spec["frames"]), len(moves[n]["coins"]), motion)   # a run of poses a coin
+        self.assertEqual(len(lor["slots"]["S5"]["holds"]), len(lor["map"]["S5"]))
+        self.assertEqual([moves[n]["lor_dice"] for n in "12345"], [702009, 702007, 702002, 702008, 702010])
+        self.assertEqual(lor["map"]["S5"][-1], "Durandal_S14")                  # Furioso ends on Durandal, as Ruina's
+
+    def test_a_held_pose_is_one_drawing_wherever_it_is_used(self):
+        from PIL import Image
+        from limbus_skins import lor
+        img = Image.new("RGBA", (20, 40), (255, 0, 0, 255))
+        spec = {"bundle": "x", "prefab": "p", "motion": False, "_poses": {"Default": (img, (0.5, 0.0)), "A": (img, (0.5, 0.0))},
+                "map": {"idle": ["Default"], "S1": ["A"], "S2": ["A", "A"]}}
+        one = lor.source_table(spec, shared=True)
+        self.assertIs(one["S1"][0], one["S2"][0])
+        self.assertIs(one["S2"][0], one["S2"][1])
+        apart = lor.source_table(spec)
+        self.assertIsNot(apart["S1"][0], apart["S2"][0])

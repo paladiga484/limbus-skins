@@ -122,11 +122,11 @@ def _area(src, kinds):
     return total
 
 
-def extend(env, target, src, foreign=frozenset()):
+def extend(env, target, src, foreign=frozenset(), extra=()):
     """Give body `target`'s own clips every frame of `src` (repaint's source table: {kind:
     [frames]}, "idle_time"). Returns (bundle bytes, notes, ids of the atlas pages added), or
     (None, notes, []) when no clip needed more. foreign: ids another body in the bundle loads
-    (never edited)."""
+    (never edited). extra: clips of its own its animator doesn't list (slots.add's)."""
     from .share import _clone, _preload
     assets = bundle_assets(env)
     if target not in assets:
@@ -149,7 +149,7 @@ def extend(env, target, src, foreign=frozenset()):
         rd = next((v for k, v in atlases[ref]["m_RenderDataMap"] if (tuple(k[0].values()), k[1]) == key), None)
         return rd["texture"]["m_PathID"] if rd else 0
 
-    for cid in sorted(main_clips(env, root) or ()):
+    for cid in sorted(set(main_clips(env, root) or ()) | set(extra)):
         clip = objs.get(cid)
         if clip is None or cid in foreign:
             continue

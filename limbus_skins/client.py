@@ -405,9 +405,13 @@ def backgrounds(data_dir, live):
 
 
 def fight_pages(data_dir, live):
-    """[(skill id, frame count, stem, {file name: path})] for the burning Ruina pages of the fights in live."""
+    """[(skill id, frame count, stem, {file name: path})] for the burning Ruina pages of the fights in
+    live, and of the identities in live whose skills burn as theirs (the shared build's "pages")."""
     out = []
-    for folder, m in _fights(data_dir, live):
+    helpers_ = os.path.join(data_dir, "built", "helpers")
+    own = [(helpers_, {"pages": [p for p in (_manifest(data_dir, "helpers").get("pages") or [])
+                                 if isinstance(p, dict) and p.get("skin") in live]})]
+    for folder, m in list(_fights(data_dir, live)) + own:
         for p in m.get("pages") if isinstance(m.get("pages"), list) else []:
             sid, n, stem = (p.get("skill"), p.get("frames"), p.get("stem")) if isinstance(p, dict) else (None,) * 3
             if not (isinstance(sid, int) and 0 < sid < 10 ** 9 and isinstance(n, int) and 1 <= n <= 40

@@ -961,6 +961,21 @@ def repaint(target, locate, source=None, clips=None, mapping=None, head=None, mi
     if raw is not None:
         tenv = UnityPy.load(raw)
     notes += shared
+    slot_clips = []
+    if lor is not None and lor.get("slots"):             # attack slots of its own, before its frames are planned
+        from . import slots
+        for want, spec in lor["slots"].items():          # a drawing a frame, in order
+            drawn = (lor.get("map") or {}).get(want)
+            counts = spec.get("frames") if isinstance(spec, dict) else None
+            if counts and drawn is not None and want not in set(lor.get("smear", ())) \
+                    and isinstance(counts, list) and sum(counts) != len(drawn):
+                raise RepaintError(f"slots: {want} has {sum(counts)} frames for {len(drawn)} poses")
+        try:
+            slot_clips, more = slots.add(tenv, target, lor["slots"], share.foreign(tenv, target))
+        except slots.SlotError as e:
+            raise RepaintError(str(e))
+        notes += more
+        tenv = UnityPy.load(tenv.file.save(packer="none"))
     tobjs, troots = prefab_objects(tenv, target, forms=True)
     tobjs -= share.foreign(tenv, target)
     tclips = clip_frames(tenv, tobjs)
@@ -978,12 +993,12 @@ def repaint(target, locate, source=None, clips=None, mapping=None, head=None, mi
     if lor is not None:
         from . import lor as lormod
         try:
-            src = lormod.source_table(lor, height=stands)
+            src = lormod.source_table(lor, height=stands, shared=not aura)
         except lormod.LorError as e:
             raise RepaintError(str(e))
         # every frame the character is drawn in, not just as many as the donor body has
         from . import frames
-        raw, more, added_pages = frames.extend(tenv, target, src, share.foreign(tenv, target))
+        raw, more, added_pages = frames.extend(tenv, target, src, share.foreign(tenv, target), slot_clips)
         notes += more
         if raw is not None:
             tenv = UnityPy.load(raw)

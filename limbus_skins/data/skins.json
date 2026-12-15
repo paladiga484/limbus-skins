@@ -4034,147 +4034,194 @@
       "Damaged"
      ],
      "S1": [
-      "Revolver_S1",
-      "Revolver_S2",
-      "Gauntlet_S5",
-      "ShortSword_S7",
-      "Mace_S9",
-      "Hit"
+      "GreatSword_S10"
      ],
      "S2": [
-      "LongSword_S3",
-      "LongSword_S4",
-      "Gauntlet_S6",
-      "Axe_S8",
-      "ShotGun_S11",
-      "Penetrate"
+      "Durandal_S12",
+      "Durandal_S13"
      ],
      "S3": [
+      "Slash",
+      "DualWield_S15",
+      "Slash"
+     ],
+     "S4": [
       "Revolver_S1",
       "Revolver_S2",
+      "ShotGun_S11"
+     ],
+     "S5": [
+      "Revolver_S1",
+      "Revolver_S2",
+      "Penetrate",
+      "Hit",
       "LongSword_S3",
       "LongSword_S4",
+      "LongSword_S3",
       "Gauntlet_S5",
       "Gauntlet_S6",
       "ShortSword_S7",
       "Axe_S8",
       "Mace_S9",
       "GreatSword_S10",
+      "Slash",
       "ShotGun_S11",
       "Durandal_S12",
       "Durandal_S13",
-      "Durandal_S14",
-      "DualWield_S15"
+      "Durandal_S14"
      ]
     },
-    "smear": [
-     "move",
-     "S1",
-     "S2",
-     "S3"
-    ],
+    "motion": false,
+    "effects": false,
+    "slots": {
+     "S1": {
+      "frames": [
+       1
+      ]
+     },
+     "S2": {
+      "frames": [
+       1,
+       1
+      ]
+     },
+     "S3": {
+      "frames": [
+       1,
+       1,
+       1
+      ]
+     },
+     "S4": {
+      "like": "S3",
+      "frames": [
+       1,
+       1,
+       1
+      ]
+     },
+     "S5": {
+      "like": "S3",
+      "stretch": 4,
+      "frames": [
+       7,
+       6,
+       5
+      ],
+      "holds": [
+       0.5,
+       0.5,
+       0.3,
+       0.7,
+       0.2,
+       0.3,
+       0.4,
+       0.2,
+       0.2,
+       0.5,
+       0.5,
+       0.5,
+       1.0,
+       0.51,
+       0.3,
+       0.5,
+       0.51,
+       1.0
+      ]
+     }
+    },
     "idle_time": 2.4,
-    "stands": 5.0,
-    "chain": [
-     "S1",
-     "S2",
-     "S3"
-    ]
+    "stands": 5.0
    },
    "moves": {
     "1": {
-     "lor_dice": 702003,
-     "attributeType": "INDIGO",
-     "coins": [
-      0
-     ],
-     "onHit": [
-      {
-       "buffKeyword": "Charge",
-       "stack": 2,
-       "activeRound": 0,
-       "coins": [
-        1
-       ]
-      }
-     ]
-    },
-    "2": {
-     "lor_dice": 702001,
-     "attributeType": "INDIGO",
+     "lor_dice": 702009,
+     "attributeType": "CRIMSON",
+     "motion": "S2",
      "coins": [
       0,
       0
      ],
-     "onHit": [
-      {
-       "buffKeyword": "Charge",
-       "stack": 3,
-       "activeRound": 0,
-       "coins": [
-        1,
-        2
-       ]
-      }
-     ]
+     "dealt": 3
+    },
+    "2": {
+     "lor_dice": 702007,
+     "attributeType": "SCARLET",
+     "motion": "S3",
+     "coins": [
+      0,
+      0,
+      0
+     ],
+     "dealt": 1
     },
     "3": {
      "lor_dice": 702002,
-     "attributeType": "VIOLET",
+     "attributeType": "CRIMSON",
+     "motion": "S1",
+     "coins": [
+      0
+     ],
+     "dealt": 1
+    },
+    "4": {
+     "copy": "2",
+     "lor_dice": 702008,
+     "attributeType": "AZURE",
+     "motion": "S4",
      "coins": [
       0,
       0,
       0
      ],
-     "onUse": [
-      {
-       "buffKeyword": "AttackDmgUp",
-       "stack": 2,
-       "activeRound": 0
-      }
+     "dealt": 1
+    },
+    "5": {
+     "copy": "3",
+     "lor_dice": 702010,
+     "attributeType": "CRIMSON",
+     "motion": "S5",
+     "coins": [
+      0,
+      0,
+      0
      ],
-     "onHit": [
-      {
-       "buffKeyword": "Vibration",
-       "stack": 5,
-       "activeRound": 0,
-       "coins": [
-        1,
-        2,
-        3
-       ],
-       "turn": 3
-      }
-     ]
+     "dealt": 1
     },
     "defense": {
      "lor_dice": 702002,
      "attributeType": "INDIGO",
      "coins": [
       0
-     ],
-     "onUse": [
-      {
-       "buffKeyword": "Protection",
-       "stack": 2,
-       "activeRound": 0
-      }
      ]
     }
    },
    "texts": {
     "1": {
-     "lor_card": 702003
+     "lor_card": 702009
     },
     "2": {
-     "lor_card": 702001
+     "lor_card": 702007
     },
     "3": {
      "lor_card": 702002
     },
+    "4": {
+     "lor_card": 702008
+    },
+    "5": {
+     "lor_card": 702010
+    },
     "defense": {
      "lor_card": 702002
     }
+   },
+   "pages": {
+    "1": "Roland9",
+    "2": "Roland7",
+    "3": "Roland2",
+    "4": "Roland8",
+    "5": "Roland10"
    },
    "pfp": "roland-plush",
    "voices": "roland-black-silence-elite-redux",

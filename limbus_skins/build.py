@@ -18,7 +18,7 @@ from . import art, audit, bundle, cards, covers, game, helpers, lor, lortext, ow
 FORMS = ".forms"  # built/<skin>.forms: another body a skin turns into, swapped in apart from it
 CARD = ".card"    # built/<skin>.card: the identity's card pictures, when they aren't in its body's file
 COVER = ".cover"  # built/<ally>.cover: an identity of our own's own card pictures (covers.py), not swapped in
-FORMAT = 87      # bump when built skins change shape: older builds are rebuilt on apply
+FORMAT = 88      # bump when built skins change shape: older builds are rebuilt on apply
 
 
 def _no_repeats(pairs):
@@ -727,19 +727,45 @@ def skill_sounds(s, out):
     return lines
 
 
-def page_frames(s, out):
-    """A fight's enemies' Ruina pages (the kits' "pages": data/art/pages/<art>.png), each written
-    into out/story/ as the frames of its burning - or the line it says ("says": a speech bubble). Returns the manifest's [{"skill", "frames", "stem"}]."""
-    from PIL import Image
-    from . import pages
-    lines = []
-    for sid, (art, sin) in sorted((s.get("_pages") or {}).items()):
+def page_art(arts, data_dir=None):
+    """{art: where its picture is} for the Ruina pages named: the wheel's own (data/art/pages), else
+    the player's (<data dir>/art/pages), taken from their own Library of Ruina's page artwork the
+    first time (lor.card_art) and kept there - never shipped. A page found nowhere isn't listed."""
+    out, missing = {}, []
+    for art in arts:
         if not re.fullmatch(r"[A-Za-z0-9_]{1,60}", art):
             raise ValueError(f"page {art} isn't a page's name")
         src = resources.files("limbus_skins").joinpath(f"data/art/pages/{art}.png")
-        if not src.is_file():
+        mine = os.path.join(data_dir, "art", "pages", f"{art}.png") if data_dir else None
+        if src.is_file():
+            out[art] = src
+        elif mine and os.path.isfile(mine):
+            out[art] = mine
+        elif mine:
+            missing.append(art)
+    if missing:
+        from . import lor
+        for art, img in lor.card_art(missing).items():
+            mine = os.path.join(data_dir, "art", "pages", f"{art}.png")
+            os.makedirs(os.path.dirname(mine), exist_ok=True)
+            img.save(mine + ".part", "PNG")
+            os.replace(mine + ".part", mine)
+            out[art] = mine
+    return out
+
+
+def page_frames(s, out, data_dir=None):
+    """Ruina pages (a fight's kits' "pages", an identity's own: page_art), each written into
+    out/story/ as the frames of its burning - or the line it says ("says": a speech bubble). Returns the manifest's [{"skill", "frames", "stem"}]."""
+    from PIL import Image
+    from . import pages
+    lines = []
+    found = page_art(sorted({art for art, _ in (s.get("_pages") or {}).values()}), data_dir)
+    for sid, (art, sin) in sorted((s.get("_pages") or {}).items()):
+        src = found.get(art)
+        if src is None:
             continue                                # not in this copy: that skill shows none
-        with src.open("rb") as f, Image.open(f) as img:
+        with (open(src, "rb") if isinstance(src, str) else src.open("rb")) as f, Image.open(f) as img:
             frames = pages.burn(pages.face(img, sin))
         os.makedirs(os.path.join(out, "story"), exist_ok=True)
         for k, fr in enumerate(frames):
@@ -1045,7 +1071,8 @@ def own_body(s, skins, game_dir, cache, data_dir, built_root, log=print):
     def one(lor_spec, word):
         name = ownbody.appearance_name(s["identity"], word)
         lor_spec = dict(lor_spec, sins={**sins, **(lor_spec.get("sins") or {})})   # its hits glow its skills' sins
-        raw, notes = repaint.repaint(donor, locate, lor=lor_spec, aura=src.get("aura"))
+        raw, notes = repaint.repaint(donor, locate, lor=lor_spec, aura=src.get("aura"),
+                                     effects=bool(lor_spec.get("effects", True)))
         findings = audit.body(locate(donor), raw, donor)
         if findings:
             raise repaint.RepaintError("audit: " + "; ".join(findings))
@@ -1156,6 +1183,7 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
         pers, skills, units = game.boss_data(cache)
         clones, folders, ruina = {}, {}, None
         shifts = []                                 # boss forms that become the boss's other body mid-fight
+        id_pages = {}                               # an identity's skills burning as their Ruina page: {skill: (skin, art, sin)}
         skill_maps, new_skills = {}, {}             # identities with skills of their own: {old: new}; {new: old}
         known_passives = []
 
@@ -1421,6 +1449,11 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                 passives[s["identity"]] = mine_passives
             if mine_stats:
                 stats[s["identity"]] = mine_stats
+            mine_ids_ = [a["skillId"] for a in helpers.lit(ident.get("attributeList"))]
+            for n_, art_ in sorted((s.get("pages") or {}).items()):   # its Ruina pages, burning as it uses them
+                if str(n_).isdigit() and 1 <= int(n_) <= len(mine_ids_):
+                    sin_ = (s.get("moves") or {}).get(str(n_), {}).get("attributeType") or s.get("_sin") or "CRIMSON"
+                    id_pages[mine_ids_[int(n_) - 1]] = (s["key"], art_, sin_)
             boss_notes[s["key"]] = "; ".join(said)
             boss_ok.append(s["key"])
         fight_skills = set()                        # a fight's enemies' own skills (never an identity's to refuse)
@@ -1531,6 +1564,10 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
             shutil.rmtree(out, ignore_errors=True)      # only now: a build that fails keeps the last good one
             os.makedirs(out)
             rel = _write(out, cache, static_path, raw)
+            id_pages = {i_: v_ for i_, v_ in id_pages.items() if v_[0] not in bad}
+            burning_ = page_frames({"_pages": {i_: (a_, s_) for i_, (_, a_, s_) in id_pages.items()}}, out, data_dir)
+            for l_ in burning_:
+                l_["skin"] = id_pages[l_["skill"]][0]
             with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as f:
                 json.dump({"format": FORMAT, "kind": "helpers",
                            # refused: not rebuilt at every launch just to be refused again
@@ -1551,6 +1588,7 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                                                **({"unlock": s["unlock"]} if s.get("unlock") else {}))
                                           for s in want_ids if s["key"] not in bad],
                            "deaths": {k: v for k, v in sorted(deaths.items()) if k not in bad},
+                           "pages": burning_,
                            # the broken pass: how many identities and own skills it made overwhelming
                            "broken": list(helpers.broken_count) if broken_ else None,
                            "buffs": buffs_key(broken_)}, f, indent=1)
@@ -1726,7 +1764,7 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
             heard = skill_sounds(s, out)
             if heard:
                 notes.append(f"sounds: {len(heard)} skills with their own sound")
-            burning = page_frames(s, out)
+            burning = page_frames(s, out, data_dir)
             if burning:
                 notes.append(f"pages: {len(burning)} skills show their Ruina page, burning")
             with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as f:

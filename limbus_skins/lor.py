@@ -181,6 +181,20 @@ def _shipped_dir(prefab):
     return resources.files("limbus_skins").joinpath("data", "lor", prefab)
 
 
+def card_art(names):
+    """{name: PIL image} of Library of Ruina's combat page artwork (card_art.pres, its CardInfo's
+    <Artwork>) for the names it has, read from the player's own install. {} without Ruina."""
+    try:
+        path = bundle_path("card_art.pres")
+    except LorError:
+        return {}
+    want, out = set(names), {}
+    for o in unitypy().load(path).objects:
+        if o.type.name == "Sprite" and o.peek_name() in want and o.peek_name() not in out:
+            out[o.peek_name()] = o.read().image.convert("RGBA")
+    return out
+
+
 def mod_poses_dir(folder):
     """A cache mod's own poses ("bundle": "mod", "prefab": its folder): <mods>/<folder>/poses, as
     limbus-ps's tools/carra2poses.py pulls them out of a mod made for an older build. The
@@ -246,7 +260,7 @@ def stands(spec, height=2.6):
     return float(spec.get("stands") or height) * float(spec.get("scale", 1.0))
 
 
-def source_table(spec, height=2.6):
+def source_table(spec, height=2.6, shared=False):
     """repaint()'s source table from a skins.json "lor" entry: {"bundle", "prefab", "map":
     {kind: [motion, ...]}, "smear": [kind, ...], "sources": {name: {"bundle", "prefab"}},
     "head": {...} (see poses), "idle_time": seconds per idle cycle, "stands": units tall,
@@ -256,7 +270,8 @@ def source_table(spec, height=2.6):
     A motion written "name:Motion" comes from that extra source (e.g. the character's E.G.O.
     form for one skill). Each source's pixels per unit make its standing pose stands() units
     tall from the feet up, so every form stands as tall as the identity it replaces unless
-    the entry says how tall."""
+    the entry says how tall. shared: a pose held as it is (no motion, no smear) is one drawing
+    wherever it's used, packed once - not with an aura drawn into some kinds' frames only."""
     height = stands(spec, height)
     sources = {"": (spec["bundle"], spec["prefab"])}
     sources.update({n: (v["bundle"], v["prefab"]) for n, v in spec.get("sources", {}).items()})
@@ -292,7 +307,7 @@ def source_table(spec, height=2.6):
         return got[motion], ppu
 
     smear = set(spec.get("smear", ()))
-    table = {}
+    table, made = {}, {}
     for kind, motions in spec["map"].items():
         frames = []
         if spec.get("motion", True):                       # Limbus's kind of motion from the still poses
@@ -312,7 +327,12 @@ def source_table(spec, height=2.6):
             if kind in smear:                              # the run-up and swing get a smear first
                 s_img, s_pv = afterimage(img, pv, max(8, img.width // 14))
                 frames.append(Frame(f"{m}_smear", s_img, s_pv, ppu))
-            frames.append(Frame(m, img, pv, ppu))
+            if not shared or kind in smear:
+                frames.append(Frame(m, img, pv, ppu))
+                continue
+            if m not in made:
+                made[m] = Frame(m, img, pv, ppu)
+            frames.append(made[m])
         table[kind] = frames
     table["idle_time"] = float(spec.get("idle_time", 1.6))
     return table
