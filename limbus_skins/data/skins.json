@@ -2917,7 +2917,13 @@
    "dupe_of": "kali",
    "game_title": "The Red Mist",
    "own_body": true,
-   "own_skills": true
+   "own_skills": true,
+   "pfp": "pfp-gebura",
+   "pfp_box": [
+    118,
+    20,
+    220
+   ]
   },
   "dulcinea-id": {
    "identity": 10999,
@@ -3085,7 +3091,8 @@
    "dupe_of": "binah",
    "game_title": "Floor of\nPhilosophy",
    "own_body": true,
-   "own_skills": true
+   "own_skills": true,
+   "pfp": "pfp-binah"
   },
   "ayin-id": {
    "identity": 11293,
@@ -3145,7 +3152,8 @@
      "S3"
     ]
    },
-   "credit": "Kether Final Realization - Ayin (Steam Workshop 2884559316)"
+   "credit": "Kether Final Realization - Ayin (Steam Workshop 2884559316)",
+   "pfp": "pfp-ayin"
   },
   "malkuth-id": {
    "identity": 10393,
@@ -3277,7 +3285,8 @@
     "defense": {
      "lor_card": 9901103
     }
-   }
+   },
+   "pfp": "pfp-malkuth"
   },
   "yesod-id": {
    "identity": 10592,
@@ -3396,7 +3405,8 @@
     "defense": {
      "lor_card": 9902202
     }
-   }
+   },
+   "pfp": "pfp-yesod"
   },
   "hod-id": {
    "identity": 11093,
@@ -3521,7 +3531,8 @@
     "defense": {
      "lor_card": 9903101
     }
-   }
+   },
+   "pfp": "pfp-hod"
   },
   "netzach-id": {
    "identity": 10693,
@@ -3742,7 +3753,13 @@
     "defense": {
      "lor_card": 9905102
     }
-   }
+   },
+   "pfp": "pfp-tiphereth",
+   "pfp_box": [
+    80,
+    60,
+    330
+   ]
   },
   "chesed-id": {
    "identity": 10293,
@@ -3849,7 +3866,8 @@
     "defense": {
      "lor_card": 9907112
     }
-   }
+   },
+   "pfp": "pfp-chesed"
   },
   "hokma-id": {
    "identity": 11193,
@@ -3960,7 +3978,13 @@
     "defense": {
      "lor_card": 9909121
     }
-   }
+   },
+   "pfp": "pfp-hokma",
+   "pfp_box": [
+    90,
+    50,
+    230
+   ]
   },
   "apocalypse-bird-id": {
    "identity": 10793,
@@ -4531,7 +4555,8 @@
      "lor_card": 609003
     }
    },
-   "standing": "iori.png"
+   "standing": "iori.png",
+   "pfp": "pfp-iori"
   },
   "vermilion-cross-ruina": {
    "identity": 10730,
@@ -4925,7 +4950,8 @@
     "hp": 50,
     "word": "Ego"
    },
-   "standing": "xiao.png"
+   "standing": "xiao.png",
+   "pfp": "pfp-xiao"
   },
   "philip-ruina": {
    "identity": 11030,
@@ -5165,7 +5191,13 @@
     "hp": 50,
     "word": "Ego"
    },
-   "standing": "philip.png"
+   "standing": "philip.png",
+   "pfp": "pfp-philip",
+   "pfp_box": [
+    110,
+    5,
+    200
+   ]
   },
   "yuna-ruina": {
    "identity": 10230,
@@ -7659,7 +7691,8 @@
     "chain": [
      "S3"
     ]
-   }
+   },
+   "pfp": "pfp-abram"
   },
   "ayin-x": {
    "identity": 10531,
@@ -7775,7 +7808,13 @@
     "chain": [
      "S3"
     ]
-   }
+   },
+   "pfp": "pfp-adam",
+   "pfp_box": [
+    150,
+    0,
+    360
+   ]
   },
   "ayin-realized": {
    "identity": 11033,
@@ -7833,7 +7872,8 @@
     "chain": [
      "S3"
     ]
-   }
+   },
+   "pfp": "pfp-one-sin"
   }
  },
  "kits": {
