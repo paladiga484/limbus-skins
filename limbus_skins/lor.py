@@ -213,17 +213,23 @@ def shipped_poses(bundle, prefab, head):
     """poses()' answer from the copy shipped with limbus-skins, or None when there's none for
     this source (or it was cut with another bundle, prefab or head)."""
     from PIL import Image
-    folder = mod_poses_dir(prefab) if bundle == "mod" else _shipped_dir(prefab)
-    if bundle == "mod" and not folder.joinpath("poses.json").is_file():    # a workshop skin shipped with us (Ayin)
-        folder = _shipped_dir(prefab)
-    twin = _shipped_dir(f"{prefab}@{os.path.basename(bundle).split('.')[0]}")   # a prefab named as another
-    if bundle != "mod" and twin.joinpath("poses.json").is_file():               # one's (Ruina's Unseeing Child)
-        folder = twin
-    try:
-        index = json.loads(folder.joinpath("poses.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
-    if (index.get("bundle"), index.get("prefab"), index.get("head")) != (bundle, prefab, head):
+    folders = [_shipped_dir(prefab)]
+    if bundle == "mod":                                   # the player's own pull first, then one shipped with us (Ayin)
+        folders.insert(0, mod_poses_dir(prefab))
+    else:                                                 # <prefab>@<anything>: the same prefab from another bundle
+        try:                                              # (Ruina's Unseeing Child) or cut another way (Kali's full head)
+            folders += sorted((d for d in resources.files("limbus_skins").joinpath("data", "lor").iterdir()
+                               if d.name.startswith(prefab + "@")), key=lambda d: d.name)
+        except OSError:
+            pass
+    for folder in folders:
+        try:
+            index = json.loads(folder.joinpath("poses.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if (index.get("bundle"), index.get("prefab"), index.get("head")) == (bundle, prefab, head):
+            break
+    else:
         return None
     out = {}
     for motion, p in index["poses"].items():

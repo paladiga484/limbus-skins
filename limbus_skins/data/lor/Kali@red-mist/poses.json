@@ -1,0 +1,91 @@
+{
+ "bundle": "char/char_490.pres",
+ "head": null,
+ "poses": {
+  "A5": {
+   "file": "A5.png",
+   "pivot": [
+    0.593353,
+    0.377009
+   ]
+  },
+  "Damaged": {
+   "file": "Damaged.png",
+   "pivot": [
+    0.659574,
+    0.297619
+   ]
+  },
+  "Default": {
+   "file": "Default.png",
+   "pivot": [
+    0.831699,
+    0.288618
+   ]
+  },
+  "Evade": {
+   "file": "Evade.png",
+   "pivot": [
+    0.717842,
+    0.082902
+   ]
+  },
+  "Guard": {
+   "file": "Guard.png",
+   "pivot": [
+    0.483871,
+    0.167449
+   ]
+  },
+  "Hit": {
+   "file": "Hit.png",
+   "pivot": [
+    0.360144,
+    -0.007924
+   ]
+  },
+  "Hit2": {
+   "file": "Hit2.png",
+   "pivot": [
+    0.593353,
+    0.377009
+   ]
+  },
+  "Move": {
+   "file": "Move.png",
+   "pivot": [
+    0.349831,
+    0.184502
+   ]
+  },
+  "Penetrate": {
+   "file": "Penetrate.png",
+   "pivot": [
+    0.958794,
+    -0.010571
+   ]
+  },
+  "Slash": {
+   "file": "Slash.png",
+   "pivot": [
+    0.526265,
+    0.261286
+   ]
+  },
+  "Slash2": {
+   "file": "Slash2.png",
+   "pivot": [
+    0.876941,
+    -0.013514
+   ]
+  },
+  "Standing": {
+   "file": "Standing.png",
+   "pivot": [
+    0.831699,
+    0.288618
+   ]
+  }
+ },
+ "prefab": "Kali"
+}

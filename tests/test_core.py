@@ -3720,6 +3720,31 @@ class Shipped(unittest.TestCase):
             self.assertEqual(set(table) - {"idle_time"}, set(spec["map"]), key)
             self.assertTrue(all(table[k] for k in spec["map"]), key)
 
+    def test_every_fights_own_ruina_body_ships(self):
+        """A body of its own (on a donor) has no game body to keep, so its poses must ship."""
+        from limbus_skins import lor
+        seen = set()
+        for key, s in self.skins.items():
+            for app, body in (s.get("bodies") or {}).items():
+                spec = body.get("lor") or {}
+                if not body.get("donor") or not spec or spec["bundle"] == "mod" or spec["bundle"].startswith("lobotomy/"):
+                    continue
+                seen.add(key)
+                got = lor.shipped_poses(spec["bundle"], spec["prefab"], spec.get("head"))
+                self.assertIsNotNone(got, f"{key} {app}: {spec['prefab']} from {spec['bundle']}")
+                wanted = {m.rpartition(":")[2] for ms in spec["map"].values() for m in ms if ":" not in m}
+                self.assertLessEqual(wanted, set(got), f"{key} {app}")
+        self.assertIn("red-mist", seen)
+
+    def test_one_prefab_shipped_two_ways(self):
+        from limbus_skins import lor
+        small = lor.shipped_poses("char/char_490.pres", "Kali", self.skins["kali"]["lor"]["head"])
+        full = lor.shipped_poses("char/char_490.pres", "Kali", None)
+        self.assertIsNotNone(small)
+        self.assertIsNotNone(full)
+        self.assertNotEqual(small["Default"][0].size, full["Default"][0].size)
+        self.assertIsNone(lor.shipped_poses("char/char_490.pres", "Kali", {"parts": [], "neck": "x", "scale": 0.5}))
+
     def test_every_outside_input_ships(self):
         from limbus_skins import art, cards, lor
         with tempfile.TemporaryDirectory() as nobody:            # a player with no art of their own
