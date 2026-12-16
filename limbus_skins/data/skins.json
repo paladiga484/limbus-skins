@@ -7739,7 +7739,7 @@
    "roster": true,
    "tested": false,
    "name": "Abram",
-   "game_title": "The Dreaming Current",
+   "game_title": "Abram",
    "title": "Abram (Ayin's phases) - Faust",
    "becomes": "Abram, one of Ayin's phases from the Kether Final Realization workshop mod, as an identity of their own (Faust's slot): the mod's body, 10201's kit",
    "own_body": true,
@@ -7856,7 +7856,7 @@
    "roster": true,
    "tested": false,
    "name": "Adam",
-   "game_title": "WhiteNight",
+   "game_title": "Adam",
    "title": "Adam (Ayin's phases) - Rodion",
    "becomes": "Adam, one of Ayin's phases from the Kether Final Realization workshop mod, as an identity of their own (Rodion's slot): the mod's body, 10901's kit",
    "own_body": true,
@@ -7971,7 +7971,7 @@
     "chain": [
      "S3"
     ],
-    "scale": 1.4
+    "scale": 2.0
    },
    "pfp": "pfp-one-sin"
   }
@@ -11679,7 +11679,7 @@
        ]
       },
       "measure": "figure",
-      "scale": 1.4
+      "scale": 2.0
      },
      "boss": true,
      "sins": {

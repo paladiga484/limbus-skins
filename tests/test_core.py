@@ -1603,6 +1603,17 @@ class BossSkills(unittest.TestCase):
         one = self.h.move_skills(who, skills, {"1": {"coins": [2] * 9, "weight": 1}})[1]["skillData"][0]
         self.assertEqual(one["abilityScriptList"], [])                              # one target: nothing to pick among
 
+    def test_ayins_phases_go_by_their_own_names_and_one_sin_stands_tall(self):
+        # friend, 12-16: "rename "whitenight" id to adam and the dreaming current to abram and scale
+        # up one sin ayin the one with the cross"
+        from limbus_skins.build import catalog
+        c = catalog()
+        self.assertEqual([(c[k]["name"], c[k]["game_title"]) for k in ("ayin-adam", "ayin-abram")], [("Adam", "Adam"), ("Abram", "Abram")])
+        body = c["ayin"]["bodies"]["98824_AyinAppearance"]
+        self.assertEqual((c["ayin-realized"]["lor"]["prefab"], c["ayin-realized"]["name"], body["lor"]["prefab"]), ("ayin-5", "One Sin", "ayin-5"))
+        self.assertEqual((c["ayin-realized"]["lor"]["scale"], body["lor"]["scale"]), (2.0, 2.0))
+        self.assertGreater(c["ayin-realized"]["lor"]["scale"], c["ayin-adam"]["lor"]["scale"])
+
     def test_roland_of_ruinas_furioso_is_riens_special_at_full_weight(self):
         # friend, 12-16: "furioso is a 9 coin skill max attacl weight and is based of off riensang";
         # "the rien sang based id is to be the regular roland of library of ruina not v1"
