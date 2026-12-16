@@ -242,13 +242,36 @@ def _spec(want, spec):
     return spec.get("like"), float(k), counts, spec.get("holds")
 
 
+def chain(by, want, spec):
+    """The motion entry of slot want: {"chain": [motions]} - the timelines of motions the body has
+    ({motiondetail: entry}, those made before it included), one after another, coin by coin: no
+    clip of its own. SlotError for fewer than two, one twice, one it lacks, or a want it has."""
+    seq = spec.get("chain")
+    if set(spec) != {"chain"} or not isinstance(seq, list) or len(seq) < 2 or len(set(seq)) != len(seq) \
+            or not all(isinstance(m, str) and re.fullmatch(r"S\d+", m) and m in MOTIONS for m in seq):
+        raise SlotError(f"{want}: chain is two or more different skill motions")
+    if want not in MOTIONS or not re.fullmatch(r"S\d+", want) or MOTIONS.index(want) in by:
+        raise SlotError(f"{want}: a chain is a skill motion the body doesn't have yet")
+    tls = []
+    for m in seq:
+        src = by.get(MOTIONS.index(m))
+        if src is None or not src.get("timelineAssets"):
+            raise SlotError(f"{want}: the body has no {m} to chain")
+        tls += [dict(r) for r in src["timelineAssets"]]
+    entry = copy.deepcopy(by[MOTIONS.index(seq[0])])
+    entry["_motiondetail"], entry["timelineAssets"] = MOTIONS.index(want), tls
+    return entry
+
+
 def add(env, target, slots, foreign=frozenset()):
     """Give body `target` the motions in slots, in place: {"S4": "S2", ...} each new motion a copy
     of one it has; {"S5": {"like": "S3", "stretch": 4, "frames": [7, 6, 5], "holds": [...]}} a copy
     played that many times slower (each coin's clips and markers k times later up to its animation's
     end - slower() - the animation at 1/k its speed: the hit still lands where the swing does), its body's frames so many
     a coin (retime); {"S3": {"frames": [1, 1, 1]}} a motion it has, its frames so (one held pose a
-    coin). Returns (ids of the new animation clips, notes). SlotError for a copy of a motion it
+    coin); {"S6": {"chain": ["S1", "S2", "S3", "S5"]}} a motion of its own playing those motions'
+    timelines one after another, coin by coin (its coins: theirs added up). Returns (ids of the new
+    animation clips, notes). SlotError for a copy of a motion it
     lacks or over one it has, a name that isn't a skill motion, a motion whose coins play more than
     one clip, or a clip another body loads (foreign)."""
     from .share import _preload
@@ -313,6 +336,12 @@ def add(env, target, slots, foreign=frozenset()):
         return MOTIONS.index(kv[0]) if kv[0] in MOTIONS else -1
 
     for want, spec in sorted(slots.items(), key=order):
+        if isinstance(spec, dict) and "chain" in spec:
+            entry = chain(by, want, spec)
+            app["motionList"].append(entry)
+            by[entry["_motiondetail"]] = entry
+            notes.append(f"{want}: {' then '.join(spec['chain'])} ({len(entry['timelineAssets'])} coins)")
+            continue
         like, k, counts, holds = _spec(want, spec)
         if want not in MOTIONS or not re.fullmatch(r"S\d+", want) or (like is not None and like not in MOTIONS):
             raise SlotError(f"{want}: a slot is a skill motion (S4...), copied from one the body has")

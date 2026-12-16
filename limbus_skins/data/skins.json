@@ -4024,7 +4024,7 @@
    "name": "Roland",
    "game_title": "The Black\nSilence",
    "title": "Roland (Ruina) - The Black Silence",
-   "becomes": "Roland of Library of Ruina as an identity of their own: own body, own skills, their Ruina pages as the kit",
+   "becomes": "Roland of Library of Ruina as an identity of their own: own body, own skills, their Ruina pages as the kit; Furioso nine unbreakable coins on Rien Yi Sang's special, attack weight 9, playing Wheels, Durandal, Crystal Atelier and Furioso's flurry in turn",
    "own_body": true,
    "own_skills": true,
    "lor": {
@@ -4145,6 +4145,14 @@
        0.51,
        1.0
       ]
+     },
+     "S6": {
+      "chain": [
+       "S1",
+       "S2",
+       "S3",
+       "S5"
+      ]
      }
     },
     "idle_time": 2.4,
@@ -4194,15 +4202,23 @@
      "dealt": 1
     },
     "5": {
-     "copy": "3",
+     "copy": 1011505,
      "lor_dice": 702010,
      "attributeType": "CRIMSON",
-     "motion": "S5",
+     "motion": "S6",
      "coins": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
       0,
       0,
       0
      ],
+     "weight": 9,
+     "super": true,
      "dealt": 1
     },
     "defense": {
@@ -4227,7 +4243,8 @@
      "lor_card": 702008
     },
     "5": {
-     "lor_card": 702010
+     "lor_card": 702010,
+     "note": "Unbreakable coins\nStrikes up to 9 targets: the first coin the main target, the rest at random"
     },
     "defense": {
      "lor_card": 702002
@@ -6537,7 +6554,7 @@
    "identity": 10151,
    "base": 10115,
    "folder": 10101,
-   "becomes": "Roland, the Black Silence, as a Yi Sang identity of his own, made over Rien (Index Father) Yi Sang with nothing of Rien's showing: every slot a unit can hold from the first turn (the game's own extra-slot buffs), his deck one of each - Allas, Mook, Wheels, Zelkova, Old Boys and Ranga, each its Library of Ruina page on its own weapon, and Furioso (Slash 20-39, unbreakable, Wrath; nine coins on Rien's special, attack weight 9, coins at random among its targets); Ranga, Mook and Old Boys turn into Crystal Atelier, Atelier Logic and Durandal as his attacks stack; Lust, Gloom and Wrath; the mod's own icon for every skill",
+   "becomes": "Roland, the Black Silence, as a Yi Sang identity of his own, made over Rien (Index Father) Yi Sang with nothing of Rien's showing: every slot a unit can hold from the first turn (the game's own extra-slot buffs), his deck one of each - Allas, Mook, Wheels, Zelkova, Old Boys and Ranga, each its Library of Ruina page on its own weapon, and Furioso (Slash 20-39, unbreakable, Wrath); Ranga, Mook and Old Boys turn into Crystal Atelier, Atelier Logic and Durandal as his attacks stack; Lust, Gloom and Wrath; the mod's own icon for every skill",
    "tested": false,
    "title": "Black Silence Elite Redux - Yi Sang (mod by zhumo and MVsir)",
    "name": "Roland",
@@ -6971,8 +6988,7 @@
       3
      ],
      "super": true,
-     "copy": 1011505,
-     "weight": 9,
+     "copy": "3",
      "dealt": 1,
      "onUse": [
       {
@@ -7030,7 +7046,7 @@
     },
     "10": {
      "lor_card": 702010,
-     "note": "Unbreakable coins\nStrikes up to 9 targets: the first coin the main target, the rest at random"
+     "note": "Unbreakable coins"
     },
     "defense": {
      "name": "Black Silence",

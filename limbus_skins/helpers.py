@@ -666,9 +666,10 @@ def remap_pattern(pattern, ids):
 def extra_skills(skin, own_rec, have, own_ids=None):
     """[(n, the own skill it starts as a copy of, its new id)] for a skin's moves past its own
     record's skills ("4", "5"... after three): skills of its own beyond its base's, numbered
-    <identity><20 + n>. A move's "copy": "<m>" names the skill it copies (default "1"), or a base
-    skill's id (one its record leaves out too, as Rien's special) its own copy of (own_ids: {base
-    id: own id}). ValueError for a gap in the numbers, a copy of nothing, or an id the game has."""
+    <identity><20 + n>. A move's "copy": "<m>" names the skill it copies (default "1"), or a skill's
+    id: a base skill's (one its record leaves out too) its own copy of (own_ids: {base id: own id}),
+    else any skill the game has (have), as Rien Yi Sang's 9-coin special. ValueError for a gap in the
+    numbers, a copy of nothing, or an id the game has."""
     attrs = [a["skillId"] for a in lit(own_rec.get("attributeList"))]
     nums = sorted(int(n) for n in (skin.get("moves") or {}) if str(n).isdigit() and int(n) > len(attrs))
     if nums and nums != list(range(len(attrs) + 1, len(attrs) + 1 + len(nums))):
@@ -679,9 +680,9 @@ def extra_skills(skin, own_rec, have, own_ids=None):
     for n in nums:
         src = (skin["moves"][str(n)] or {}).get("copy", "1")
         if isinstance(src, int) and not isinstance(src, bool):
-            if src not in (own_ids or {}):
-                raise ValueError(f"skill {n}: copy {src} is none of its base's skills")
-            own = own_ids[src]
+            own = (own_ids or {}).get(src, src if src in have else None)
+            if own is None:
+                raise ValueError(f"skill {n}: copy {src} is no skill the game has")
         elif str(src).isdigit() and 1 <= int(src) <= len(attrs):
             own = attrs[int(src) - 1]
         else:
