@@ -2795,6 +2795,17 @@ class NewRecords(unittest.TestCase):
                 others = [x for x, o in fights.items() if x != k and app in (o.get("bodies") or {})]
                 self.assertEqual(others, [], f"{k}: {app}")
 
+    def test_rien_fights_any_team(self):
+        # friend, 12-16: "a custom rien boss with was it worth it playing ... you dont have to bring in ryoshu"
+        from limbus_skins import build
+        s = build.catalog()["rien-boss"]
+        st = s["records"]["battle-exp-dungeon"]["1"]
+        self.assertEqual([u["unitID"] for w in st["waveList"] for u in w["unitList"]], [1380])   # the Mirror Dungeon's Rien
+        self.assertEqual(st["stageScriptList"], ["10950Mirror"])        # 10950's own script reaches for Ryoshu
+        self.assertEqual(st["stageType"], "Abnormality")
+        self.assertNotIn("restrict-participation", s["records"])
+        self.assertEqual((s["music"]["dungeon"], s["music"]["file"]), (1, "twilight-1.ogg"))
+
     def test_an_enemys_pattern_reaches_for_its_own_copies(self):
         # Twilight's birds kept their donors' patterns: a turn reached for skills they no longer had
         from limbus_skins import helpers
@@ -3350,11 +3361,11 @@ class BackgroundsFromAFolder(unittest.TestCase):
 
 class SongsOfTheirOwn(unittest.TestCase):
     """A Purgatorio stage can play its own song (Canto IV: Gone Angels only on the Black Silence's
-    stage); every named song gets a card the client patch shows as the fight opens."""
+    stage); no song gets a card on screen (friend, 12-16: "remove that lil icon")."""
 
-    def test_stage_music_and_cards(self):
+    def test_stage_music_and_no_cards(self):
         import tempfile
-        from limbus_skins import build, client, songs
+        from limbus_skins import build, client
         spec = {"cantos": [{"subchapter": 204, "stages": [
             {"fight": "blue", "node": 20401, "music": {"file": "a.ogg", "title": "A", "by": "x"}},
             {"fight": "blue", "node": 20402}]}]}
@@ -3372,9 +3383,7 @@ class SongsOfTheirOwn(unittest.TestCase):
                     json.dump(m, f)
             got = {(r, n, f) for r, n, f, _, _ in client.fight_music(d, {"blue", "pg"})}
             self.assertEqual(got, {("EnterExpDungeon", 15, "f.ogg"), ("EnterStageBattle", 20401, "a.ogg"), ("EnterStageBattle", 20402, "f.ogg")})
-            self.assertEqual(client.song_names(d, {"blue", "pg"}), {"f.ogg": ("F", ""), "a.ogg": ("A", "x")})
-            p = songs.write(os.path.join(d, "built", "songs", "a.pic"), "A", "x")
-            self.assertTrue(open(p, "rb").read(4) == b"LSR4")
+            self.assertFalse(hasattr(client, "song_names"))
 
 
 class ShippedStories(unittest.TestCase):

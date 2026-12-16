@@ -377,8 +377,8 @@ def stage_nodes(spec, fights):
 
 
 def stage_music(spec, fights):
-    """{node: its own song} for the Purgatorio stages that play one (a stage's "music": {"file",
-    "title", "by"}); the others play their fight's."""
+    """{node: its own song} for the Purgatorio stages that play one (a stage's "music": {"file"});
+    the others play their fight's."""
     out = {}
     for c in spec.get("cantos") or []:
         for st in c.get("stages") or []:

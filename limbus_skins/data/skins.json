@@ -8708,9 +8708,7 @@
     "second": {
      "file": "twilight-2.ogg",
      "at": 182000
-    },
-    "title": "Was it worth it?",
-    "by": "GreenBerry"
+    }
    },
    "enemy_names": {
     "98801": "Big Bird",
@@ -9579,9 +9577,7 @@
     "second": {
      "file": "twilight-2.ogg",
      "at": 182000
-    },
-    "title": "Was it worth it?",
-    "by": "GreenBerry"
+    }
    },
    "enemy_names": {
     "98805": "Nothing There",
@@ -10115,9 +10111,7 @@
     "second": {
      "file": "twilight-2.ogg",
      "at": 182000
-    },
-    "title": "Was it worth it?",
-    "by": "GreenBerry"
+    }
    },
    "battlebg": "map_CreatureMap_WhiteNight.png"
   },
@@ -10647,9 +10641,7 @@
     "second": {
      "file": "twilight-2.ogg",
      "at": 182000
-    },
-    "title": "Was it worth it?",
-    "by": "GreenBerry"
+    }
    },
    "story": [
     {
@@ -11737,9 +11729,7 @@
     "second": {
      "file": "twilight-2.ogg",
      "at": 182000
-    },
-    "title": "Was it worth it?",
-    "by": "GreenBerry"
+    }
    },
    "phases": {
     "98820": [
@@ -12821,9 +12811,7 @@
     "second": {
      "file": "twilight-2.ogg",
      "at": 182000
-    },
-    "title": "Was it worth it?",
-    "by": "GreenBerry"
+    }
    },
    "battlebg": "map_InvitationMap_CryingChild.png",
    "phases": {
@@ -13597,9 +13585,7 @@
     "second": {
      "file": "twilight-2.ogg",
      "at": 182000
-    },
-    "title": "Was it worth it?",
-    "by": "GreenBerry"
+    }
    },
    "battlebg": "map_CreatureMap_Mountain.png",
    "phases": {
@@ -13869,9 +13855,7 @@
     "second": {
      "file": "twilight-2.ogg",
      "at": 182000
-    },
-    "title": "Was it worth it?",
-    "by": "GreenBerry"
+    }
    },
    "battlebg": "map_GEBURAH_Map.png",
    "story": [
@@ -14125,9 +14109,7 @@
     "second": {
      "file": "twilight-2.ogg",
      "at": 182000
-    },
-    "title": "Was it worth it?",
-    "by": "GreenBerry"
+    }
    },
    "battlebg": "map_BINAH_Map.png",
    "story": [
@@ -14550,9 +14532,7 @@
     "second": {
      "file": "twilight-2.ogg",
      "at": 182000
-    },
-    "title": "Was it worth it?",
-    "by": "GreenBerry"
+    }
    },
    "battlebg": "map_KETHER_Map.png",
    "story": [
@@ -14562,6 +14542,70 @@
      "scene": "HD_MEM"
     }
    ]
+  },
+  "rien-boss": {
+   "title": "Rien - the game's Mirror Dungeon Rien, any team (EXP Luxcavation 1, every day, for a while)",
+   "becomes": "EXP Luxcavation 1 becomes Rien on the burnt rooftop: the game's own Rien made for any team (the Mirror Dungeon's, no Ryoshu needed), his second phase as the game plays it, Was it worth it? playing",
+   "tested": false,
+   "records": {
+    "battle-exp-dungeon": {
+     "1": {
+      "waveList": [
+       {
+        "battleMapInfo": {
+         "mapName": "Cp9_HouseSpidersRoooftopAshes",
+         "mapSize": 33.33
+        },
+        "unitList": [
+         {
+          "unitID": 1380,
+          "unitCount": 1,
+          "unitLevel": 85
+         }
+        ],
+        "bgmList": [
+         "Battle_Cp9_Boss_10"
+        ],
+        "enemyPositionID": 178
+       }
+      ],
+      "stageScriptList": [
+       "10950Mirror"
+      ],
+      "participantInfo": {
+       "min": 1,
+       "max": 7
+      },
+      "stageType": "Abnormality",
+      "stageLevel": 60,
+      "recommendedLevel": 60,
+      "isBatonPassOn": "TRUE"
+     }
+    },
+    "exp-dungeon": {
+     "1": {
+      "daysofweek": [
+       "MON",
+       "TUE",
+       "WED",
+       "THU",
+       "FRI",
+       "SAT",
+       "SUN"
+      ]
+     }
+    },
+    "enemy": {}
+   },
+   "music": {
+    "request": "EnterExpDungeon",
+    "dungeon": 1,
+    "file": "twilight-1.ogg",
+    "second": {
+     "file": "twilight-2.ogg",
+     "at": 182000
+    }
+   }
   }
  },
  "rules": {

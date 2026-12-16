@@ -5,6 +5,8 @@ Changes
 - Roland from Library of Ruina and Gebura are twice as strong as the Apocalypse Bird.
 - Ayin's phases: Adam and Abram go by their own names, and every form stands the same height.
 - Twilight is fought in the Black Forest; Ayin is back on the Lobotomy Corporation map.
+- Rien on EXP Luxcavation 1 for now: the game's own Rien for any team, no Ryoshu needed.
+- No song card on screen as a fight starts.
 
 Fixes
 - Library of Ruina backgrounds are no longer zoomed in.
