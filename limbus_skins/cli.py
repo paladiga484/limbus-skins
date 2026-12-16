@@ -776,12 +776,24 @@ def _main(argv, held):
                 return 2
             st["understood"] = True
             _save_state(st)
-        if not st["on"]:
+        if not st["on"] and cmd == "apply":
             raise SystemExit("no skins are on - `limbus-skins list`, then `limbus-skins on <name>`")
         if game_running():
             raise SystemExit("Limbus is running - close it first")
         from . import client
         clients = client.folders_beside(args[0]) if args else []
+        if not st["on"]:                        # run with every skin off: the game as it ships
+            sess.restore()
+            for d in clients:
+                client.configure(d, data, on=False)
+            for lock in held:
+                lock.release()
+            if not args:
+                return 0
+            try:
+                return subprocess.call(args)
+            except OSError as e:
+                raise SystemExit(f"could not start {args[0]}: {e}")
         if cmd == "apply":
             clients = [os.path.abspath(f) for f in given if f]
             bad = [f for f in clients if not os.path.isfile(os.path.join(f, "myosotis.ini"))]

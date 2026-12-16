@@ -519,6 +519,27 @@ class CacheLeftovers(unittest.TestCase):
                 self.assertEqual(cli.main(["restore"]), 0)
                 self.assertFalse(os.path.exists(os.path.join(c, *self.C)))
 
+    def test_run_with_every_skin_off_plays_the_game_as_it_ships(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            c = self.cache(tmp, {self.A: 100})
+            g = os.path.join(tmp, "LimbusCompany_Data")
+            os.makedirs(g)
+            mark = os.path.join(tmp, "played")
+            launcher = os.path.join(tmp, "play.sh")
+            with open(launcher, "w") as f:
+                f.write(f"#!/bin/sh\necho \"$@\" > '{mark}'\nexit 3\n")
+            os.chmod(launcher, 0o755)
+            env = {"XDG_CONFIG_HOME": tmp, "XDG_DATA_HOME": tmp, "APPDATA": tmp, "LOCALAPPDATA": tmp,
+                   "LIMBUS_GAME": g, "LIMBUS_CACHE": c}
+            with mock.patch.dict(os.environ, env), mock.patch.object(mods, "game_running", return_value=False), \
+                    mock.patch("sys.stdout"), mock.patch("sys.stderr"):
+                self.assertEqual(cli.main(["off", "all"]), 0)
+                self.assertEqual(cli.main(["run", "--yes", "--", launcher, "join"]), 3)
+                with open(mark) as f:
+                    self.assertEqual(f.read(), "join\n")
+                with self.assertRaises(SystemExit):
+                    cli.main(["apply", "--client", tmp])
+
 
 class Rebuilds(unittest.TestCase):
     SK = {"ahab": {"identity": 10808, "kind": "repaint", "source": "x"},
