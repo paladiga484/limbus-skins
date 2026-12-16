@@ -376,15 +376,44 @@ def part_cards(data_dir, live):
         if not os.path.isfile(src):
             continue
         dst = os.path.join(data_dir, "built", "partcard", f"{int(spec['part'])}.dxt")
-        if not os.path.isfile(dst) or os.path.getmtime(dst) < os.path.getmtime(src):
+        y = spec.get("card_y", 0.5)
+        y = min(1.0, max(0.0, float(y))) if isinstance(y, (int, float)) and not isinstance(y, bool) else 0.5
+        if not os.path.isfile(dst) or os.path.getmtime(dst) < os.path.getmtime(src) or _dxt_size(dst) != CARD_SIZE:
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             with open(dst, "wb") as f:
-                f.write(dxt1_file(Image.open(src).convert("RGB").resize(CARD_SIZE, Image.LANCZOS)))
+                f.write(dxt1_file(card_picture(Image.open(src).convert("RGB"), y)))
         out[os.path.basename(dst)] = dst
     return out
 
 
-CARD_SIZE = (1024, 576)
+CARD_SIZE = (1000, 300)          # the Part card's box (700x210 in the list): a picture of that shape fills it
+
+
+def card_picture(img, y=0.5):
+    """img cut to CARD_SIZE's shape - the band around y (0 its top, 1 its bottom) of a taller
+    picture, the middle of a wider one - at CARD_SIZE."""
+    from PIL import Image
+    w, h = img.size
+    tw, th = CARD_SIZE
+    if w * th > h * tw:
+        cw = round(h * tw / th)
+        box = ((w - cw) // 2, 0, (w - cw) // 2 + cw, h)
+    else:
+        ch = round(w * th / tw)
+        top = round(min(max(h * y - ch / 2, 0), h - ch))
+        box = (0, top, w, top + ch)
+    return img.crop(box).resize(CARD_SIZE, Image.LANCZOS)
+
+
+def _dxt_size(path):
+    """(width, height) of the picture in a file dxt1_file wrote, else None."""
+    import struct
+    try:
+        with open(path, "rb") as f:
+            head = f.read(12)
+        return struct.unpack("<HH", head[8:12]) if len(head) == 12 and head[:4] == b"LSD1" else None
+    except OSError:
+        return None
 
 
 def backgrounds(data_dir, live):

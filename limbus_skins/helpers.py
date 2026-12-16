@@ -379,7 +379,7 @@ def skill_texts(identity, skills, texts, moves=None):
 
 
 def edit_stats(rec, stats):
-    """Set an identity record's HP ("hp": its base HP, the growth per level kept), Speed
+    """Set an identity record's HP ("hp": its base HP; "growth": its HP per level, else kept), Speed
     ("speed": [min, max] at every uptie), resistances ("resist": {"SLASH"|"PENETRATE"|"HIT":
     multiplier 0.25-2.0}, the others kept) and defense level offset ("def": -20..20), in place
     and in the record's own encoding."""
@@ -391,6 +391,10 @@ def edit_stats(rec, stats):
         if not 1 <= int(stats["hp"]) <= 9999:
             raise ValueError("hp must be 1-9999")
         put("hp", lambda hp: dict(hp or {}, defaultStat=int(stats["hp"])))
+    if "growth" in stats:
+        if isinstance(stats["growth"], bool) or not isinstance(stats["growth"], (int, float)) or not 0 <= stats["growth"] <= 200:
+            raise ValueError("growth must be 0-200")
+        put("hp", lambda hp: dict(hp or {}, incrementByLevel=float(stats["growth"])))
     if "speed" in stats:
         lo, hi = (int(v) for v in stats["speed"])
         if not 1 <= lo <= hi <= 99:

@@ -2923,7 +2923,24 @@
     118,
     20,
     220
-   ]
+   ],
+   "stats": {
+    "hp": 3920,
+    "growth": 50,
+    "speed": [
+     10,
+     16
+    ]
+   },
+   "buffs": {
+    "balance": false,
+    "hp": 1.0,
+    "speed": 0,
+    "power": 16,
+    "coin": 10,
+    "resist": 1.0,
+    "stagger": "normal"
+   }
   },
   "dulcinea-id": {
    "identity": 10999,
@@ -4225,7 +4242,24 @@
    },
    "pfp": "roland-plush",
    "voiceless": true,
-   "standing": "roland-1.png"
+   "standing": "roland-1.png",
+   "stats": {
+    "hp": 3920,
+    "growth": 50,
+    "speed": [
+     10,
+     16
+    ]
+   },
+   "buffs": {
+    "balance": false,
+    "hp": 1.0,
+    "speed": 0,
+    "power": 26,
+    "coin": 10,
+    "resist": 1.0,
+    "stagger": "normal"
+   }
   },
   "argalia-ruina": {
    "identity": 10630,
@@ -7854,7 +7888,8 @@
     },
     "chain": [
      "S3"
-    ]
+    ],
+    "scale": 1.3
    },
    "pfp": "pfp-adam",
    "pfp_box": [
@@ -7918,7 +7953,8 @@
     },
     "chain": [
      "S3"
-    ]
+    ],
+    "scale": 1.4
    },
    "pfp": "pfp-one-sin"
   }
@@ -9096,7 +9132,7 @@
      }
     }
    },
-   "battlebg": "map_CreatureMap_ApocalypseBird.png"
+   "battlebg": "map_CreatureMap_BigBird.png"
   },
   "nothing-there": {
    "title": "Nothing There (EXP Luxcavation, the first of the last three stages' tabs, every day)",
@@ -11572,7 +11608,8 @@
         "Fire"
        ]
       },
-      "measure": "figure"
+      "measure": "figure",
+      "scale": 1.3
      },
      "boss": true,
      "sins": {
@@ -11582,7 +11619,7 @@
      }
     },
     "98824_AyinAppearance": {
-     "name": "Ayin",
+     "name": "One Sin",
      "donor": "11005_Sinclair_NCorpAppearance",
      "fallback": "90143_TCorp_EliteAppearance",
      "lor": {
@@ -11624,7 +11661,8 @@
         "Fire"
        ]
       },
-      "measure": "figure"
+      "measure": "figure",
+      "scale": 1.4
      },
      "boss": true,
      "sins": {
@@ -11639,7 +11677,7 @@
     "98821": "Abram",
     "98822": "X",
     "98823": "Adam",
-    "98824": "Ayin"
+    "98824": "One Sin"
    },
    "credit": "Kether Final Realization - Ayin (Library of Ruina workshop 2884559316)",
    "story": [
@@ -11680,7 +11718,6 @@
     "title": "Was it worth it?",
     "by": "GreenBerry"
    },
-   "battlebg": "map_KETHER_Map.png",
    "phases": {
     "98820": [
      {
@@ -14794,7 +14831,8 @@
       ]
      }
     ],
-    "card": "library.png"
+    "card": "library.png",
+    "card_y": 0.68
    }
   }
  },

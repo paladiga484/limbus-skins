@@ -24,6 +24,9 @@ LAYERS = ["Map_Background", "Default", "Character", "CharacterUI", "Particle", "
 CAMERA = (0.0, 51.2, -119.4)                             # LoR's Bg_Camera in the battle scene, world space
 PITCH = math.radians(16.56)                              # looking down (CameraDefaultRotation)
 FOV = math.radians(14.0)                                 # vertical
+SPAN = 1.4                                               # the client patch lays the picture 1.35x past the battle camera's
+                                                         # view (room for its pans): drawn this much wider, the camera's
+                                                         # own view of it is LoR's whole stage and a little around it
 
 
 def _trs3(t):
@@ -48,7 +51,7 @@ def _project(x, y, z, W, H):
     dx, dy, dz = x - CAMERA[0], y - CAMERA[1], z - CAMERA[2]
     c, s = math.cos(PITCH), math.sin(PITCH)
     vy, vz = dy * c + dz * s, -dy * s + dz * c           # into the camera's frame
-    f = (H / 2) / math.tan(FOV / 2)
+    f = (H / 2) / (math.tan(FOV / 2) * SPAN)
     return W / 2 + f * dx / vz, H / 2 - f * vy / vz
 
 
