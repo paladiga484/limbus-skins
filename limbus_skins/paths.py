@@ -26,7 +26,7 @@ def home_dirs():
 
 
 def steam_roots():
-    roots = []
+    roots = [os.environ["STEAM_ROOT"]] if os.environ.get("STEAM_ROOT") else []     # where the launcher found Steam
     if WINDOWS:
         try:
             import winreg

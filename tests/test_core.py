@@ -61,6 +61,14 @@ class Bundles(unittest.TestCase):
             bundle.parse(b"PNG....")
 
 
+class SteamRoots(unittest.TestCase):
+    def test_the_steam_the_launcher_found_comes_first(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"STEAM_ROOT": tmp}):
+            self.assertEqual(paths.steam_roots()[0], tmp)
+        with mock.patch.dict(os.environ, {"STEAM_ROOT": "/nowhere/at/all"}):
+            self.assertNotIn("/nowhere/at/all", paths.steam_roots())
+
+
 class Sessions(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
