@@ -294,6 +294,12 @@ def fight_edits(fights):
     return out
 
 
+def has_folder(fight):
+    """A fight with a folder of its own (built/<fight>/, its manifest): one with bodies, story, entrance
+    cards or music - the client patch finds a fight's song only through that manifest."""
+    return bool(fight.get("bodies") or fight.get("story") or fight.get("intros") or fight.get("music"))
+
+
 PG_BASE_STAGE = 10102     # a story stage of the game's to copy Purgatorio's stages from (their waves are ours)
 
 
@@ -1703,8 +1709,7 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
             log(f"  {'ok  ' if results[key][0] else 'FAIL'} {key}: {results[key][1]}")
 
     # a fight's enemies' bodies, redrawn as its characters: built/<fight>/
-    for s in [skins[k] for k in keys if skins[k]["kind"] == "fight" and (skins[k].get("bodies") or skins[k].get("story")
-                                                                       or skins[k].get("intros"))]:
+    for s in [skins[k] for k in keys if skins[k]["kind"] == "fight" and has_folder(skins[k])]:
         key, out = s["key"], os.path.join(built_root, s["key"])
         ok, msg = results.get(key, (True, ""))
         if not ok:

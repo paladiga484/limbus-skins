@@ -2805,6 +2805,8 @@ class NewRecords(unittest.TestCase):
         self.assertEqual(st["stageType"], "Abnormality")
         self.assertNotIn("restrict-participation", s["records"])
         self.assertEqual((s["music"]["dungeon"], s["music"]["file"]), (1, "twilight-1.ogg"))
+        self.assertTrue(build.has_folder(s))                            # music alone: its manifest carries the song
+        self.assertFalse(build.has_folder({"records": {}}))
 
     def test_an_enemys_pattern_reaches_for_its_own_copies(self):
         # Twilight's birds kept their donors' patterns: a turn reached for skills they no longer had
