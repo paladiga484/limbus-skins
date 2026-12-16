@@ -3167,7 +3167,8 @@
     },
     "chain": [
      "S3"
-    ]
+    ],
+    "stands": 4.3
    },
    "credit": "Kether Final Realization - Ayin (Steam Workshop 2884559316)",
    "pfp": "pfp-ayin"
@@ -7788,7 +7789,8 @@
     },
     "chain": [
      "S3"
-    ]
+    ],
+    "stands": 4.35
    },
    "pfp": "pfp-abram"
   },
@@ -7847,7 +7849,8 @@
     },
     "chain": [
      "S3"
-    ]
+    ],
+    "stands": 4.3
    }
   },
   "ayin-adam": {
@@ -7906,7 +7909,7 @@
     "chain": [
      "S3"
     ],
-    "scale": 1.3
+    "stands": 5.1
    },
    "pfp": "pfp-adam",
    "pfp_box": [
@@ -7971,7 +7974,7 @@
     "chain": [
      "S3"
     ],
-    "scale": 2.0
+    "stands": 5.48
    },
    "pfp": "pfp-one-sin"
   }
@@ -11469,7 +11472,8 @@
         "Hit"
        ]
       },
-      "measure": "figure"
+      "measure": "figure",
+      "stands": 4.3
      },
      "boss": true,
      "sins": {
@@ -11521,7 +11525,8 @@
         "Hit"
        ]
       },
-      "measure": "figure"
+      "measure": "figure",
+      "stands": 4.35
      },
      "boss": true,
      "sins": {
@@ -11573,7 +11578,8 @@
         "S2"
        ]
       },
-      "measure": "figure"
+      "measure": "figure",
+      "stands": 4.3
      },
      "boss": true,
      "sins": {
@@ -11626,7 +11632,7 @@
        ]
       },
       "measure": "figure",
-      "scale": 1.3
+      "stands": 5.1
      },
      "boss": true,
      "sins": {
@@ -11679,7 +11685,7 @@
        ]
       },
       "measure": "figure",
-      "scale": 2.0
+      "stands": 5.48
      },
      "boss": true,
      "sins": {

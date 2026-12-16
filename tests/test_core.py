@@ -1603,16 +1603,23 @@ class BossSkills(unittest.TestCase):
         one = self.h.move_skills(who, skills, {"1": {"coins": [2] * 9, "weight": 1}})[1]["skillData"][0]
         self.assertEqual(one["abilityScriptList"], [])                              # one target: nothing to pick among
 
-    def test_ayins_phases_go_by_their_own_names_and_one_sin_stands_tall(self):
-        # friend, 12-16: "rename "whitenight" id to adam and the dreaming current to abram and scale
-        # up one sin ayin the one with the cross"
+    def test_ayins_phases_go_by_their_own_names_and_stand_equally_tall(self):
+        # friend, 12-16: "rename "whitenight" id to adam and the dreaming current to abram"; "keep all
+        # of them at the same same height for all of them"
         from limbus_skins.build import catalog
         c = catalog()
         self.assertEqual([(c[k]["name"], c[k]["game_title"]) for k in ("ayin-adam", "ayin-abram")], [("Adam", "Adam"), ("Abram", "Abram")])
-        body = c["ayin"]["bodies"]["98824_AyinAppearance"]
-        self.assertEqual((c["ayin-realized"]["lor"]["prefab"], c["ayin-realized"]["name"], body["lor"]["prefab"]), ("ayin-5", "One Sin", "ayin-5"))
-        self.assertEqual((c["ayin-realized"]["lor"]["scale"], body["lor"]["scale"]), (2.0, 2.0))
-        self.assertGreater(c["ayin-realized"]["lor"]["scale"], c["ayin-adam"]["lor"]["scale"])
+        specs = [c[k]["lor"] for k in ("ayin-id", "ayin-abram", "ayin-x", "ayin-adam", "ayin-realized")]
+        specs += [b["lor"] for k, b in c["ayin"]["bodies"].items() if k.startswith("9882")]
+        self.assertEqual(len(specs), 10)
+        # each drawing's whole figure (halo, wings, cross) over the person in it, feet to hair (Default pose, px)
+        person = {"ayin-player": (514, 514), "ayin-1": (523, 523), "ayin-2": (525, 519), "ayin-3": (529, 529),
+                  "ayin-4": (629, 530), "ayin-5": (628, 493)}
+        for spec in specs:
+            self.assertNotIn("scale", spec)                 # a height of their own, not their donor's times something
+            fig, body = person[spec["prefab"]]
+            self.assertEqual(spec["measure"], "figure")
+            self.assertAlmostEqual(spec["stands"] * body / fig, 4.3, delta=0.02, msg=spec["prefab"])
 
     def test_roland_of_ruinas_furioso_is_riens_special_at_full_weight(self):
         # friend, 12-16: "furioso is a 9 coin skill max attacl weight and is based of off riensang";
