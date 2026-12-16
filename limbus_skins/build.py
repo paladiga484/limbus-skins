@@ -18,7 +18,7 @@ from . import art, audit, bundle, cards, covers, game, helpers, lor, lortext, ow
 FORMS = ".forms"  # built/<skin>.forms: another body a skin turns into, swapped in apart from it
 CARD = ".card"    # built/<skin>.card: the identity's card pictures, when they aren't in its body's file
 COVER = ".cover"  # built/<ally>.cover: an identity of our own's own card pictures (covers.py), not swapped in
-FORMAT = 89      # bump when built skins change shape: older builds are rebuilt on apply
+FORMAT = 90      # bump when built skins change shape: older builds are rebuilt on apply
 
 
 def _no_repeats(pairs):
@@ -1238,7 +1238,7 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                     own_rec = helpers.with_own_skills(pers[s["base"]], ids_)
                     if s.get("hidden") is False:        # none of its base's hidden skills (a script's specials)
                         own_rec["attributeList"] = [a for a in own_rec["attributeList"] if a.get("number", 1)]
-                    for nn_, src_, new_ in helpers.extra_skills(s, own_rec, set(skills) | set(new_skills)):
+                    for nn_, src_, new_ in helpers.extra_skills(s, own_rec, set(skills) | set(new_skills), ids_):
                         # a skill of its own past its base's: hidden (dealt 0 times), a copy of one of
                         # its own until its move makes it something else - a card in hand turns into it
                         skills[new_] = helpers.own_skill(skills[src_], new_)

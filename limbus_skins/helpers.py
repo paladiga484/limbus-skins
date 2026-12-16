@@ -253,7 +253,9 @@ def move_skills(identity, skills, moves, base=None):
     it (ValueError) - unless the move names its "motion", one its body was made for coin by coin
     (ownbody.fit_kit's timelines): then any count, coin n on that motion's timeline n. "super": true
     (or a list of coins) makes coins unbreakable, as the game's own super coins.
-    "weight": n - it strikes up to n targets (1-9; the game's attack weight).
+    "weight": n - it strikes up to n targets (1-9; the game's attack weight). A skill that strikes
+    at random among its targets (the game's isRandomAreaAttack, as Rien's 9-coin special) keeps the
+    game's own DealRandomTargetAmongTargetsMTFirst: the first coin on the main target, the rest at random.
     "becomes": {"skill": m, "buff": keyword, "stack": k} - before a turn, with k or more of that
     buff on the unit, the card in hand turns into skill m (the game's own
     ChangeSkillOnBeforeTurnViaBuffCheck: a chain of skills, each one step on). "clears": [keyword...]
@@ -295,11 +297,15 @@ def move_skills(identity, skills, moves, base=None):
             if not re.fullmatch(r"S\d{1,2}|Default|Special[123]", m["motion"]):
                 raise ValueError(f"skill {n}: motion {m['motion']!r} isn't one of a body's")
             shell["skillMotion"] = m["motion"]
+            if shell.get("specialDuelIndex"):       # a clash timeline of the body it was made for, not this one's
+                shell["specialDuelIndex"] = 0
         for k in ("attributeType", "atkType"):
             if k in m:
                 shell[k] = m[k]
         shell["defaultValue"] = int(m.get("defaultValue", shell.get("defaultValue", 3)))
-        shell["abilityScriptList"] = [_buff(u, "GiveBuffOnUse", "Self") for u in uses]
+        spread = shell.get("isRandomAreaAttack") and m.get("weight", shell.get("targetNum", 1)) > 1
+        shell["abilityScriptList"] = ([{"scriptName": "DealRandomTargetAmongTargetsMTFirst"}] if spread else []) \
+            + [_buff(u, "GiveBuffOnUse", "Self") for u in uses]
         if becomes is not None:                     # the next skill of its chain
             shell["abilityScriptList"].append({"scriptName": "ChangeSkillOnBeforeTurnViaBuffCheck",
                                                "value": mine[int(becomes["skill"]) - 1],
@@ -657,11 +663,12 @@ def remap_pattern(pattern, ids):
     return str(out) if isinstance(pattern, str) else out
 
 
-def extra_skills(skin, own_rec, have):
+def extra_skills(skin, own_rec, have, own_ids=None):
     """[(n, the own skill it starts as a copy of, its new id)] for a skin's moves past its own
     record's skills ("4", "5"... after three): skills of its own beyond its base's, numbered
-    <identity><20 + n>. A move's "copy": "<m>" names the skill it copies (default "1"). ValueError
-    for a gap in the numbers, a copy of nothing, or an id the game has."""
+    <identity><20 + n>. A move's "copy": "<m>" names the skill it copies (default "1"), or a base
+    skill's id (one its record leaves out too, as Rien's special) its own copy of (own_ids: {base
+    id: own id}). ValueError for a gap in the numbers, a copy of nothing, or an id the game has."""
     attrs = [a["skillId"] for a in lit(own_rec.get("attributeList"))]
     nums = sorted(int(n) for n in (skin.get("moves") or {}) if str(n).isdigit() and int(n) > len(attrs))
     if nums and nums != list(range(len(attrs) + 1, len(attrs) + 1 + len(nums))):
@@ -670,13 +677,19 @@ def extra_skills(skin, own_rec, have):
         raise ValueError("too many skills of its own")
     out = []
     for n in nums:
-        src = str((skin["moves"][str(n)] or {}).get("copy", "1"))
-        if not (src.isdigit() and 1 <= int(src) <= len(attrs)):
-            raise ValueError(f"skill {n}: copy names one of its first {len(attrs)} skills")
+        src = (skin["moves"][str(n)] or {}).get("copy", "1")
+        if isinstance(src, int) and not isinstance(src, bool):
+            if src not in (own_ids or {}):
+                raise ValueError(f"skill {n}: copy {src} is none of its base's skills")
+            own = own_ids[src]
+        elif str(src).isdigit() and 1 <= int(src) <= len(attrs):
+            own = attrs[int(src) - 1]
+        else:
+            raise ValueError(f"skill {n}: copy names one of its first {len(attrs)} skills or a base skill's id")
         new = skin["identity"] * 100 + 20 + n
         if new in have:
             raise ValueError(f"skill {n}: id {new} is taken")
-        out.append((n, attrs[int(src) - 1], new))
+        out.append((n, own, new))
     return out
 
 
