@@ -1,3 +1,17 @@
+# limbus-skins 1.12.0
+
+Changes
+- Roland from Library of Ruina: Furioso is a 9-coin attack now, hitting up to 9 targets, his Ruina pages played one after another.
+- Roland from Library of Ruina and Gebura are twice as strong as the Apocalypse Bird.
+- Ayin's phases: Adam and Abram go by their own names, and every form stands the same height.
+- Twilight is fought in the Black Forest; Ayin is back on the Lobotomy Corporation map.
+
+Fixes
+- Library of Ruina backgrounds are no longer zoomed in.
+- Paradiso's card fits its box.
+- Steam is found where the launcher found it.
+- With every skin off, the game plays as it ships.
+
 # limbus-skins 1.11.0
 
 New IDs
