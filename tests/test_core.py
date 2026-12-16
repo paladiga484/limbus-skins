@@ -1540,7 +1540,8 @@ class BossSkills(unittest.TestCase):
                                                          "roland-elite-redux-v1", "roland-elite-redux-v2")},
                          {"roland-black-silence-elite-redux"})
         self.assertNotIn("voices", c["roland-ruina"])
-        with tempfile.TemporaryDirectory() as tmp:            # nor Yi Sang's lines, the ones his body was drawn over
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(build, "SHIPPED_MODS", os.path.join(tmp, "shipped")):   # nor Yi Sang's lines
             self.assertTrue(build.silences_donor(c["roland-ruina"], tmp))
             self.assertFalse(build.silences_donor(c["black-silence-elite-redux"], tmp))     # without the mod: its donor's
             self.assertFalse(build.silences_donor(c["argalia-ruina"], tmp))
