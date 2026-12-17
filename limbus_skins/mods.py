@@ -33,7 +33,8 @@ def game_running():
     if WINDOWS:
         try:
             out = subprocess.run(["tasklist", "/FI", f"IMAGENAME eq {EXE}", "/NH"],
-                                 capture_output=True, text=True, timeout=20).stdout
+                                 capture_output=True, text=True, timeout=20,
+                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
         except (OSError, subprocess.SubprocessError):
             return False
         return EXE.lower() in out.lower()

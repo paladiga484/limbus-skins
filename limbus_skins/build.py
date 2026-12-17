@@ -18,7 +18,7 @@ from . import art, audit, bundle, cards, covers, game, helpers, lor, lortext, ow
 FORMS = ".forms"  # built/<skin>.forms: another body a skin turns into, swapped in apart from it
 CARD = ".card"    # built/<skin>.card: the identity's card pictures, when they aren't in its body's file
 COVER = ".cover"  # built/<ally>.cover: an identity of our own's own card pictures (covers.py), not swapped in
-FORMAT = 90      # bump when built skins change shape: older builds are rebuilt on apply
+FORMAT = 91      # bump when built skins change shape: older builds are rebuilt on apply
 
 
 def _no_repeats(pairs):
@@ -2119,7 +2119,11 @@ def stock_pfps(game_dir, cache, data_dir, built_root, log=print, dresses=()):
         except covers.CoverError as err:
             log(f"  pfp {ident}: {err}: the game's own")
             continue
-        stock = covers.stock_pictures(game_dir, cache, ident)
+        try:
+            stock = covers.stock_pictures(game_dir, cache, ident)
+        except Exception as err:                # the game's own sizes unread: the usual ones
+            log(f"  pfp {ident}: the game's own card couldn't be read ({failure(data_dir, 'pfps', err)})")
+            stock = {}
         for suffix, im in (("_profile", square), ("_info", tall)):
             size = stock[suffix].size if stock.get(suffix) is not None else covers.SIZES[suffix]
             files.append(covers.file_name(ident, suffix))

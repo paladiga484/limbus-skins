@@ -17,3 +17,6 @@ limbus_skins/data/voices/
 
 # the Black Silence Elite Redux Rolands (zhumo's and MVsir's, shipped with their leave): put in at release, never in git
 limbus_skins/data/mods/
+
+# the identities' pfp pictures (fan art and Ruina's): put in at release (limbus-ps ship_story.py), never in git
+limbus_skins/data/art/pfps/

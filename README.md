@@ -55,5 +55,9 @@ Final Realization - Ayin (its author's work). The story voices
 (Roland's poem, Argalia) are recordings made for this project; the Black Silence Elite Redux
 Rolands are zhumo's (art) and MVsir's (program) mod, shipped with permission.
 
+The pfps of the Ruina and Lobotomy Corporation identities are fan art (much of it by
+[NishikujiC](https://x.com/NishikujiC), with massive thanks) and Library of Ruina's own artwork.
+Please don't use NishikujiC's art for AI training or goods.
+
 Uses [UnityPy](https://github.com/K0lb3/UnityPy) and [Pillow](https://python-pillow.github.io).
 The code is MIT licensed; Project Moon's art is not.
