@@ -18,7 +18,7 @@ from . import art, audit, bundle, cards, covers, game, helpers, lor, lortext, ow
 FORMS = ".forms"  # built/<skin>.forms: another body a skin turns into, swapped in apart from it
 CARD = ".card"    # built/<skin>.card: the identity's card pictures, when they aren't in its body's file
 COVER = ".cover"  # built/<ally>.cover: an identity of our own's own card pictures (covers.py), not swapped in
-FORMAT = 95      # bump when built skins change shape: older builds are rebuilt on apply
+FORMAT = 96      # bump when built skins change shape: older builds are rebuilt on apply
 
 
 def _no_repeats(pairs):
@@ -349,7 +349,7 @@ def purgatorio_records(spec, fights):
                 story["others"] = [{"phase": "AFTER_ROUND_END", "storyIndex": i, "storyID": sid}
                                    for i, sid in enumerate(scenes)]
             stages[node] = dict({helpers.CLONE: PG_BASE_STAGE, "waveList": waves,
-                                 "stageScriptList": exp.get("stageScriptList", []),
+                                 "stageScriptList": exp.get("stageScriptList") or (["Normal"] if scenes else []),
                                  "participantInfo": exp.get("participantInfo", {"min": 1, "max": 7}),
                                  "staminaCost": 0, "rewardList": [], "questlist": [], "stageLevel": st.get("level", 60),
                                  "recommendedLevel": st.get("level", 60), "turnLimit": 99},
