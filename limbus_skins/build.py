@@ -18,7 +18,7 @@ from . import art, audit, bundle, cards, covers, game, helpers, lor, lortext, ow
 FORMS = ".forms"  # built/<skin>.forms: another body a skin turns into, swapped in apart from it
 CARD = ".card"    # built/<skin>.card: the identity's card pictures, when they aren't in its body's file
 COVER = ".cover"  # built/<ally>.cover: an identity of our own's own card pictures (covers.py), not swapped in
-FORMAT = 96      # bump when built skins change shape: older builds are rebuilt on apply
+FORMAT = 97      # bump when built skins change shape: older builds are rebuilt on apply
 
 
 def _no_repeats(pairs):
@@ -748,11 +748,13 @@ def opening_lines(s):
              "says": _spoken(l.get("says") or "...", 400)} for l in o.get("lines") or []]
 
 
-def prayer_lines(s):
+def prayer_lines(s, out=None, data_dir=None):
     """A fight's prayers ("prayers": {"unit", "after", "damage", "kill_at_ms", "sinners": [name, or
-    {"name", "says"}]}): a boss that falls only to them - once it has lost "after" HP, each sinner
-    speaks a prayer in the battle's dialogue, each "damage" HP off it, the last one ending it
-    "kill_at_ms" after the first. Returns the manifest's [{"unit", "after", "damage", "who", "says", "gap"}]."""
+    {"name", "says", "picture"}]}): a boss that falls only to them - once it has lost "after" HP, each
+    sinner prays in turn, each "damage" HP off it, the last one ending it "kill_at_ms" after the first.
+    A sinner with a "picture" (under <data dir>/art) gets a card, "<NAME> CASTED PRAYER" on it, written
+    into out/story/ and shown in place of the spoken line. Returns the manifest's
+    [{"unit", "after", "damage", "who", "says", "gap"[, "file"]}]."""
     p = s.get("prayers")
     if not p:
         return []
@@ -762,10 +764,21 @@ def prayer_lines(s):
 
     clean = _spoken
     lines = []
-    for who in names:
+    for k, who in enumerate(names):
         name = clean(who["name"], 64)
-        lines.append({"unit": unit, "after": after, "damage": damage, "who": name,
-                      "says": clean(who.get("says") or "...", 400), **({"gap": gap} if gap else {})})
+        line = {"unit": unit, "after": after, "damage": damage, "who": name,
+                "says": clean(who.get("says") or "...", 400), **({"gap": gap} if gap else {})}
+        rel = str(who.get("picture") or "")
+        path = os.path.join(data_dir, "art", *rel.replace("\\", "/").split("/")) if rel and data_dir and out else ""
+        if path and ".." not in rel and os.path.isfile(path):
+            from PIL import Image
+            from . import intros
+            file = f"prayer-{unit}-{k}.pic"
+            os.makedirs(os.path.join(out, "story"), exist_ok=True)
+            with Image.open(path) as art, open(os.path.join(out, "story", file), "wb") as f:
+                f.write(covers.rgba_file(intros.prayer_card(name, art)))
+            line["file"] = file
+        lines.append(line)
     return lines
 
 
@@ -1841,7 +1854,7 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
             entrances = intro_cards(s, out)
             if entrances:
                 notes.append(f"intros: {len(entrances)} boss entrance card(s)")
-            prayed = prayer_lines(s)
+            prayed = prayer_lines(s, out, data_dir)
             opening = opening_lines(s)
             if opening:
                 notes.append(f"opening: {len(opening)} lines")

@@ -469,18 +469,21 @@ def fight_intros(data_dir, live):
 
 
 def fight_prayers(data_dir, live):
-    """[(enemy id, HP lost before they begin, damage, speaker, line, ms between prayers or 0)] for the
-    prayers of the fights in live."""
+    """[(enemy id, HP lost before they begin, damage, speaker, line, ms between prayers or 0, card file
+    name or "", its path or "")] for the prayers of the fights in live."""
     out = []
-    for _, m in _fights(data_dir, live):
+    for folder, m in _fights(data_dir, live):
         for e in m.get("prayers") if isinstance(m.get("prayers"), list) else []:
-            unit, after, damage, who, says, gap = ((e.get("unit"), e.get("after"), e.get("damage"), e.get("who"), e.get("says"),
-                                                    e.get("gap", 0)) if isinstance(e, dict) else (None,) * 6)
+            unit, after, damage, who, says, gap, name = ((e.get("unit"), e.get("after"), e.get("damage"), e.get("who"), e.get("says"),
+                                                          e.get("gap", 0), e.get("file", "")) if isinstance(e, dict) else (None,) * 7)
             if (all(isinstance(x, int) and 0 < x < 10 ** 9 for x in (unit, after, damage))
                     and all(isinstance(t, str) and 0 < len(t) <= most and not re.search(r"[\x00-\x1f<>]", t)
                             for t, most in ((who, 64), (says, 400)))
                     and isinstance(gap, int) and (gap == 0 or 300 <= gap < 10 ** 5)):
-                out.append((unit, after, damage, who, says, gap))
+                path = os.path.join(folder, "story", name) if isinstance(name, str) and re.fullmatch(r"prayer-\d{1,9}-\d{1,2}\.pic", name) else ""
+                if not (path and os.path.isfile(path)):
+                    name, path = "", ""
+                out.append((unit, after, damage, who, says, gap, name, path))
     return out
 
 
@@ -919,14 +922,16 @@ def configure(folder, data_dir, on=True):
     heard = fight_sounds(data_dir, live) if on else []
     _replace(os.path.join(folder, "sounds.txt"), "".join(f"{i}\tstory\\{n}\n" for i, n, _ in heard))
     prayers = fight_prayers(data_dir, live) if on else []
-    _replace(os.path.join(folder, "prayers.txt"), "".join(f"{u}\t{a}\t{d}\t{w}\t{t}" + (f"\t{g}" if g else "") + "\n"
-                                                               for u, a, d, w, t, g in prayers))
+    _replace(os.path.join(folder, "prayers.txt"),
+             "".join(f"{u}\t{a}\t{d}\t{w}\t{t}" + (f"\t{g or 2200}\tstory\\{n}" if n else f"\t{g}" if g else "") + "\n"
+                     for u, a, d, w, t, g, n, _ in prayers))
     _replace(os.path.join(folder, "openings.txt"), "".join("\t".join(map(str, r)) + "\n"
                                                            for r in (fight_openings(data_dir, live) if on else [])))
     entrances = fight_intros(data_dir, live) if on else []
     _replace(os.path.join(folder, "intros.txt"), "".join(f"{u}\tstory\\{n}\n" for u, n, _ in entrances))
     _sync(os.path.join(folder, "story"), dict({n: p for _, _, n, p, _ in story if p}, **{k: v for *_, f in burning for k, v in f.items()},
-                                              **{n: p for _, n, p in entrances}, **{n: p for _, n, p in heard}))
+                                              **{n: p for _, n, p in entrances}, **{n: p for _, n, p in heard},
+                                              **{n: p for *_, n, p in prayers if n}))
     _sync(os.path.join(folder, "partcard"), part_cards(data_dir, live) if on else {})
     backdrops = fight_backdrops(data_dir, live) if on else []
     _sync(os.path.join(folder, "battlebg"), {f: p for _, _, f, p in backdrops})

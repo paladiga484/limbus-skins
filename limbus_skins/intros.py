@@ -51,3 +51,32 @@ def card(pose, name, line, rgb):
     if line:
         t.text((72, y + big.size + 40), line, font=small, fill=(min(255, r + 90), min(255, g + 90), min(255, b + 90), 255))
     return out
+
+
+def prayer_card(name, art):
+    """A prayer's card (RGBA, SIZE): the sinner's Canto picture (art) on the left, the same picture
+    blurred and dark behind it all, "<NAME>" and "CASTED PRAYER" on the right."""
+    W, H = SIZE
+    out = Image.new("RGBA", SIZE, (0, 0, 0, 255))
+    if art is not None:
+        a = art.convert("RGB")
+        k = max(W / a.width, H / a.height)
+        back = a.resize((round(a.width * k), round(a.height * k)), Image.LANCZOS)
+        x, y = (back.width - W) // 2, (back.height - H) // 2
+        back = back.crop((x, y, x + W, y + H)).filter(ImageFilter.GaussianBlur(18))
+        out.paste(Image.blend(Image.new("RGB", SIZE, (0, 0, 0)), back, 0.35))
+        h = round(H * 0.94)
+        front = a.resize((round(a.width * h / a.height), h), Image.LANCZOS)
+        out.paste(front, (int(W * 0.08), (H - h) // 2))
+    gold = (255, 214, 120)
+    x = int(W * 0.46)
+    for text, size, rgb, y in ((name.upper(), 76, (245, 240, 232), int(H * 0.36)), ("CASTED PRAYER", 48, gold, int(H * 0.36) + 100)):
+        font = ImageFont.load_default(size=size)
+        while font.getlength(text) > W - x - 40 and size > 24:
+            size -= 4
+            font = ImageFont.load_default(size=size)
+        glow = Image.new("RGBA", SIZE, (0, 0, 0, 0))
+        ImageDraw.Draw(glow).text((x, y), text, font=font, fill=(*rgb, 255))
+        out.alpha_composite(glow.filter(ImageFilter.GaussianBlur(10)))
+        ImageDraw.Draw(out).text((x, y), text, font=font, fill=(*rgb, 255))
+    return out
