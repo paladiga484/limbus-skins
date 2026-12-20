@@ -4740,3 +4740,12 @@ class SceneSongs(unittest.TestCase):
                 json.dump({"kind": "stages", "skins": ["what-if"], "scene_songs": got}, f)
             self.assertEqual(client.scene_song_list(d, {"what-if"}), [("WI302P", "p.ogg", os.path.join(d, "music", "p.ogg"), True)])
             self.assertEqual(client.scene_song_list(d, {"other"}), [])
+
+
+class Floor(unittest.TestCase):
+    def test_floor_over_the_bottom(self):
+        from PIL import Image
+        from limbus_skins.client import with_floor
+        out = with_floor(Image.new("RGB", (1920, 1080), (255, 0, 0)), Image.new("RGB", (960, 540), (0, 0, 255)))
+        self.assertEqual(out.getpixel((10, 100)), (255, 0, 0))
+        self.assertEqual(out.getpixel((10, 1000)), (0, 0, 255))

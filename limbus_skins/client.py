@@ -297,6 +297,23 @@ def standings(data_dir, live):
     return out
 
 
+FLOOR_MAP, FLOOR_TOP, FLOOR_FADE = "map_KETHER_Map.png", 680, 24   # Keter's floor, laid under every other map
+
+
+def with_floor(img, floor):
+    """img (RGB, the map's size) with Keter's floor over its bottom: rows FLOOR_TOP on, faded in
+    over FLOOR_FADE rows, scaled to img's size first."""
+    from PIL import Image
+    floor = floor.convert("RGB").resize(img.size)
+    top = round(FLOOR_TOP * img.height / 1080)
+    fade = max(1, round(FLOOR_FADE * img.height / 1080))
+    mask = Image.new("L", img.size, 0)
+    mask.paste(255, (0, top + fade, img.width, img.height))
+    for k in range(fade):
+        mask.paste(round(255 * (k + 1) / (fade + 1)), (0, top + k, img.width, top + k + 1))
+    return Image.composite(floor, img.convert("RGB"), mask)
+
+
 def fight_backdrops(data_dir, live):
     """[(request, dungeon id, "<map>.dxt", path)] - the LoR battle map each fight in live is fought
     on (skins.json fights.<fight>.battlebg: a picture in <data dir>/backgrounds/src/), made once
@@ -330,11 +347,14 @@ def fight_backdrops(data_dir, live):
         src = os.path.join(data_dir, "backgrounds", "src", name)
         if not os.path.isfile(src):
             continue
-        dst = os.path.join(data_dir, "built", "battlebg", name[:-4] + ".dxt")
-        if not os.path.isfile(dst) or os.path.getmtime(dst) < os.path.getmtime(src):
+        floor = os.path.join(data_dir, "backgrounds", "src", FLOOR_MAP)
+        floored = name != FLOOR_MAP and os.path.isfile(floor)
+        dst = os.path.join(data_dir, "built", "battlebg", name[:-4] + ("-floor" if floored else "") + ".dxt")
+        if not os.path.isfile(dst) or os.path.getmtime(dst) < max(os.path.getmtime(p) for p in ([src, floor] if floored else [src])):
             os.makedirs(os.path.dirname(dst), exist_ok=True)
+            img = Image.open(src).convert("RGB")
             with open(dst, "wb") as f:
-                f.write(dxt1_file(Image.open(src).convert("RGB")))
+                f.write(dxt1_file(with_floor(img, Image.open(floor)) if floored else img))
         out.append((req, dungeon, os.path.basename(dst), dst))
         out.extend(("EnterStageBattle", node, os.path.basename(dst), dst) for node in story_stages.get(fight, []))
     return out
