@@ -18,7 +18,7 @@ from . import art, audit, bundle, cards, covers, game, helpers, lor, lortext, ow
 FORMS = ".forms"  # built/<skin>.forms: another body a skin turns into, swapped in apart from it
 CARD = ".card"    # built/<skin>.card: the identity's card pictures, when they aren't in its body's file
 COVER = ".cover"  # built/<ally>.cover: an identity of our own's own card pictures (covers.py), not swapped in
-FORMAT = 91      # bump when built skins change shape: older builds are rebuilt on apply
+FORMAT = 92      # bump when built skins change shape: older builds are rebuilt on apply
 
 
 def _no_repeats(pairs):
@@ -297,7 +297,7 @@ def fight_edits(fights):
 def has_folder(fight):
     """A fight with a folder of its own (built/<fight>/, its manifest): one with bodies, story, entrance
     cards or music - the client patch finds a fight's song only through that manifest."""
-    return bool(fight.get("bodies") or fight.get("story") or fight.get("intros") or fight.get("music"))
+    return bool(fight.get("bodies") or fight.get("story") or fight.get("intros") or fight.get("music") or fight.get("prayers"))
 
 
 PG_BASE_STAGE = 10102     # a story stage of the game's to copy Purgatorio's stages from (their waves are ours)
@@ -712,6 +712,37 @@ def intro_cards(s, out):
         with open(os.path.join(out, "story", name), "wb") as f:
             f.write(covers.rgba_file(img))
         lines.append({"unit": int(unit), "file": name})
+    return lines
+
+
+SINNERS = ("Yi Sang", "Faust", "Don Quixote", "Ryoshu", "Meursault", "Hong Lu", "Heathcliff", "Ishmael", "Rodion",
+           "Sinclair", "Outis", "Gregor")
+
+
+def prayer_cards(s, out, data_dir):
+    """A fight's prayers ("prayers": {"unit", "after", "damage", "background", "sinners"}): a boss that
+    falls only to them - once it has lost "after" HP, each sinner prays in turn, each prayer a card
+    written into out/story/ and "damage" HP off it, the last one ending it. Returns the manifest's
+    [{"unit", "after", "damage", "file"}]."""
+    from PIL import Image
+    from . import intros
+    p = s.get("prayers")
+    if not p:
+        return []
+    unit, after, damage = int(p["unit"]), int(p["after"]), int(p["damage"])
+    bg = None
+    if p.get("background"):
+        path = os.path.join(data_dir, "backgrounds", "src", os.path.basename(p["background"]))
+        bg = Image.open(path) if os.path.isfile(path) else None
+    names = p.get("sinners") or SINNERS
+    os.makedirs(os.path.join(out, "story"), exist_ok=True)
+    lines = []
+    for k, name in enumerate(names):
+        file = f"prayer-{unit}-{k}.pic"
+        img = intros.prayer_card(bg, name, damage, last=k == len(names) - 1)
+        with open(os.path.join(out, "story", file), "wb") as f:
+            f.write(covers.rgba_file(img))
+        lines.append({"unit": unit, "after": after, "damage": damage, "file": file})
     return lines
 
 
@@ -1787,6 +1818,9 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
             entrances = intro_cards(s, out)
             if entrances:
                 notes.append(f"intros: {len(entrances)} boss entrance card(s)")
+            prayed = prayer_cards(s, out, data_dir)
+            if prayed:
+                notes.append(f"prayers: {len(prayed)} after {prayed[0]['after']} HP lost")
             heard = skill_sounds(s, out)
             if heard:
                 notes.append(f"sounds: {len(heard)} skills with their own sound")
@@ -1803,6 +1837,7 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                                **({"pages": burning} if burning else {}),
                                **({"intros": entrances} if entrances else {}),
                                **({"sounds": heard} if heard else {}),
+                               **({"prayers": prayed} if prayed else {}),
                                **({"enemy_names": s["enemy_names"]} if s.get("enemy_names") else {})), f, indent=1)
             results[key] = (True, "; ".join([msg] + notes))
         except Exception as e:

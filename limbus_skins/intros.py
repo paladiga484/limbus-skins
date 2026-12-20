@@ -51,3 +51,34 @@ def card(pose, name, line, rgb):
     if line:
         t.text((72, y + big.size + 40), line, font=small, fill=(min(255, r + 90), min(255, g + 90), min(255, b + 90), 255))
     return out
+
+
+def prayer_card(bg, name, damage, last=False):
+    """A prayer's card (RGBA, SIZE): bg (a picture, darkened, behind it all), "<NAME> PRAYS..." large,
+    the damage it deals under it in gold - "DIVINE INTERVENTION"; the last says it reached its end."""
+    W, H = SIZE
+    out = Image.new("RGBA", SIZE, (0, 0, 0, 255))
+    if bg is not None:
+        b = bg.convert("RGB")
+        k = max(W / b.width, H / b.height)
+        b = b.resize((max(W, round(b.width * k)), max(H, round(b.height * k))), Image.LANCZOS)
+        b = b.crop(((b.width - W) // 2, (b.height - H) // 2, (b.width - W) // 2 + W, (b.height - H) // 2 + H))
+        out.paste(Image.blend(Image.new("RGB", SIZE, (0, 0, 0)), b, 0.45))
+    gold = (255, 214, 120)
+    t = ImageDraw.Draw(out)
+    big = ImageFont.load_default(size=84)
+    mid = ImageFont.load_default(size=54)
+    small = ImageFont.load_default(size=34)
+    lines = [(f"{name.upper()} PRAYS...", big, (245, 240, 232)),
+             ("THE PRAYER REACHED IT." if last else "DIVINE INTERVENTION", mid, gold),
+             ("" if last else f"-{damage:,}", small, gold)]
+    y = H * 0.30
+    for text, font, rgb in lines:
+        if text:
+            x = (W - font.getlength(text)) / 2
+            glow = Image.new("RGBA", SIZE, (0, 0, 0, 0))
+            ImageDraw.Draw(glow).text((x, y), text, font=font, fill=(*rgb, 255))
+            out.alpha_composite(glow.filter(ImageFilter.GaussianBlur(12)))
+            t.text((x, y), text, font=font, fill=(*rgb, 255))
+        y += font.size * 1.6
+    return out
