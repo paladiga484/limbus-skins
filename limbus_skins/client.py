@@ -214,8 +214,8 @@ def fight_stories(data_dir, live):
         fight = os.path.basename(folder)
         for line in m.get("story") if isinstance(m.get("story"), list) else []:
             when, unit, name = (line.get("when"), line.get("unit"), line.get("file")) if isinstance(line, dict) else (None,) * 3
-            if when not in ("start", "half", "one", "fuse", "enter") or not isinstance(unit, int) or not 0 <= unit < 10 ** 9 \
-                    or (unit > 0) != (when in ("half", "one", "enter")) or not isinstance(name, str) or not (name == "-" or STORY_FILE.fullmatch(name)
+            if when not in ("start", "half", "one", "fuse", "enter", "pray") or not isinstance(unit, int) or not 0 <= unit < 10 ** 9 \
+                    or (unit > 0) != (when in ("half", "one", "enter", "pray")) or not isinstance(name, str) or not (name == "-" or STORY_FILE.fullmatch(name)
                                                                       or (name[:1] == "@" and SCENE_ID.fullmatch(name[1:]))):
                 continue
             form = line.get("phase", 0)
@@ -461,6 +461,22 @@ def fight_prayers(data_dir, live):
                             for t, most in ((who, 64), (says, 400)))
                     and isinstance(gap, int) and (gap == 0 or 300 <= gap < 10 ** 5)):
                 out.append((unit, after, damage, who, says, gap))
+    return out
+
+
+def scene_song_list(data_dir, live):
+    """[(scene id, file name, path, kept)] for the scene songs of the parts in live whose file is here."""
+    out = []
+    for man in sorted(glob.glob(os.path.join(data_dir, "built", "*", "manifest.json"))):
+        m = _json(man)
+        if m.get("kind") != "stages" or not set(m.get("skins") or []) & live or not isinstance(m.get("scene_songs"), dict):
+            continue
+        for sid, song in m["scene_songs"].items():
+            name = song.get("file") if isinstance(song, dict) else None
+            if SCENE_ID.fullmatch(sid) and isinstance(name, str) and MUSIC.fullmatch(name):
+                path = os.path.join(data_dir, "music", name)
+                if os.path.isfile(path):
+                    out.append((sid, name, path, bool(song.get("keep"))))
     return out
 
 
@@ -870,6 +886,9 @@ def configure(folder, data_dir, on=True):
              "".join(f"{r}\t{d}\tmusic\\{n}" + (f"\tmusic\\{s2[0]}\t{s2[2]}" if s2 else "") + "\n" for r, d, n, _, s2 in music))
     tracks = {n: p for _, _, n, p, _ in music}
     tracks.update({s2[0]: s2[1] for *_, s2 in music if s2})
+    sung = scene_song_list(data_dir, live) if on else []
+    _replace(os.path.join(folder, "scenesongs.txt"), "".join(f"{i}\tmusic\\{n}\t{int(k)}\n" for i, n, _, k in sung))
+    tracks.update({n: p for _, n, p, _ in sung})
     _sync(os.path.join(folder, "music"), tracks)
     story = fight_stories(data_dir, live) if on else []
     _replace(os.path.join(folder, "story.txt"), "".join(f"{w}\t{u}\t" + (n if n == "-" or n[:1] == "@" else f"story\\{n}") + f"\t{f}\n"

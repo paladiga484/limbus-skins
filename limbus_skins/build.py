@@ -18,7 +18,7 @@ from . import art, audit, bundle, cards, covers, game, helpers, lor, lortext, ow
 FORMS = ".forms"  # built/<skin>.forms: another body a skin turns into, swapped in apart from it
 CARD = ".card"    # built/<skin>.card: the identity's card pictures, when they aren't in its body's file
 COVER = ".cover"  # built/<ally>.cover: an identity of our own's own card pictures (covers.py), not swapped in
-FORMAT = 94      # bump when built skins change shape: older builds are rebuilt on apply
+FORMAT = 95      # bump when built skins change shape: older builds are rebuilt on apply
 
 
 def _no_repeats(pairs):
@@ -394,6 +394,17 @@ def stage_music(spec, fights):
     return out
 
 
+def scene_songs(spec):
+    """{scene id: {"file", "keep"}} - the songs a part's scenes play (spec "scene_songs"; "keep": the song
+    stays the fight's music after a mid-battle scene)."""
+    out = {}
+    for sid, song in (spec.get("scene_songs") or {}).items():
+        if (re.fullmatch(r"[A-Za-z0-9_-]{1,40}", sid) and isinstance(song, dict) and isinstance(song.get("file"), str)
+                and re.fullmatch(r"[A-Za-z0-9_-]{1,60}\.(ogg|mp3|wav|flac)", song["file"])):
+            out[sid] = {"file": song["file"], "keep": bool(song.get("keep"))}
+    return out
+
+
 def purgatorio_texts(spec, fights):
     """The text the game shows for Purgatorio (the client patch writes it into the game's tables):
     [(table, id, field, value)] - the part's title, each Canto's lines, each stage's title/place/desc.
@@ -627,7 +638,7 @@ def _head(skin, data_dir):
     return recipe
 
 
-STORY_WHEN = ("start", "half", "one", "fuse", "enter")   # enter: that enemy appearing
+STORY_WHEN = ("start", "half", "one", "fuse", "enter", "pray")   # enter: that enemy appearing; pray: its prayers begin (a scene)
 VOICE_FILE = re.compile(r"[a-z0-9-]{1,60}")
 
 
@@ -641,7 +652,7 @@ def story_pictures(s, out):
     for line in s.get("story") or []:
         if line.get("voice") is not None:          # a recorded line, said over the fight at that moment
             when, unit, v = line.get("when"), line.get("unit", 0), line.get("voice")
-            if when not in STORY_WHEN or not isinstance(unit, int) or (unit > 0) != (when in ("half", "one", "enter")) \
+            if when not in STORY_WHEN or not isinstance(unit, int) or (unit > 0) != (when in ("half", "one", "enter", "pray")) \
                     or not isinstance(v, str) or not VOICE_FILE.fullmatch(v):
                 raise ValueError(f"story line {line} isn't one (when, unit for half/one/enter, voice)")
             src = next((p for p in (story_asset(os.path.dirname(os.path.dirname(out)), "voices", "fight", v + e)
@@ -655,7 +666,7 @@ def story_pictures(s, out):
             continue
         if line.get("scene") is not None:          # a story scene, played by the game's own story player in the fight
             when, unit, sid = line.get("when"), line.get("unit", 0), line.get("scene")
-            if when not in STORY_WHEN or not isinstance(unit, int) or (unit > 0) != (when in ("half", "one", "enter")) \
+            if when not in STORY_WHEN or not isinstance(unit, int) or (unit > 0) != (when in ("half", "one", "enter", "pray")) \
                     or not isinstance(sid, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,40}", sid):
                 raise ValueError(f"story line {line} isn't one (when, unit for half/one, scene id)")
             src = story_asset(os.path.dirname(os.path.dirname(out)), "stories", sid)
@@ -673,7 +684,7 @@ def story_pictures(s, out):
             lines.append({"when": when, "unit": unit, **({"phase": line["phase"]} if line.get("phase") else {}), "file": "@" + sid})
             continue
         when, unit, pic = line.get("when"), line.get("unit", 0), line.get("picture")
-        if when not in STORY_WHEN or not isinstance(unit, int) or (unit > 0) != (when in ("half", "one", "enter")) \
+        if when not in STORY_WHEN or not isinstance(unit, int) or (unit > 0) != (when in ("half", "one", "enter", "pray")) \
                 or not isinstance(pic, str) or not re.fullmatch(r"[a-z0-9-]{1,40}", pic):
             raise ValueError(f"story line {line} isn't one (when, unit for half/one, picture)")
         if not shown:
@@ -1920,7 +1931,8 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                 json.dump({"format": FORMAT, "kind": "stages", "skins": [key], "scenes": scenes_,
                            "texts": [list(t) for t in texts_],
                            "stages": stage_nodes(s["purgatorio"], fights_),
-                           "music": stage_music(s["purgatorio"], fights_)}, f, indent=1)
+                           "music": stage_music(s["purgatorio"], fights_),
+                           "scene_songs": scene_songs(s["purgatorio"])}, f, indent=1)
             notes_ = [f"{len(scenes_)} scenes"] + ([f"no story written yet for {', '.join(missing_)}"] if missing_ else [])
             results[key] = (True, "; ".join([m for m in [msg] if m] + notes_))
         except Exception as e:
