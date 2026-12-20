@@ -18,7 +18,7 @@ from . import art, audit, bundle, cards, covers, game, helpers, lor, lortext, ow
 FORMS = ".forms"  # built/<skin>.forms: another body a skin turns into, swapped in apart from it
 CARD = ".card"    # built/<skin>.card: the identity's card pictures, when they aren't in its body's file
 COVER = ".cover"  # built/<ally>.cover: an identity of our own's own card pictures (covers.py), not swapped in
-FORMAT = 93      # bump when built skins change shape: older builds are rebuilt on apply
+FORMAT = 94      # bump when built skins change shape: older builds are rebuilt on apply
 
 
 def _no_repeats(pairs):
@@ -297,7 +297,8 @@ def fight_edits(fights):
 def has_folder(fight):
     """A fight with a folder of its own (built/<fight>/, its manifest): one with bodies, story, entrance
     cards or music - the client patch finds a fight's song only through that manifest."""
-    return bool(fight.get("bodies") or fight.get("story") or fight.get("intros") or fight.get("music") or fight.get("prayers"))
+    return bool(fight.get("bodies") or fight.get("story") or fight.get("intros") or fight.get("music") or fight.get("prayers")
+                or fight.get("opening"))
 
 
 PG_BASE_STAGE = 10102     # a story stage of the game's to copy Purgatorio's stages from (their waves are ours)
@@ -719,6 +720,23 @@ SINNERS = ("Yi Sang", "Faust", "Don Quixote", "Ryoshu", "Meursault", "Hong Lu", 
            "Sinclair", "Outis", "Gregor")
 
 
+def _spoken(t, most):
+    return re.sub(r"[\x00-\x1f<>\s]+", " ", str(t)).strip()[:most]
+
+
+def opening_lines(s):
+    """A fight's opening ("opening": {"unit", "music_at", "lines": [{"who", "says", "at"}]}): lines its
+    boss's first round starts with, spoken in the battle's dialogue "at" ms in, the fight's first track
+    from its start beneath them and its second "music_at" ms in (0: never). Returns the manifest's
+    [{"unit", "music_at", "at", "who", "says"}]."""
+    o = s.get("opening")
+    if not o:
+        return []
+    unit, music_at = int(o["unit"]), int(o.get("music_at", 0))
+    return [{"unit": unit, "music_at": music_at, "at": int(l.get("at", 0)), "who": _spoken(l["who"], 64),
+             "says": _spoken(l.get("says") or "...", 400)} for l in o.get("lines") or []]
+
+
 def prayer_lines(s):
     """A fight's prayers ("prayers": {"unit", "after", "damage", "kill_at_ms", "sinners": [name, or
     {"name", "says"}]}): a boss that falls only to them - once it has lost "after" HP, each sinner
@@ -731,8 +749,7 @@ def prayer_lines(s):
     names = [x if isinstance(x, dict) else {"name": x} for x in (p.get("sinners") or SINNERS)]
     gap = round(int(p["kill_at_ms"]) / max(1, len(names) - 1)) if p.get("kill_at_ms") else 0
 
-    def clean(t, most):
-        return re.sub(r"[\x00-\x1f<>\s]+", " ", str(t)).strip()[:most]
+    clean = _spoken
     lines = []
     for who in names:
         name = clean(who["name"], 64)
@@ -1814,6 +1831,9 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
             if entrances:
                 notes.append(f"intros: {len(entrances)} boss entrance card(s)")
             prayed = prayer_lines(s)
+            opening = opening_lines(s)
+            if opening:
+                notes.append(f"opening: {len(opening)} lines")
             if prayed:
                 notes.append(f"prayers: {len(prayed)} after {prayed[0]['after']} HP lost")
             heard = skill_sounds(s, out)
@@ -1833,6 +1853,7 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                                **({"intros": entrances} if entrances else {}),
                                **({"sounds": heard} if heard else {}),
                                **({"prayers": prayed} if prayed else {}),
+                               **({"opening": opening} if opening else {}),
                                **({"enemy_names": s["enemy_names"]} if s.get("enemy_names") else {})), f, indent=1)
             results[key] = (True, "; ".join([msg] + notes))
         except Exception as e:
