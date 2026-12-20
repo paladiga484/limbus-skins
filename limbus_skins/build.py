@@ -1106,16 +1106,24 @@ def own_body(s, skins, game_dir, cache, data_dir, built_root, log=print):
     ev = s.get("evolves") or {}
     if ev.get("lor"):                               # what it becomes mid-fight: a second body of its own
         hp = ev.get("hp", 50)
-        if not isinstance(hp, int) or not 1 <= hp <= 99:
+        on = ev.get("skills")                       # or the first time it uses one of these skills (n: its own nn)
+        if on is not None and not (isinstance(on, list) and on and all(isinstance(n, int) and 1 <= n <= 99 for n in on)):
+            raise ValueError("evolves: skills must be a list of skill numbers (1-99)")
+        if on is None and (not isinstance(hp, int) or not 1 <= hp <= 99):
             raise ValueError("evolves: hp must be a percent, 1-99")
         later, more = one(ev["lor"], word + " " + (ev.get("word") or "Evolved"))
         bodies_.append({"appearance": later, "file": later + ".bundle", "fallback": donor})
-        man["shift"] = {"from": name, "to": later, "hp": hp}
-        man["notes"] = notes + [f"below {hp}% HP: {later} ({more[0] if more else 'drawn'})"]
+        if on is None:
+            man["shift"] = {"from": name, "to": later, "hp": hp}
+            man["notes"] = notes + [f"below {hp}% HP: {later} ({more[0] if more else 'drawn'})"]
+        else:
+            man["shifts"] = [{"from": name, "to": later, "skill": s["identity"] * 100 + n} for n in on]
+            man["notes"] = notes + [f"on its first skill: {later} ({more[0] if more else 'drawn'})"]
     with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as f:
         json.dump(man, f, indent=1)
     log(f"  ok   {s['key']}: its own body {name} ({notes[0] if notes else 'drawn'})"
-        + (f", then {man['shift']['to']} below {man['shift']['hp']}% HP" if man.get("shift") else ""))
+        + (f", then {man['shift']['to']} below {man['shift']['hp']}% HP" if man.get("shift") else "")
+        + (f", then {man['shifts'][0]['to']} on its first skill" if man.get("shifts") else ""))
     return name
 
 

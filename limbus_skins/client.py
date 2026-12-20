@@ -306,6 +306,8 @@ def fight_backdrops(data_dir, live):
     from importlib import resources
     with resources.files("limbus_skins").joinpath("data/skins.json").open(encoding="utf-8") as f:
         fights = json.load(f).get("fights") or {}
+    from .build import local_skins                  # the player's own fights too (never shipped)
+    fights = {**fights, **(local_skins().get("fights") or {})}
     story_stages = {}
     for man in sorted(glob.glob(os.path.join(data_dir, "built", "*", "manifest.json"))):
         m = _json(man)
@@ -701,8 +703,9 @@ def hp_shifts(data_dir, folders):
 
 
 def body_shifts(data_dir, live):
-    """["<from>><to>@<percent>"] for the live identities whose own body becomes another of their
-    own mid-fight (built/<skin>.body's "shift", or its "shifts": several, by how low its HP is)."""
+    """["<from>><to>@<percent>", "<from>><to>#<skill id>"] for the live identities whose own body
+    becomes another of their own mid-fight (built/<skin>.body's "shift", or its "shifts": several,
+    by how low its HP is or on using a skill)."""
     out = []
     for man in sorted(glob.glob(os.path.join(data_dir, "built", "*" + ".body", "manifest.json"))):
         m = _json(man)
@@ -710,10 +713,14 @@ def body_shifts(data_dir, live):
             continue
         names_ = {b.get("appearance") for b in m.get("bodies") or [] if isinstance(b, dict)}
         for sh in ([m["shift"]] if isinstance(m.get("shift"), dict) else []) + [x for x in m.get("shifts") or [] if isinstance(x, dict)]:
-            frm, to, hp = sh.get("from"), sh.get("to"), sh.get("hp")
-            if isinstance(frm, str) and isinstance(to, str) and frm != to and {frm, to} <= names_ and BODY_NAME.fullmatch(frm) \
-                    and BODY_NAME.fullmatch(to) and isinstance(hp, int) and 1 <= hp <= 99:
+            frm, to, hp, skill = sh.get("from"), sh.get("to"), sh.get("hp"), sh.get("skill")
+            if not (isinstance(frm, str) and isinstance(to, str) and frm != to and {frm, to} <= names_
+                    and BODY_NAME.fullmatch(frm) and BODY_NAME.fullmatch(to)):
+                continue
+            if isinstance(hp, int) and 1 <= hp <= 99:
                 out.append(f"{frm}>{to}@{hp}")
+            elif isinstance(skill, int) and 1 <= skill <= 999999999:
+                out.append(f"{frm}>{to}#{skill}")
     return out
 
 

@@ -4663,3 +4663,20 @@ class GameCheckHidden(unittest.TestCase):
                 mock.patch.object(mods.subprocess, "CREATE_NO_WINDOW", 0x08000000, create=True):
             self.assertTrue(mods.game_running())
         self.assertEqual(seen.get("creationflags"), 0x08000000)
+
+
+class BodyShiftOnSkill(unittest.TestCase):
+    def test_a_skill_rule_and_an_hp_rule_reach_the_ini(self):
+        from limbus_skins import client as cl
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "built", "x.body"))
+            man = {"kind": "body", "skins": ["x"],
+                   "bodies": [{"appearance": "11270_XAppearance"}, {"appearance": "11270_XPhase2Appearance"}],
+                   "shifts": [{"from": "11270_XAppearance", "to": "11270_XPhase2Appearance", "skill": 1127001},
+                              {"from": "11270_XAppearance", "to": "11270_XPhase2Appearance", "hp": 40},
+                              {"from": "11270_XAppearance", "to": "11270_XAppearance", "skill": 1127002}]}
+            with open(os.path.join(d, "built", "x.body", "manifest.json"), "w") as f:
+                json.dump(man, f)
+            self.assertEqual(cl.body_shifts(d, {"x"}), ["11270_XAppearance>11270_XPhase2Appearance#1127001",
+                                                        "11270_XAppearance>11270_XPhase2Appearance@40"])
+            self.assertEqual(cl.body_shifts(d, {"y"}), [])
