@@ -4696,7 +4696,10 @@ class Prayers(unittest.TestCase):
                 json.dump({"kind": "fight", "skins": ["giygas"], "prayers": lines + [{"unit": 1, "after": 1, "damage": 1,
                                                                                      "file": "../x.pic"}]}, f)
             got = client.fight_prayers(d, {"giygas"})
-            self.assertEqual([(u, a, n) for u, a, _, n, _ in got],
+            self.assertEqual([(u, a, n) for u, a, _, n, _, _ in got],
                              [(98851, 4000, f"prayer-98851-{k}.pic") for k in range(3)])
             self.assertEqual(client.fight_prayers(d, {"other"}), [])
             self.assertEqual(build.prayer_cards({}, out, d), [])
+            timed = build.prayer_cards({"prayers": {"unit": 7, "after": 1, "damage": 1, "kill_at_ms": 25400,
+                                                    "sinners": ["A", {"name": "B", "line": "a memory"}, "C"]}}, out, d)
+            self.assertEqual([l.get("gap") for l in timed], [12700] * 3)

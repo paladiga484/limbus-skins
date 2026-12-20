@@ -720,29 +720,34 @@ SINNERS = ("Yi Sang", "Faust", "Don Quixote", "Ryoshu", "Meursault", "Hong Lu", 
 
 
 def prayer_cards(s, out, data_dir):
-    """A fight's prayers ("prayers": {"unit", "after", "damage", "background", "sinners"}): a boss that
-    falls only to them - once it has lost "after" HP, each sinner prays in turn, each prayer a card
-    written into out/story/ and "damage" HP off it, the last one ending it. Returns the manifest's
-    [{"unit", "after", "damage", "file"}]."""
+    """A fight's prayers ("prayers": {"unit", "after", "damage", "kill_at_ms", "background", "idol",
+    "idol_name", "sinners": [name, or {"name", "memory": picture, "line"}]}; pictures under <data dir>/art):
+    a boss that falls only to them - once it has lost "after" HP, each sinner prays in turn, each
+    prayer a card written into out/story/ and "damage" HP off it, the last one ending it
+    "kill_at_ms" after the first. Returns the manifest's [{"unit", "after", "damage", "gap", "file"}]."""
     from PIL import Image
     from . import intros
     p = s.get("prayers")
     if not p:
         return []
     unit, after, damage = int(p["unit"]), int(p["after"]), int(p["damage"])
-    bg = None
-    if p.get("background"):
-        path = os.path.join(data_dir, "backgrounds", "src", os.path.basename(p["background"]))
-        bg = Image.open(path) if os.path.isfile(path) else None
-    names = p.get("sinners") or SINNERS
+
+    def picture(rel, folder="art"):
+        path = os.path.join(data_dir, folder, *str(rel).replace("\\", "/").split("/")) if rel else ""
+        return Image.open(path) if path and os.path.isfile(path) and ".." not in str(rel) else None
+    bg = picture(p.get("background"), os.path.join("backgrounds", "src"))
+    idol = picture(p.get("idol"))
+    names = [x if isinstance(x, dict) else {"name": x} for x in (p.get("sinners") or SINNERS)]
+    gap = round(int(p["kill_at_ms"]) / max(1, len(names) - 1)) if p.get("kill_at_ms") else 0
     os.makedirs(os.path.join(out, "story"), exist_ok=True)
     lines = []
-    for k, name in enumerate(names):
+    for k, who in enumerate(names):
         file = f"prayer-{unit}-{k}.pic"
-        img = intros.prayer_card(bg, name, damage, last=k == len(names) - 1)
+        img = intros.prayer_card(who["name"], damage, last=k == len(names) - 1, memory=picture(who.get("memory")),
+                                 memory_line=who.get("line", ""), idol=idol, idol_name=p.get("idol_name", ""), bg=bg)
         with open(os.path.join(out, "story", file), "wb") as f:
             f.write(covers.rgba_file(img))
-        lines.append({"unit": unit, "after": after, "damage": damage, "file": file})
+        lines.append({"unit": unit, "after": after, "damage": damage, "file": file, **({"gap": gap} if gap else {})})
     return lines
 
 
