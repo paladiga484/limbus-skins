@@ -18,7 +18,7 @@ from . import art, audit, bundle, cards, covers, game, helpers, lor, lortext, ow
 FORMS = ".forms"  # built/<skin>.forms: another body a skin turns into, swapped in apart from it
 CARD = ".card"    # built/<skin>.card: the identity's card pictures, when they aren't in its body's file
 COVER = ".cover"  # built/<ally>.cover: an identity of our own's own card pictures (covers.py), not swapped in
-FORMAT = 97      # bump when built skins change shape: older builds are rebuilt on apply
+FORMAT = 98      # bump when built skins change shape: older builds are rebuilt on apply
 
 
 def _no_repeats(pairs):
@@ -550,12 +550,19 @@ def story_asset(data_dir, *parts):
     return str(shipped) if shipped.is_file() or shipped.is_dir() else mine
 
 
-def backgrounds_spec():
+def backgrounds_spec(data_dir=None):
     """skins.json "backgrounds": {name: {"scenes": [scenario id prefixes], "map": {the game's background
     a script names: our picture}, "default": our picture}} - while one of those scenes plays, the
-    client patch hands the story player our pictures instead (Ayin's stage: Keter's floor)."""
+    client patch hands the story player our pictures instead (Ayin's stage: Keter's floor). The data
+    folder's local-skins.json may add its own (the shipped ones win a name both have)."""
     with resources.files("limbus_skins").joinpath("data/skins.json").open(encoding="utf-8") as f:
-        return json.load(f).get("backgrounds") or {}
+        out = json.load(f).get("backgrounds") or {}
+    try:
+        with open(os.path.join(data_dir, "local-skins.json"), encoding="utf-8") as f:
+            local = json.load(f).get("backgrounds") if data_dir else None
+    except (OSError, ValueError, TypeError):
+        local = None
+    return {**(local if isinstance(local, dict) else {}), **out}
 
 
 def build_backgrounds(spec, data_dir, out):
@@ -1897,7 +1904,7 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
         log(f"  standings: {len(done_)} story characters" + (f" (no picture yet: {', '.join(missing_)})" if missing_ else ""))
 
     # story backgrounds of our own: built/backgrounds/
-    bgs_ = backgrounds_spec() if (want_fights or want_rules) else {}
+    bgs_ = backgrounds_spec(data_dir) if (want_fights or want_rules) else {}
     if bgs_:
         out_ = os.path.join(built_root, "backgrounds")
         shutil.rmtree(out_, ignore_errors=True)
