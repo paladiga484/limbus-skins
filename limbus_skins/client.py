@@ -346,8 +346,9 @@ def part_cards(data_dir, live):
     from PIL import Image
     from .covers import dxt1_file
     from importlib import resources
+    from .build import local_skins
     with resources.files("limbus_skins").joinpath("data/skins.json").open(encoding="utf-8") as f:
-        rules = json.load(f).get("rules") or {}
+        rules = dict(json.load(f).get("rules") or {}, **(local_skins().get("rules") or {}))
     out = {}
     for key, rule in rules.items():
         spec = rule.get("purgatorio") if key in live else None
