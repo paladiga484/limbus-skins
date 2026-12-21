@@ -1,3 +1,19 @@
+# limbus-skins 1.13.0
+
+Changes
+- The Library's memories now play mid-fight in Purgatorio: stages with scenes in the middle of a battle get the script that starts them.
+- Every battle map of ours stands on Keter's floor.
+- Fights can open with lines, play their own song during a story scene, and end in prayers.
+- An identity drawn with its own body can take its second form on its first skill.
+- Fights of ours get their battle backgrounds.
+
+# limbus-skins 1.12.1
+
+Fixes
+- Windows: no window flashing every few seconds while the game runs.
+- Profile pictures for the Library of Ruina and Lobotomy Corporation identities come with the skins.
+- One unreadable stock card no longer stops the build.
+
 # limbus-skins 1.12.0
 
 Changes
