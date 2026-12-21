@@ -3096,7 +3096,13 @@
    "dupe_of": "baral",
    "game_title": "The Claw",
    "own_body": true,
-   "own_skills": true
+   "own_skills": true,
+   "pfp": "ruina-baral",
+   "pfp_box": [
+    0,
+    0,
+    348
+   ]
   },
   "binah-id": {
    "identity": 10993,
@@ -6155,7 +6161,13 @@
    "evolves": {
     "appearance": "1587_Philip_AwakenAppearance",
     "hp": 50
-   }
+   },
+   "pfp": "pfp-philip",
+   "pfp_box": [
+    110,
+    5,
+    200
+   ]
   },
   "yuna-limbus": {
    "identity": 10231,
@@ -7523,7 +7535,13 @@
     ]
    },
    "script": false,
-   "hidden": false
+   "hidden": false,
+   "pfp": "roland-v1",
+   "pfp_box": [
+    40,
+    0,
+    420
+   ]
   },
   "faust-bari": {
    "identity": 10251,

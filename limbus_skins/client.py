@@ -362,7 +362,8 @@ def fight_backdrops(data_dir, live):
 
 def part_cards(data_dir, live):
     """{"<part>.dxt": path} - the Part card pictures of the rules in live play that name one
-    ("purgatorio": {"card": a picture in <data dir>/art/partcard/}), made once into built/partcard/."""
+    ("purgatorio": {"card": a picture in <data dir>/art/partcard/, else data/art/partcard/}), made once into
+    built/partcard/."""
     from PIL import Image
     from .covers import dxt1_file
     from importlib import resources
@@ -376,6 +377,8 @@ def part_cards(data_dir, live):
         if not isinstance(name, str) or "/" in name or "\\" in name or name.startswith("."):
             continue
         src = os.path.join(data_dir, "art", "partcard", name)
+        if not os.path.isfile(src):                         # else the one shipped in data/art/partcard/
+            src = str(resources.files("limbus_skins").joinpath("data", "art", "partcard", name))
         if not os.path.isfile(src):
             continue
         dst = os.path.join(data_dir, "built", "partcard", f"{int(spec['part'])}.dxt")
