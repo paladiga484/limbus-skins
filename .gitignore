@@ -21,3 +21,6 @@ limbus_skins/data/mods/
 # the identities' pfp pictures (fan art and Ruina's): put in at release (limbus-ps ship_story.py), never in git
 limbus_skins/data/art/pfps/
 limbus_skins/data/art/partcard/
+
+# the songs the packages carry (README Credits): put in at release (limbus-ps ship_story.py), never in git
+limbus_skins/data/music/

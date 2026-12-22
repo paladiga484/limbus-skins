@@ -1,0 +1,63 @@
+{
+ "bundle": "char/char_11.pres",
+ "head": null,
+ "poses": {
+  "AtkReady_Z": {
+   "file": "AtkReady_Z.png",
+   "pivot": [
+    0.579592,
+    0.12845
+   ]
+  },
+  "Charm_F": {
+   "file": "Charm_F.png",
+   "pivot": [
+    0.601036,
+    0.073696
+   ]
+  },
+  "Damaged": {
+   "file": "Damaged.png",
+   "pivot": [
+    0.561966,
+    0.132196
+   ]
+  },
+  "Default": {
+   "file": "Default.png",
+   "pivot": [
+    0.57234,
+    0.128527
+   ]
+  },
+  "Guard": {
+   "file": "Guard.png",
+   "pivot": [
+    0.676565,
+    0.129136
+   ]
+  },
+  "Move": {
+   "file": "Move.png",
+   "pivot": [
+    0.585502,
+    0.15572
+   ]
+  },
+  "Sleep_S2": {
+   "file": "Sleep_S2.png",
+   "pivot": [
+    0.589691,
+    0.220399
+   ]
+  },
+  "SpecialAtk_S1": {
+   "file": "SpecialAtk_S1.png",
+   "pivot": [
+    0.778539,
+    0.226257
+   ]
+  }
+ },
+ "prefab": "BigBird"
+}

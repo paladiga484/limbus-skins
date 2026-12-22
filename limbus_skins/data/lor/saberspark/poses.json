@@ -1,0 +1,14 @@
+{
+ "bundle": "mod",
+ "head": null,
+ "poses": {
+  "Default": {
+   "file": "Default.png",
+   "pivot": [
+    0.5,
+    0.0
+   ]
+  }
+ },
+ "prefab": "saberspark"
+}

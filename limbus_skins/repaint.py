@@ -1348,7 +1348,7 @@ def idle_image(bundle_or_path, appearance, height=360):
             else next(iter(doc.get("animations") or {}), None)
         img, _ = spine.render(doc, pages, texs, sp["skin"], ppu=0.25, anim=anim)   # the idle's first moment
         break
-    if img is None:
+    if img is None or not img.getbbox():          # no rig, or one whose texture is in another bundle (Alyssa's)
         for name, (sprites, _) in clip_frames(env, ids).items():
             if name.endswith("Default") and sprites:
                 img = render(sprites[0])[0]

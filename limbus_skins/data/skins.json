@@ -278,12 +278,7 @@
    "ally": 11297,
    "becomes": "the Priest",
    "source": "8378_Priest_BossAppearance",
-   "tested": false,
-   "cover": "10Priest",
-   "cover_face": [
-    930,
-    440
-   ]
+   "tested": false
   },
   "kromer": {
    "identity": 10204,
@@ -2655,7 +2650,8 @@
     }
    },
    "name": "Apocalypse Bird",
-   "game_title": "The Black Forest::\nThree Birds as One"
+   "game_title": "The Black Forest::\nThree Birds as One",
+   "pfp": "apocalypse-bird"
   }
  },
  "bosses": {
@@ -3084,7 +3080,13 @@
     },
     "def": -5
    },
-   "cover_art": "greencliff"
+   "cover_art": "greencliff",
+   "pfp_of": "greencliff",
+   "pfp_frame": [
+    245,
+    15,
+    330
+   ]
   },
   "baral-id": {
    "identity": 10892,
@@ -4499,9 +4501,9 @@
    },
    "pfp": "ruina-argalia",
    "pfp_box": [
-    132,
-    0,
-    384
+    180,
+    85,
+    240
    ],
    "standing": "argalia-full.png"
   },
@@ -4828,7 +4830,12 @@
     "defense": {
      "lor_card": 703811
     }
-   }
+   },
+   "pfp_frame": [
+    60,
+    60,
+    420
+   ]
   },
   "xiao-ruina": {
    "identity": 10830,
@@ -5670,7 +5677,16 @@
      "lor_card": 403001
     }
    },
-   "standing": "salvador.png"
+   "standing": "salvador.png",
+   "pfp_frame": [
+    35,
+    35,
+    220
+   ],
+   "cover_face": [
+    145,
+    60
+   ]
   },
   "oscar-ruina": {
    "identity": 11130,
@@ -5827,7 +5843,16 @@
      "lor_card": 408001
     }
    },
-   "standing": "oscar.png"
+   "standing": "oscar.png",
+   "pfp_frame": [
+    290,
+    0,
+    270
+   ],
+   "cover_face": [
+    424,
+    30
+   ]
   },
   "pamela-ruina": {
    "identity": 10330,
@@ -5986,7 +6011,16 @@
      "lor_card": 408005
     }
    },
-   "standing": "pamela.png"
+   "standing": "pamela.png",
+   "pfp_frame": [
+    25,
+    290,
+    220
+   ],
+   "cover_face": [
+    135,
+    312
+   ]
   },
   "pameli-ruina": {
    "identity": 10430,
@@ -6145,7 +6179,16 @@
      "lor_card": 408005
     }
    },
-   "standing": "pameli.png"
+   "standing": "pameli.png",
+   "pfp_frame": [
+    136,
+    290,
+    220
+   ],
+   "cover_face": [
+    246,
+    312
+   ]
   },
   "philip-limbus": {
    "identity": 11031,
@@ -6263,7 +6306,12 @@
    "source": "1465_LaNoirContemporaryAppearance",
    "unit": 1465,
    "title": "Gustave (Limbus) - Le Noir Sales Associate",
-   "becomes": "Gustave as Limbus Company draws them: the boss's own body and whole moveset, as an identity of their own"
+   "becomes": "Gustave as Limbus Company draws them: the boss's own body and whole moveset, as an identity of their own",
+   "pfp_frame": [
+    40,
+    30,
+    370
+   ]
   },
   "floor-manager-limbus": {
    "identity": 10332,
@@ -6275,7 +6323,12 @@
    "source": "1481_3F_BossAppearance",
    "unit": 1481,
    "title": "Floor Manager (Limbus) - Grand Magasin 3F",
-   "becomes": "Floor Manager as Limbus Company draws them: the boss's own body and whole moveset, as an identity of their own"
+   "becomes": "Floor Manager as Limbus Company draws them: the boss's own body and whole moveset, as an identity of their own",
+   "pfp_frame": [
+    300,
+    60,
+    560
+   ]
   },
   "chaplain-limbus": {
    "identity": 10530,
@@ -6299,7 +6352,12 @@
    "source": "1485_WarderAppearance",
    "unit": 1485,
    "title": "The Warden (Limbus) - Grand Magasin",
-   "becomes": "The Warden as Limbus Company draws them: the boss's own body and whole moveset, as an identity of their own"
+   "becomes": "The Warden as Limbus Company draws them: the boss's own body and whole moveset, as an identity of their own",
+   "pfp_frame": [
+    10,
+    40,
+    480
+   ]
   },
   "annette-limbus": {
    "identity": 10931,
@@ -6323,7 +6381,12 @@
    "source": "1496_B2_Needle_KingAppearance",
    "unit": 1496,
    "title": "King of Needleworks (Limbus) - Grand Magasin B2",
-   "becomes": "King of Needleworks as Limbus Company draws them: the boss's own body and whole moveset, as an identity of their own"
+   "becomes": "King of Needleworks as Limbus Company draws them: the boss's own body and whole moveset, as an identity of their own",
+   "pfp_frame": [
+    174,
+    10,
+    320
+   ]
   },
   "sous-chef-limbus": {
    "identity": 10731,
@@ -6359,7 +6422,12 @@
    "source": "1488_B3_ControllerAppearance",
    "unit": 1488,
    "title": "The Overseer (Limbus) - Grand Magasin B3",
-   "becomes": "The Overseer as Limbus Company draws them: the boss's own body and whole moveset, as an identity of their own"
+   "becomes": "The Overseer as Limbus Company draws them: the boss's own body and whole moveset, as an identity of their own",
+   "pfp_frame": [
+    110,
+    90,
+    320
+   ]
   },
   "jia-mu-limbus": {
    "identity": 10632,
@@ -7572,7 +7640,12 @@
     "folder": "Verrrrity",
     "body": "11113_Outis_Tcorp_ThirdAppearance"
    },
-   "credit": "Verrrrity 199"
+   "credit": "Verrrrity 199",
+   "pfp_frame": [
+    900,
+    60,
+    560
+   ]
   },
   "nursefather-kira": {
    "identity": 11151,
@@ -7617,7 +7690,13 @@
     "folder": "Rodion_Knight_of_Despair",
     "body": "10913_Rodion_KnightOfDespairAppearance"
    },
-   "credit": "mod 159 (7fa199...)"
+   "credit": "mod 159 (7fa199...)",
+   "pfp": "nishikujic-18",
+   "pfp_box": [
+    800,
+    20,
+    440
+   ]
   },
   "ricardo-id": {
    "identity": 10760,
@@ -7995,6 +8074,163 @@
     "stands": 5.48
    },
    "pfp": "pfp-one-sin"
+  },
+  "saberspark": {
+   "identity": 11270,
+   "base": 11201,
+   "roster": true,
+   "tested": false,
+   "name": "Saberspark",
+   "game_title": "New Cartoon\nCrush",
+   "title": "Saberspark - Gregor",
+   "becomes": "Saberspark as an identity of their own (Gregor's slot): starts as his pencil drawing, takes his coloured E.G.O form on his first skill; own skills, all Lust and unbreakable (S1 110 + 30), never staggered, max buffs, his own voice",
+   "own_body": true,
+   "lor": {
+    "bundle": "mod",
+    "prefab": "saberspark-drawn",
+    "measure": "figure",
+    "idle_time": 2.4,
+    "smear": [
+     "move",
+     "S1",
+     "S2",
+     "S3"
+    ],
+    "map": {
+     "idle": [
+      "Default"
+     ],
+     "move": [
+      "Default"
+     ],
+     "gud": [
+      "Default"
+     ],
+     "miss": [
+      "Default"
+     ],
+     "dmg": [
+      "Default"
+     ],
+     "dead": [
+      "Default"
+     ],
+     "S1": [
+      "Default"
+     ],
+     "S2": [
+      "Default"
+     ],
+     "S3": [
+      "Default"
+     ]
+    }
+   },
+   "texts": {
+    "1": {
+     "name": "Oh My God"
+    },
+    "2": {
+     "name": "Who Is She?"
+    },
+    "3": {
+     "name": "New Cartoon Crush Unlocked"
+    }
+   },
+   "pfp": "saberspark",
+   "own_skills": true,
+   "voices": "saberspark",
+   "sins": {
+    "all": "SCARLET"
+   },
+   "evolves": {
+    "skills": [
+     1,
+     2,
+     3
+    ],
+    "word": "EGO",
+    "lor": {
+     "bundle": "mod",
+     "prefab": "saberspark",
+     "measure": "figure",
+     "idle_time": 2.4,
+     "smear": [
+      "move",
+      "S1",
+      "S2",
+      "S3"
+     ],
+     "map": {
+      "idle": [
+       "Default"
+      ],
+      "move": [
+       "Default"
+      ],
+      "gud": [
+       "Default"
+      ],
+      "miss": [
+       "Default"
+      ],
+      "dmg": [
+       "Default"
+      ],
+      "dead": [
+       "Default"
+      ],
+      "S1": [
+       "Default"
+      ],
+      "S2": [
+       "Default"
+      ],
+      "S3": [
+       "Default"
+      ]
+     }
+    }
+   },
+   "buffs": {
+    "balance": false,
+    "hp": 10.0,
+    "speed": 20,
+    "power": 50,
+    "coin": 20,
+    "resist": 0.25,
+    "stagger": "none"
+   },
+   "moves": {
+    "1": {
+     "attributeType": "SCARLET",
+     "atkType": "SLASH",
+     "defaultValue": 110,
+     "coins": [
+      30
+     ],
+     "super": true
+    },
+    "2": {
+     "attributeType": "SCARLET",
+     "atkType": "PENETRATE",
+     "defaultValue": 90,
+     "coins": [
+      30
+     ],
+     "super": true
+    },
+    "3": {
+     "attributeType": "SCARLET",
+     "atkType": "PENETRATE",
+     "defaultValue": 70,
+     "coins": [
+      30,
+      30
+     ],
+     "super": true
+    }
+   }
   }
  },
  "kits": {
@@ -10135,7 +10371,7 @@
   },
   "blue-reverberation": {
    "title": "The Blue Reverberation vs. the Black Silence (EXP Luxcavation, stage 15's tab, every day)",
-   "becomes": "EXP Luxcavation's stage 15 becomes Library of Ruina's last night on the Floor of General Works: Argalia, the Blue Reverberation; then Twisted Argalia; then Roland, the Black Silence, as Library of Ruina draws his reception: every workshop weapon in turn, ending in Furioso. In Purgatorio's Canto IV the three are stages of their own, in Ruina's order: Argalia, the Black Silence's reception, the Third Encounter",
+   "becomes": "EXP Luxcavation's stage 15 becomes Library of Ruina's last night on the Floor of General Works: Argalia, the Blue Reverberation; then Roland, the Black Silence, as Library of Ruina draws his reception: every workshop weapon in turn, ending in Furioso; then Twisted Argalia. In Purgatorio's Canto IX the three are stages of their own, in the same order",
    "tested": false,
    "records": {
     "battle-exp-dungeon": {
@@ -10164,7 +10400,7 @@
         },
         "unitList": [
          {
-          "unitID": 98811,
+          "unitID": 98812,
           "unitCount": 1,
           "unitLevel": 63
          }
@@ -10181,7 +10417,7 @@
         },
         "unitList": [
          {
-          "unitID": 98812,
+          "unitID": 98811,
           "unitCount": 1,
           "unitLevel": 63
          }
@@ -10673,14 +10909,14 @@
      "scene": "BR_OVERTURE"
     },
     {
-     "when": "one",
-     "unit": 98811,
-     "scene": "BR_TURN"
-    },
-    {
      "when": "half",
      "unit": 98812,
      "scene": "BR_SILENCE"
+    },
+    {
+     "when": "one",
+     "unit": 98811,
+     "scene": "BR_TURN"
     }
    ],
    "bodies": {
@@ -14716,7 +14952,10 @@
         "exit": "PG202B",
         "title": "Nothing There",
         "place": "Beneath the Library",
-        "desc": "The first of Angela's open books. It wants a face."
+        "desc": "The first of Angela's open books. It wants a face.",
+        "music": {
+         "file": "shanghaivania.ogg"
+        }
        }
       ]
      },
@@ -14755,7 +14994,10 @@
         "exit": "PG206B",
         "title": "The Crying Children",
         "place": "The Floor of Literature",
-        "desc": "A book that weeps. Every tear is on fire."
+        "desc": "A book that weeps. Every tear is on fire.",
+        "music": {
+         "file": "shanghaivania.ogg"
+        }
        }
       ],
       "number": "4",
@@ -14797,7 +15039,10 @@
         "exit": "PG208B",
         "title": "The Red Mist",
         "place": "The Floor of Language",
-        "desc": "A book of the strongest Fixer the City ever had."
+        "desc": "A book of the strongest Fixer the City ever had.",
+        "music": {
+         "file": "shanghaivania.ogg"
+        }
        }
       ],
       "number": "6",
@@ -14839,7 +15084,10 @@
         "exit": "PG210B",
         "title": "Zena and Baral",
         "place": "The Library Entrance",
-        "desc": "The Head sends its own to close the Library."
+        "desc": "The Head sends its own to close the Library.",
+        "music": {
+         "file": "shanghaivania.ogg"
+        }
        }
       ],
       "number": "8",
@@ -14866,7 +15114,10 @@
         "exit": "PG204B",
         "title": "The Blue Reverberation",
         "place": "Floor of General Works",
-        "desc": "Roland's brother-in-law has walked out of his book."
+        "desc": "Roland's brother-in-law has walked out of his book.",
+        "music": {
+         "file": "argalia-reverberation.ogg"
+        }
        },
        {
         "fight": "blue-reverberation",
@@ -14874,11 +15125,14 @@
         "waves": [
          1
         ],
-        "enter": "PG204E",
-        "exit": "PG204F",
-        "title": "The Distorted Reverberation",
-        "place": "Floor of General Works",
-        "desc": "The book would not close. He changed instead."
+        "enter": "PG204C",
+        "exit": "PG204D",
+        "title": "The Black Silence",
+        "place": "Library Entrance",
+        "desc": "Roland, with nothing left but the grief.",
+        "music": {
+         "file": "gone-angels.ogg"
+        }
        },
        {
         "fight": "blue-reverberation",
@@ -14886,11 +15140,14 @@
         "waves": [
          2
         ],
-        "enter": "PG204C",
-        "exit": "PG204D",
-        "title": "The Black Silence",
-        "place": "Library Entrance",
-        "desc": "Roland, with nothing left but the grief."
+        "enter": "PG204E",
+        "exit": "PG204F",
+        "title": "The Distorted Reverberation",
+        "place": "Floor of General Works",
+        "desc": "Nobody shelved the book. He got out of it.",
+        "music": {
+         "file": "blue-distorted.ogg"
+        }
        }
       ]
      },
@@ -14960,6 +15217,14 @@
     960,
     170,
     370
+   ]
+  },
+  "10913": {
+   "pfp": "nishikujic-18",
+   "pfp_box": [
+    800,
+    20,
+    440
    ]
   }
  },

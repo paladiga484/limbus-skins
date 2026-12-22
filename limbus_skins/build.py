@@ -18,7 +18,7 @@ from . import art, audit, bundle, cards, covers, game, helpers, lor, lortext, ow
 FORMS = ".forms"  # built/<skin>.forms: another body a skin turns into, swapped in apart from it
 CARD = ".card"    # built/<skin>.card: the identity's card pictures, when they aren't in its body's file
 COVER = ".cover"  # built/<ally>.cover: an identity of our own's own card pictures (covers.py), not swapped in
-FORMAT = 100     # bump when built skins change shape: older builds are rebuilt on apply
+FORMAT = 101     # bump when built skins change shape: older builds are rebuilt on apply
 
 
 def _no_repeats(pairs):
@@ -178,7 +178,7 @@ def with_allies(skins):
         a = {"key": k, "kind": "identity", "identity": s["ally"], "of": s["identity"], "folder": s["identity"],
              "becomes": f"{s.get('becomes') or key} - as an identity of its own", "tested": False}
         a.update({f: s[f] for f in ("source", "helper", "script", "cover", "cover_face", "cover_zoom", "game_title",
-                                    "pfp", "pfp_box", "card_mod") if f in s})
+                                    "pfp", "pfp_box", "pfp_frame", "card_mod") if f in s})
         unit, unlock = s.get("ally_unit", s.get("unit")), s.get("ally_unlock", s.get("unlock"))
         if unit is not None:
             a["unit"] = unit
@@ -341,7 +341,8 @@ def purgatorio_records(spec, fights):
     left out]}]}]}; fights: {fight key: its skin} (only fights being built: a stage whose fight isn't is
     left out - its enemies wouldn't exist - and a Canto left with none is too). Each stage is a story
     stage of the game's with the fight's own waves and the stories that open and close it
-    (`enter`/`exit`: scenario ids)."""
+    (`enter`/`exit`: scenario ids), fought as a focused encounter: its enemies are the fight's under
+    helpers.focus_id (focus_records makes them)."""
     part, region = int(spec["part"]), spec.get("region", "p")
     chapters, ui, stages = [], [], {}
     for c in spec.get("cantos") or []:
@@ -366,7 +367,9 @@ def purgatorio_records(spec, fights):
             if scenes:                       # mid-battle scenes, as the game's own stages carry them
                 story["others"] = [{"phase": "AFTER_ROUND_END", "storyIndex": i, "storyID": sid}
                                    for i, sid in enumerate(scenes)]
+            waves = [dict(w, unitList=[dict(u, unitID=helpers.focus_id(u["unitID"])) for u in w["unitList"]]) for w in waves]
             stages[node] = dict({helpers.CLONE: PG_BASE_STAGE, "waveList": waves,
+                                 "stageType": "Abnormality", "isBatonPassOn": "TRUE",
                                  "stageScriptList": exp.get("stageScriptList") or (["Normal"] if scenes else []),
                                  "participantInfo": exp.get("participantInfo", {"min": 1, "max": 7}),
                                  "staminaCost": 0, "rewardList": [], "questlist": [], "stageLevel": st.get("level", 60),
@@ -389,6 +392,25 @@ def purgatorio_records(spec, fights):
     return {"part": {part: {helpers.CLONE: 1, "sprName": spec.get("banner", "Part1"), "subchapterList": chapters,
                             "subchapterUIList": ui}},
             "battle-story": stages}
+
+
+def focus_records(record_edits, unit_of, phases=()):
+    """The units a part's focused stages field: {"abnormality-unit": {...}, "abnormality-part": {...}},
+    from the fights' finished enemies (kits, passives and all). unit_of(enemy id) is the game unit an
+    enemy was copied from; phases: the fights' phase_lines(), whose later skills the unit must know."""
+    enemies, out = record_edits.get("enemy", {}), {"abnormality-unit": {}, "abnormality-part": {}}
+    wanted = {int(u["unitID"]) + 10000 for st in record_edits.get("battle-story", {}).values()
+              if st.get("stageType") == "Abnormality" for w in st["waveList"] for u in w["unitList"]}
+    for i in sorted(wanted):
+        base = unit_of(i)
+        if base is None or i not in enemies:
+            raise ValueError(f"enemy {i}: no record to make a focused encounter of")
+        rec = dict(copy.deepcopy(base), id=i)
+        helpers.set_fields(rec, enemies[i])
+        unit, part = helpers.focused(rec, [b for p in phases if p["unit"] == i for _, b in p["skills"]])
+        out["abnormality-unit"].update(unit)
+        out["abnormality-part"].update(part)
+    return out if wanted else {}
 
 
 def stage_nodes(spec, fights):
@@ -1666,12 +1688,14 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                     s.setdefault("_says", {})[ident["attributeList"][int(n_) - 1]["skillId"]] = words_
                 for n_, clip_ in (kit_.get("sounds") or {}).items():  # and its own sound (from the player's LobCorp)
                     s.setdefault("_sounds", {})[ident["attributeList"][int(n_) - 1]["skillId"]] = clip_
+        def unit_of_(i_):
+            base_ = record_edits.get("enemy", {}).get(i_, {}).get(helpers.CLONE)
+            return next((r for rs in units.values() for r in rs if r.get("id") == base_ and "appearance" in r), None)
         for s in want_fights:                       # bosses changing form in place: what each form takes
             if s.get("_phase_chain"):
-                def unit_of_(i_, s_=s):
-                    base_ = record_edits.get("enemy", {}).get(i_, {}).get(helpers.CLONE)
-                    return next((r for rs in units.values() for r in rs if r.get("id") == base_ and "appearance" in r), None)
                 s["_phases"] = phase_lines(s, record_edits.get("enemy", {}), unit_of_)
+        for table_, recs_ in focus_records(record_edits, unit_of_, [p_ for s in want_fights for p_ in s.get("_phases") or []]).items():
+            record_edits.setdefault(table_, {}).update(recs_)
         for i_ in [k_ for k_ in new_skills if k_ // 100 not in clones and k_ not in fight_skills and k_ not in form_skills]:
             skill_swaps.pop(i_, None)                   # an identity refused: none of its skills
             record_edits.get("skill", {}).pop(i_, None)
@@ -2080,7 +2104,8 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                     # lends the game is its sinner's, never shown)
                     from . import lor as lormod
                     got = lormod.shipped_poses(s["lor"]["bundle"], s["lor"]["prefab"], s["lor"].get("head")) or {}
-                    portrait, idle = got.get("Default", (None,))[0], None
+                    portrait = got.get("Default", (None,))[0]
+                    idle = portrait if not face else None    # its pfp framed on its face, as a body's is
                     s = dict(s, cover="Ruina pose")
                 card_mod = None if s.get("cover_art") else (s.get("card_mod") or (s.get("mod") or {}).get("folder"))
                 shipped = covers.mod_cards(mod_root(mods_dir(data_dir), card_mod)) if card_mod else {}
@@ -2090,9 +2115,18 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                     try:                                # (the player's own: none here is no reason to lose the rest)
                         pfp_art = covers.pfp_picture(data_dir, s["pfp"], s.get("pfp_box"))
                         # and the tall card the identity select list shows, from the same picture
-                        pfp_info = covers.pfp_card(data_dir, s["pfp"], s.get("pfp_box"))
+                        pfp_info = covers.pfp_card(data_dir, s["pfp"], s.get("pfp_box"), theme=theme_of(s))
                     except covers.CoverError as e:
                         log(f"  cover {k}: {e}")
+                of_ = s.get("pfp_of")                   # another skin's built body for its pfp (Greencliff's green one)
+                if of_ in skins and pfp_art is None and os.path.isdir(os.path.join(built_root, of_, "files")):
+                    seen = covers.built_idle(os.path.join(built_root, of_, "files"),
+                                             pfp_body(of_, skins[of_], ids, helper_units, set(boss))[0])
+                    if seen is not None and s.get("pfp_frame"):
+                        pfp_art = covers.framed(seen, s["pfp_frame"])
+                if s.get("pfp_frame") and not of_ and not face:   # the other cards look where the pfp does
+                    x_, y_, n_ = s["pfp_frame"]
+                    face = [x_ + n_ / 2, y_ + n_ / 4]
                 overlay = {}
                 if shipped and set(shipped) != set(covers.SIZES):
                     overlay, shipped = shipped, {}      # only some drawn anew: over what it would show anyway
@@ -2101,6 +2135,8 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                     stock = covers.stock_pictures(game_dir, cache, s.get("folder") or s["base"])
                     if pfp_art is not None:
                         shipped = dict(shipped, _profile=pfp_art.convert("RGB"))
+                    elif s.get("pfp_frame"):            # its square on the mod's own full card
+                        shipped = dict(shipped, _profile=covers.framed(shipped[""], s["pfp_frame"]))
                     if pfp_info is not None:
                         shipped = dict(shipped, _info=pfp_info)
                     shutil.rmtree(out, ignore_errors=True)
@@ -2155,11 +2191,11 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                 shutil.rmtree(out, ignore_errors=True)
                 os.makedirs(os.path.join(out, "pics"))
                 files = []
-                art, face = (portrait, face) if portrait is not None else (idle, covers.sprite_face(idle))
+                art, face = (portrait, face) if portrait is not None else (idle, face or covers.sprite_face(idle))
                 pics_ = covers.pictures(art, stock, face, float(zoom if zoom is not None else 1.0) if portrait is not None else 1.0,
                                         pfp=idle, bg=bg if portrait is not None else None,
                                         pfp_face=pfp_face if portrait is not None else None,
-                                        theme=theme_of(s), pfp_art=pfp_art)
+                                        theme=theme_of(s), pfp_art=pfp_art, pfp_frame=None if of_ else s.get("pfp_frame"))
                 if pfp_info is not None:                # the identity select list's card: from the pfp's picture
                     from PIL import Image
                     pics_["_info"] = pfp_info.resize(pics_["_info"].size, Image.LANCZOS)
@@ -2174,7 +2210,7 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                         f.write(covers.dxt1_file(im))
                 made = ([f"art {s['cover_art']}"] if s.get("cover_art") else [f"story {s['cover']}"]) if portrait is not None else []
                 made += [f"mod {card_mod} ({', '.join(x or 'card' for x in sorted(overlay))})"] if overlay else []
-                made += [f"idle {body_of[k]}"] if idle is not None else []
+                made += [f"idle {body_of[k]}"] if idle is not None and idle is not portrait else []
                 with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as f:
                     json.dump({"format": FORMAT, "kind": "cover", "skins": [k], "identity": s["identity"],
                                "from": " + ".join(made), "files": files}, f, indent=1)
@@ -2300,18 +2336,32 @@ def _pfps(keys, skins, results, ids, helper_units, boss, game_dir, cache, data_d
         s, out = skins[k], os.path.join(built_root, k + COVER)
         app, own = body[k]
         try:
-            if not app:
-                raise covers.CoverError("its body isn't known")
-            if own:
+            stock = covers.stock_pictures(game_dir, cache, s["identity"])
+            size = stock["_profile"].size if stock.get("_profile") is not None else covers.SIZES["_profile"]
+            pic, made = None, f"idle {app}"
+            if s.get("pfp"):                            # a pfp picture of its own
                 try:
-                    idle = covers.built_idle(os.path.join(built_root, k, "files"), app)
-                except Exception as e:              # a body that won't render keeps the game's pfp
-                    raise covers.CoverError(f"its idle didn't render: {e}")
-            else:
-                idle = cached.get(app)
-            if idle is None:
-                raise covers.CoverError(f"no idle frame of {app}")
-            pic = covers.profile(idle, covers.stock_pictures(game_dir, cache, s["identity"]))
+                    square = covers.pfp_picture(data_dir, s["pfp"], s.get("pfp_box"))
+                    pic = covers.grounded(square, size, stock.get("_profile", stock.get("", square)))
+                    made = f"pfp {s['pfp']}"
+                except covers.CoverError as e:
+                    log(f"  pfp {k}: {e}")
+            if pic is None:
+                if not app:
+                    raise covers.CoverError("its body isn't known")
+                if own:
+                    try:
+                        idle = covers.built_idle(os.path.join(built_root, k, "files"), app)
+                    except Exception as e:              # a body that won't render keeps the game's pfp
+                        raise covers.CoverError(f"its idle didn't render: {e}")
+                else:
+                    idle = cached.get(app)
+                if idle is None:
+                    raise covers.CoverError(f"no idle frame of {app}")
+                if s.get("pfp_frame"):
+                    pic = covers.grounded(covers.framed(idle, s["pfp_frame"]), size, stock.get("_profile", stock.get("", idle)))
+                else:
+                    pic = covers.profile(idle, stock)
             name = covers.file_name(s["identity"], "_profile")
             shutil.rmtree(out, ignore_errors=True)
             os.makedirs(os.path.join(out, "pics"))
@@ -2319,8 +2369,8 @@ def _pfps(keys, skins, results, ids, helper_units, boss, game_dir, cache, data_d
                 f.write(covers.dxt1_file(pic))
             with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as f:
                 json.dump({"format": FORMAT, "kind": "cover", "pfp": True, "skins": [k], "identity": s["identity"],
-                           "from": f"idle {app}", "files": [name]}, f, indent=1)
-            note = f"pfp: idle {app}"
+                           "from": made, "files": [name]}, f, indent=1)
+            note = f"pfp: {made}"
         except Exception as e:
             shutil.rmtree(out, ignore_errors=True)
             note = f"no pfp ({failure(data_dir, k, e)}): the game's own"

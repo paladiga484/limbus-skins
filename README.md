@@ -53,7 +53,11 @@ story artwork (chapters 1 and 5 to 8); the packages carry them, this repository 
 story sprites and battle body come from the Library of Ruina Steam Workshop mod 2884559316, Kether
 Final Realization - Ayin (its author's work). The story voices
 (Roland's poem, Argalia) are recordings made for this project; the Black Silence Elite Redux
-Rolands are zhumo's (art) and MVsir's (program) mod, shipped with permission.
+Rolands are zhumo's (art) and MVsir's (program) mod, shipped with permission. Saberspark is a
+parody of the YouTuber of that name, not made or approved by him.
+
+Two songs come with the packages, neither ours: "Was it worth it?" (music cover: Cynical, original
+music: Solunary) and the "SHANGHAIVANIA" cover by Inktale and We Finna Box.
 
 The pfps of the Ruina and Lobotomy Corporation identities are fan art (much of it by
 [NishikujiC](https://x.com/NishikujiC), with massive thanks) and Library of Ruina's own artwork.

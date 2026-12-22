@@ -149,10 +149,20 @@ def wordings(data_dir, live):
 MUSIC = re.compile(r"[A-Za-z0-9_-]{1,60}\.(ogg|mp3|wav|flac)")
 
 
+def track(data_dir, name):
+    """Where a song is: this machine's <data dir>/music/<name>, else the one limbus-skins ships
+    (data/music/), else None."""
+    from importlib import resources
+    mine = os.path.join(data_dir, "music", name)
+    if os.path.isfile(mine):
+        return mine
+    shipped = str(resources.files("limbus_skins").joinpath("data", "music", name))
+    return shipped if os.path.isfile(shipped) else None
+
+
 def fight_music(data_dir, live):
-    """[(request, dungeon id, file name, path, second)] for the fights in live whose music is on
-    this machine (<data dir>/music/<file>: friend's own tracks, never built, shipped or
-    downloaded). second: (file name, path, start in ms) of the track its second phase moves to,
+    """[(request, dungeon id, file name, path, second)] for the fights in live whose music is here
+    (track()). A stage whose own song isn't here keeps the game's music. second: (file name, path, start in ms) of the track its second phase moves to,
     or None when it has none (or that file isn't here)."""
     out = []
     story_stages = {}                               # fight -> its Purgatorio stage: the same song there
@@ -175,21 +185,22 @@ def fight_music(data_dir, live):
         if not (isinstance(req, str) and req.isalnum() and isinstance(dungeon, int) and 0 < dungeon < 10 ** 9
                 and isinstance(name, str) and MUSIC.fullmatch(name)):
             continue
-        path = os.path.join(data_dir, "music", name)
-        if not os.path.isfile(path):
+        path = track(data_dir, name)
+        if not path:
             continue
         second, sec = None, mus.get("second")
         if isinstance(sec, dict) and isinstance(sec.get("file"), str) and MUSIC.fullmatch(sec["file"]) \
                 and isinstance(sec.get("at", 0), int) and 0 <= sec.get("at", 0) < 10 ** 8:
-            p2 = os.path.join(data_dir, "music", sec["file"])
-            if os.path.isfile(p2):
+            p2 = track(data_dir, sec["file"])
+            if p2:
                 second = (sec["file"], p2, sec.get("at", 0))
         out.append((req, dungeon, name, path, second))
         fight = os.path.basename(os.path.dirname(man))
         for node in story_stages.get(fight, []):
             mine = own.get(node)
-            if mine and os.path.isfile(os.path.join(data_dir, "music", mine)):
-                out.append(("EnterStageBattle", node, mine, os.path.join(data_dir, "music", mine), None))
+            if mine:
+                if track(data_dir, mine):
+                    out.append(("EnterStageBattle", node, mine, track(data_dir, mine), None))
             else:
                 out.append(("EnterStageBattle", node, name, path, second))
     return out
@@ -511,8 +522,8 @@ def scene_song_list(data_dir, live):
         for sid, song in m["scene_songs"].items():
             name = song.get("file") if isinstance(song, dict) else None
             if SCENE_ID.fullmatch(sid) and isinstance(name, str) and MUSIC.fullmatch(name):
-                path = os.path.join(data_dir, "music", name)
-                if os.path.isfile(path):
+                path = track(data_dir, name)
+                if path:
                     out.append((sid, name, path, bool(song.get("keep"))))
     return out
 
@@ -568,6 +579,8 @@ def enemy_names(data_dir, live):
         for i, name in (names_.items() if isinstance(names_, dict) else []):
             if str(i).isdigit() and 0 < int(i) < 10 ** 9 and isinstance(name, str) and name.strip():
                 out[int(i)] = " ".join(name.split())[:80]
+                if 98800 <= int(i) <= 98999:          # and as a focused encounter's target (helpers.focus_id)
+                    out[int(i) - 10000] = out[int(i)]
     return out
 
 

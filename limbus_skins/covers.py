@@ -82,7 +82,7 @@ def body(texture, rects):
 SIZES = {"": (1920, 1080), "_info": (537, 827), "_profile": (256, 256), "_profile_support_personality": (197, 982)}
 
 
-def pictures(art, stock, face=None, zoom=1.0, pfp=None, bg=None, pfp_face=None, theme=None, pfp_art=None):
+def pictures(art, stock, face=None, zoom=1.0, pfp=None, bg=None, pfp_face=None, theme=None, pfp_art=None, pfp_frame=None):
     """{suffix: picture} for every card role - the full card, info, profile (the pfp the game
     shows in lists) and support portrait: art framed as cards.render frames it, at the size of
     the identity's own picture for that role (else the game's usual size), over that picture
@@ -91,7 +91,8 @@ def pictures(art, stock, face=None, zoom=1.0, pfp=None, bg=None, pfp_face=None, 
     picture of its own for the profile (the body standing idle in a fight, idle_frames). bg: what a
     cut-out stands on (an art folder's bg.png, as on the card itself), instead of that picture blurred.
     pfp_face: where the profile frames (the face itself; face is the top of the head, for the cards).
-    pfp_art: a square picture that is the profile as it is (an art folder's profile.png)."""
+    pfp_art: a square picture that is the profile as it is (an art folder's profile.png).
+    pfp_frame: [x, y, size], the profile's square in the pixels of what it is drawn from (pfp, else art)."""
     out = {}
     for suffix, role in cards.ROLES.items():
         st = stock.get(suffix)
@@ -99,13 +100,35 @@ def pictures(art, stock, face=None, zoom=1.0, pfp=None, bg=None, pfp_face=None, 
         behind = st if st is not None else stock.get("", art)      # none cached: the art itself, blurred
         if suffix == "_profile" and pfp_art is not None:
             from PIL import Image
-            out[suffix] = pfp_art.convert("RGB").resize(size, Image.LANCZOS)
+            out[suffix] = grounded(pfp_art, size, behind, theme)
+        elif suffix == "_profile" and pfp_frame:
+            out[suffix] = grounded(framed(pfp if pfp is not None else art, pfp_frame), size, behind, theme)
         elif suffix == "_profile" and pfp is not None:
             out[suffix] = profile(pfp, stock, fallback=art, theme=theme)
         else:
             at = pfp_face if suffix == "_profile" and pfp_face else face
             out[suffix] = cards.render(role, size, art, behind, bg=bg, face=at, zoom=zoom, theme=theme).convert("RGB")
     return out
+
+
+def framed(img, box):
+    """The square [x, y, size] of a picture, empty where it runs past its edges."""
+    x, y, n = (int(v) for v in box)
+    if n <= 0:
+        raise CoverError(f"pfp_frame {box!r} is [x, y, size]")
+    return img.convert("RGBA").crop((x, y, x + n, y + n))
+
+
+def grounded(img, size, behind, theme=None):
+    """A picture at size, opaque: a cut-out stands on what a card's does (its colour, else behind
+    blurred) - dropping its alpha instead shows whatever lies in its empty pixels."""
+    from PIL import Image
+    im = img.convert("RGBA").resize(size, Image.LANCZOS)
+    if im.getchannel("A").getextrema()[0] >= 250:
+        return im.convert("RGB")
+    canvas = cards.themed(size, theme) if theme else cards.backdrop(behind, size)
+    canvas.alpha_composite(cards.rim(im, theme) if theme else im)
+    return (cards.finish(canvas, theme) if theme else canvas).convert("RGB")
 
 
 def mod_cards(mod_folder):
@@ -178,7 +201,7 @@ def pfp_picture(data_dir, name, box=None):
         raise CoverError(str(e))
 
 
-def pfp_card(data_dir, name, box=None, size=None):
+def pfp_card(data_dir, name, box=None, size=None, behind=None, theme=None):
     """The tall card ("_info": what the identity select list shows) cut from a skin's "pfp" picture,
     framed on its pfp square (cards.profile_tall), at size (else the game's usual)."""
     from PIL import Image
@@ -188,7 +211,7 @@ def pfp_card(data_dir, name, box=None, size=None):
         tall = cards.profile_tall(Image.open(path).convert("RGBA"), box, size[0] / size[1], os.path.dirname(path))
     except cards.CardError as e:
         raise CoverError(str(e))
-    return tall.convert("RGB").resize(size, Image.LANCZOS)
+    return grounded(tall, size, behind if behind is not None else tall, theme)
 
 
 SPRITE_ZOOM = 0.5      # a battle sprite's pfp wider than a portrait's: the whole head, hat and all

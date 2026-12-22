@@ -1,3 +1,16 @@
+# limbus-skins 1.14.0
+
+- New identity: Saberspark (Gregor), "New Cartoon Crush", with his voice and his E.G.O form
+- Every Purgatorio stage is a focused encounter now
+- Purgatorio has its music on every machine now: "Was it worth it?" (Cynical, original by Solunary) and "SHANGHAIVANIA" (Inktale + We Finna Box) take turns. Roland's stages keep the game's own
+- Canto IX runs in Ruina's order: Argalia, the Black Silence, then Argalia distorted. EXP Luxcavation 15 too
+- The invitation is rewritten: the Sinners know exactly what it is, and everyone has to sign
+- Twilight: Big Bird is Big Bird on every machine (his drawings were missing from the download)
+- The Priest of La Manchaland's card shows the Priest, not the Chaplain
+- Profile pictures: a dozen that showed a weapon, a cloak or a patch of hair now show the face
+- Alyssa has her own card and pfp (she showed Faust's)
+- New pfps by NishikujiC for the Knight of Despair Rodion
+
 # limbus-skins 1.13.1
 
 - Windows in a language other than English: skins go in again (the check for a running Limbus broke there)

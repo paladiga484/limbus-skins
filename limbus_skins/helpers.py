@@ -841,6 +841,54 @@ def new_records(kind, records, edits):
     return out
 
 
+FOCUS_UNIT, FOCUS_PART = 8603, 860301   # the game's own ordinary enemy made a focused encounter's target
+
+
+def focus_id(enemy):
+    """The id a fight's enemy goes by in a focused encounter: 98837 -> 88837. The game looks an id up
+    among the enemies first, so the focused copy needs one of its own; the client patch reads it back
+    (story::enemy_of), so everything a fight says about 98837 holds for both."""
+    enemy = int(enemy)
+    if not 98800 <= enemy <= 98999:
+        raise ValueError(f"enemy {enemy}: a focused encounter's enemies are 98800-98999")
+    return enemy - 10000
+
+
+def focused(enemy, later=()):
+    """An enemy record as a focused encounter's target: (its "abnormality-unit" edits, its body part's
+    "abnormality-part" edits), as the game makes its own ordinary enemies one (isOriginNormalEnemy): the
+    unit has the HP, skills and passives; its one part the speed, stagger and resistances. later: skills
+    of the forms it takes in place - known to it, never drawn (number 0) until the client patch swaps them in."""
+    rec = {k: lit(v) if isinstance(v, str) and v[:1] in "[{" and v else v for k, v in enemy.items()}
+    new = focus_id(rec["id"])
+    part = new * 100 + 1
+    attrs = [dict(a) for a in rec.get("attributeList") or []]
+    by_pattern = rec.get("patternID") == "PickByPattern_Enemy" and bool(rec.get("patternList"))
+    if not by_pattern and not any(a.get("number", 1) > 0 for a in attrs):
+        attrs = [dict(a, number=1) for a in attrs]
+    have = {a["skillId"] for a in attrs}
+    attrs += [{"skillId": i, "number": 0} for i in dict.fromkeys(later) if i not in have]
+    mind = rec.get("hasMp", "mp" in rec) in (True, "true", "True")
+    slots = rec.get("startActionSlotNumList") or [rec.get("startActionSlotNum", 1)]
+    unit = {CLONE: FOCUS_UNIT, "isOriginNormalEnemy": True, "abnormalityPartList": [part],
+            "nameID": rec.get("nameID", rec["id"]), "sdPortrait": rec.get("sdPortrait", rec["id"]),
+            "patternID": "PickByPattern_Abnormality" if by_pattern else "AutoPickAllUnlocked",
+            "patternList": rec["patternList"] if by_pattern else DROP,
+            "startActionSlotNum": slots[0], "maxActionSlotNum": max(rec.get("maxActionSlotNum") or 1, slots[0]),
+            "attributeList": attrs, "hasMp": mind, "passiveSet": rec.get("passiveSet") or {"passiveIdList": []}}
+    for k in ("appearance", "hp"):
+        unit[k] = rec[k]
+    for k in ("unitKeywordList", "associationList", "level", "mp", "lowMorale", "panic", "panicType", "mentalConditionInfo",
+              "defenseSkillIDList", "initBuffList", "unitScriptID"):
+        unit[k] = rec.get(k, DROP)
+    body = {CLONE: FOCUS_PART, "hp": rec["hp"], "defCorrection": rec.get("defCorrection", 0),
+            "slotWeightConditionList": rec.get("slotWeightConditionList") or ["Default1"],
+            "hasMp": False, "spreadMpEffectToAbnormality": "true" if mind else "false"}
+    for k in ("minSpeedList", "maxSpeedList", "breakSection", "resistInfo"):
+        body[k] = rec[k]
+    return {new: unit}, {part: body}
+
+
 def coin_color(rec, color):
     """A skill record with every coin of every level drawn as `color` (the game's COIN_COLOR_TYPE:
     GOLD, GREY, GREEN - A Certain Sinclair's -, PURPLE - Muga Ryoshu's), its encoding kept."""
