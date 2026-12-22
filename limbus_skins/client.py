@@ -256,6 +256,17 @@ def fight_phases(data_dir, live):
     return out
 
 
+def fight_flights(data_dir, live):
+    """flee.txt's lines for the fights in live: a boss that runs below a share of its HP (StoryPatch)."""
+    out = []
+    for _, m in _fights(data_dir, live):
+        for f in m.get("flee") if isinstance(m.get("flee"), list) else []:
+            unit, at = (f.get("unit"), f.get("at")) if isinstance(f, dict) else (None, None)
+            if isinstance(unit, int) and 0 < unit < 10 ** 9 and isinstance(at, int) and 1 <= at <= 99:
+                out.append(f"{unit}\t{at}\n")
+    return out
+
+
 def stage_scenes(data_dir, live):
     """({file name: path} of the scenes the stages in live play - <id>.text.json / <id>.effect.json,
     the game's own story format - and [(table, id, field, value)] of the words they show) from the
@@ -935,6 +946,7 @@ def configure(folder, data_dir, on=True):
     _replace(os.path.join(folder, "story.txt"), "".join(f"{w}\t{u}\t" + (n if n == "-" or n[:1] == "@" else f"story\\{n}") + f"\t{f}\n"
                                                         for w, u, n, _, f in story))
     _replace(os.path.join(folder, "phases.txt"), "".join(fight_phases(data_dir, live) if on else []))
+    _replace(os.path.join(folder, "flee.txt"), "".join(fight_flights(data_dir, live) if on else []))
     burning = fight_pages(data_dir, live) if on else []
     _replace(os.path.join(folder, "cards.txt"), "".join(f"{i}\t{n}\tstory\\{st}\n" for i, n, st, _ in burning))
     heard = fight_sounds(data_dir, live) if on else []

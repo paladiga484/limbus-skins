@@ -62,7 +62,7 @@ def catalog():
             skins[key] = dict(e, key=key, kind=one)
             if one in ("fight", "rule"):
                 skins[key].setdefault("identity", 0)        # a stage or a rule: no identity of its own
-    skins = with_phases(with_own_kits(with_allies(skins)))
+    skins = with_flight(with_phases(with_own_kits(with_allies(skins))))
     check_copies(skins)
     return skins
 
@@ -211,6 +211,24 @@ def with_own_kits(skins):
 COLD_BODY = 817402        # the game's own passive "HP does not drop below 1"
 
 
+def with_flight(skins):
+    """A fight's boss that runs instead of falling ("flee": {"unit", "at"}): it keeps its HP at 1
+    (COLD_BODY) and the client patch takes it off the field as the round after it drops to "at"% of
+    its HP starts - the wave won, its death motion its exit."""
+    out = dict(skins)
+    for key, s in skins.items():
+        f = s.get("flee") if s.get("kind") == "fight" else None
+        if not f:
+            continue
+        if not isinstance(f, dict) or int(f.get("unit", 0)) <= 0 or not 1 <= int(f.get("at", 0)) <= 99:
+            raise ValueError(f"skins.json: fight {key!r}: flee must be {{'unit', 'at': 1..99}}")
+        s = copy.deepcopy(s)
+        e = s.setdefault("records", {}).setdefault("enemy", {}).setdefault(str(int(f["unit"])), {})
+        e["+passives"] = list(dict.fromkeys(list(e.get("+passives") or []) + [COLD_BODY]))
+        out[key] = s
+    return out
+
+
 def with_phases(skins):
     """A fight's bosses that change form in place instead of a new wave ("phases": {enemy id:
     [{"to": its next form's enemy id, "at": percent of HP it changes below, 1 = at 1 HP}, ...]}):
@@ -298,7 +316,7 @@ def has_folder(fight):
     """A fight with a folder of its own (built/<fight>/, its manifest): one with bodies, story, entrance
     cards or music - the client patch finds a fight's song only through that manifest."""
     return bool(fight.get("bodies") or fight.get("story") or fight.get("intros") or fight.get("music") or fight.get("prayers")
-                or fight.get("opening") or fight.get("lines"))
+                or fight.get("opening") or fight.get("lines") or fight.get("flee"))
 
 
 PG_BASE_STAGE = 10102     # a story stage of the game's to copy Purgatorio's stages from (their waves are ours)
@@ -1886,6 +1904,8 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
             spoken = battle_lines(s)
             if spoken:
                 notes.append(f"lines: {len(spoken)} in battle")
+            if s.get("flee"):
+                notes.append(f"flees below {int(s['flee']['at'])}% HP")
             if prayed:
                 notes.append(f"prayers: {len(prayed)} after {prayed[0]['after']} HP lost")
             heard = skill_sounds(s, out)
@@ -1907,6 +1927,7 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                                **({"prayers": prayed} if prayed else {}),
                                **({"opening": opening} if opening else {}),
                                **({"lines": spoken} if spoken else {}),
+                               **({"flee": [{"unit": int(s["flee"]["unit"]), "at": int(s["flee"]["at"])}]} if s.get("flee") else {}),
                                **({"enemy_names": s["enemy_names"]} if s.get("enemy_names") else {})), f, indent=1)
             results[key] = (True, "; ".join([msg] + notes))
         except Exception as e:
