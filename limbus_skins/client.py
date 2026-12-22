@@ -521,6 +521,21 @@ def fight_openings(data_dir, live):
     return out
 
 
+def fight_lines(data_dir, live):
+    """[(unit id, cue, n, speaker, line)] for the battle lines of the fights in live."""
+    out = []
+    for _, m in _fights(data_dir, live):
+        for e in m.get("lines") if isinstance(m.get("lines"), list) else []:
+            row = tuple(e.get(k) for k in ("unit", "cue", "n", "who", "says")) if isinstance(e, dict) else (None,) * 5
+            unit, cue, n, who, says = row
+            if (isinstance(unit, int) and 0 < unit < 10 ** 9 and cue in ("round", "hp", "skill")
+                    and isinstance(n, int) and 0 < n < 10 ** 9 and (cue != "hp" or n <= 100)
+                    and all(isinstance(t, str) and 0 < len(t) <= most and not re.search(r"[\x00-\x1f<>]", t)
+                            for t, most in ((who, 64), (says, 400)))):
+                out.append(row)
+    return out
+
+
 def fight_sounds(data_dir, live):
     """[(skill id, file name, path)] for the skill sounds of the fights in live."""
     out = []
@@ -930,6 +945,8 @@ def configure(folder, data_dir, on=True):
                      for u, a, d, w, t, g, n, _ in prayers))
     _replace(os.path.join(folder, "openings.txt"), "".join("\t".join(map(str, r)) + "\n"
                                                            for r in (fight_openings(data_dir, live) if on else [])))
+    _replace(os.path.join(folder, "battlelines.txt"), "".join("\t".join(map(str, r)) + "\n"
+                                                              for r in (fight_lines(data_dir, live) if on else [])))
     entrances = fight_intros(data_dir, live) if on else []
     _replace(os.path.join(folder, "intros.txt"), "".join(f"{u}\tstory\\{n}\n" for u, n, _ in entrances))
     _sync(os.path.join(folder, "story"), dict({n: p for _, _, n, p, _ in story if p}, **{k: v for *_, f in burning for k, v in f.items()},

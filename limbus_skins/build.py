@@ -18,7 +18,7 @@ from . import art, audit, bundle, cards, covers, game, helpers, lor, lortext, ow
 FORMS = ".forms"  # built/<skin>.forms: another body a skin turns into, swapped in apart from it
 CARD = ".card"    # built/<skin>.card: the identity's card pictures, when they aren't in its body's file
 COVER = ".cover"  # built/<ally>.cover: an identity of our own's own card pictures (covers.py), not swapped in
-FORMAT = 99      # bump when built skins change shape: older builds are rebuilt on apply
+FORMAT = 100     # bump when built skins change shape: older builds are rebuilt on apply
 
 
 def _no_repeats(pairs):
@@ -298,7 +298,7 @@ def has_folder(fight):
     """A fight with a folder of its own (built/<fight>/, its manifest): one with bodies, story, entrance
     cards or music - the client patch finds a fight's song only through that manifest."""
     return bool(fight.get("bodies") or fight.get("story") or fight.get("intros") or fight.get("music") or fight.get("prayers")
-                or fight.get("opening"))
+                or fight.get("opening") or fight.get("lines"))
 
 
 PG_BASE_STAGE = 10102     # a story stage of the game's to copy Purgatorio's stages from (their waves are ours)
@@ -753,6 +753,24 @@ def opening_lines(s):
     unit, music_at = int(o["unit"]), int(o.get("music_at", 0))
     return [{"unit": unit, "music_at": music_at, "at": int(l.get("at", 0)), "who": _spoken(l["who"], 64),
              "says": _spoken(l.get("says") or "...", 400)} for l in o.get("lines") or []]
+
+
+def battle_lines(s):
+    """A fight's lines in battle ("lines": [{"unit", "when", "who", "says"}]): said in the battle's
+    dialogue box, each once a wave, when its unit reaches a moment - "when" is "round <n>" (its nth
+    round starts), "hp <n>" (down to n% of its max HP) or "skill <id>" (it uses that skill). Returns the
+    manifest's [{"unit", "cue", "n", "who", "says"}]."""
+    out = []
+    for l in s.get("lines") or []:
+        cue, _, n = str(l.get("when", "")).strip().partition(" ")
+        if cue not in ("round", "hp", "skill") or not n.strip().isdigit():
+            raise ValueError(f"lines: {l.get('when')!r} is not round <n>, hp <n> or skill <id>")
+        n = int(n)
+        if n <= 0 or (cue == "hp" and n > 100):
+            raise ValueError(f"lines: {l.get('when')!r} is out of range")
+        out.append({"unit": int(l["unit"]), "cue": cue, "n": n, "who": _spoken(l["who"], 64),
+                    "says": _spoken(l.get("says") or "...", 400)})
+    return out
 
 
 def prayer_lines(s, out=None, data_dir=None):
@@ -1865,6 +1883,9 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
             opening = opening_lines(s)
             if opening:
                 notes.append(f"opening: {len(opening)} lines")
+            spoken = battle_lines(s)
+            if spoken:
+                notes.append(f"lines: {len(spoken)} in battle")
             if prayed:
                 notes.append(f"prayers: {len(prayed)} after {prayed[0]['after']} HP lost")
             heard = skill_sounds(s, out)
@@ -1885,6 +1906,7 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                                **({"sounds": heard} if heard else {}),
                                **({"prayers": prayed} if prayed else {}),
                                **({"opening": opening} if opening else {}),
+                               **({"lines": spoken} if spoken else {}),
                                **({"enemy_names": s["enemy_names"]} if s.get("enemy_names") else {})), f, indent=1)
             results[key] = (True, "; ".join([msg] + notes))
         except Exception as e:
