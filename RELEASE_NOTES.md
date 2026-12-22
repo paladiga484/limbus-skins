@@ -4,6 +4,7 @@ Changes
 - The Library's memories now play mid-fight in Purgatorio: stages with scenes in the middle of a battle get the script that starts them.
 - Every battle map of ours stands on Keter's floor.
 - Fights can open with lines, play their own song during a story scene, and end in prayers.
+- Fights can speak in battle: lines at a round, at a share of a unit's HP, or on a skill. A boss can run instead of falling.
 - An identity drawn with its own body can take its second form on its first skill.
 - Fights of ours get their battle backgrounds.
 
