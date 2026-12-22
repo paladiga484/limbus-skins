@@ -4698,17 +4698,13 @@ class PageSlots(unittest.TestCase):
         self.assertIsNot(apart["S1"][0], apart["S2"][0])
 
 
-class GameCheckHidden(unittest.TestCase):
-    def test_tasklist_opens_no_window(self):
-        seen = {}
-
-        def run(argv, **kw):
-            seen.update(kw)
-            return mock.Mock(stdout="LimbusCompany.exe 1 Console")
-        with mock.patch.object(mods, "WINDOWS", True), mock.patch.object(mods.subprocess, "run", run), \
-                mock.patch.object(mods.subprocess, "CREATE_NO_WINDOW", 0x08000000, create=True):
-            self.assertTrue(mods.game_running())
-        self.assertEqual(seen.get("creationflags"), 0x08000000)
+class GameCheckOnWindows(unittest.TestCase):
+    def test_asks_windows_for_the_names(self):
+        """Not through tasklist, whose answer in another language than English broke every session."""
+        for names, there in ((["explorer.exe", "limbuscompany.EXE"], True), (["Limbus Private Server.exe"], False), ([], False)):
+            with mock.patch.object(mods, "WINDOWS", True), mock.patch.object(mods, "windows_processes", return_value=names):
+                self.assertIs(mods.game_running(), there)
+        self.assertFalse(hasattr(mods, "subprocess"))
 
 
 class BodyShiftOnSkill(unittest.TestCase):

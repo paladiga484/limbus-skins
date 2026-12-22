@@ -15,7 +15,6 @@ Nothing here writes while the game is running.
 import json
 import os
 import shutil
-import subprocess
 import sys
 import time
 
@@ -29,15 +28,39 @@ class ModError(Exception):
     pass
 
 
+def windows_processes():
+    """The names of the programs running, asked of Windows itself. Not `tasklist`: it takes a second or
+    more on a real PC, and answers in the PC's own language and code page."""
+    import ctypes
+    from ctypes import wintypes as w
+
+    class Entry(ctypes.Structure):
+        _fields_ = [("size", w.DWORD), ("usage", w.DWORD), ("pid", w.DWORD), ("heap", ctypes.c_size_t),
+                    ("module", w.DWORD), ("threads", w.DWORD), ("parent", w.DWORD), ("priority", w.LONG),
+                    ("flags", w.DWORD), ("name", w.WCHAR * 260)]
+
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.CreateToolhelp32Snapshot.argtypes, k.CreateToolhelp32Snapshot.restype = [w.DWORD, w.DWORD], w.HANDLE
+    k.Process32FirstW.argtypes = k.Process32NextW.argtypes = [w.HANDLE, ctypes.POINTER(Entry)]
+    k.CloseHandle.argtypes = [w.HANDLE]
+    snap = k.CreateToolhelp32Snapshot(2, 0)                            # TH32CS_SNAPPROCESS
+    if snap in (None, w.HANDLE(-1).value):
+        return []
+    names, e = [], Entry()
+    e.size = ctypes.sizeof(Entry)
+    try:
+        more = k.Process32FirstW(snap, ctypes.byref(e))
+        while more:
+            names.append(e.name)
+            more = k.Process32NextW(snap, ctypes.byref(e))
+    finally:
+        k.CloseHandle(snap)
+    return names
+
+
 def game_running():
     if WINDOWS:
-        try:
-            out = subprocess.run(["tasklist", "/FI", f"IMAGENAME eq {EXE}", "/NH"],
-                                 capture_output=True, text=True, timeout=20,
-                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
-        except (OSError, subprocess.SubprocessError):
-            return False
-        return EXE.lower() in out.lower()
+        return any(name.lower() == EXE.lower() for name in windows_processes())
     for pid in os.listdir("/proc"):
         if not pid.isdigit():
             continue

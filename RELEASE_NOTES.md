@@ -1,3 +1,8 @@
+# limbus-skins 1.13.1
+
+- Windows in a language other than English: skins go in again (the check for a running Limbus broke there)
+- Windows: every command answers faster
+
 # limbus-skins 1.13.0
 
 Changes
