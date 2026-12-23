@@ -4337,6 +4337,14 @@ class Purgatorio(unittest.TestCase):
         self.assertEqual(self.ENEMY["passiveSet"], {"passiveIdList": [5]})   # the game's record untouched
         self.assertEqual(b.focus_records({"battle-story": {1: {"stageType": "Normal", "waveList": []}}}, None), {})
 
+    def test_a_focused_enemys_skills_name_its_body(self):
+        h = self.helpers                                                  # without it the game drops the skill: no moves
+        lv = h.body_linked([{"abilityScriptList": []}, {"defaultValue": 5}, {"abilityScriptList": [{"scriptName": "X"}]}])
+        self.assertEqual([[a["scriptName"] for a in l.get("abilityScriptList", [])] for l in lv], [["EmptyBody"], [], ["X", "EmptyBody"]])
+        self.assertEqual(h.body_linked(h.body_linked([{}])), [{"abilityScriptList": [{"scriptName": "EmptyBody"}]}])
+        unit, _ = h.focused(dict(self.ENEMY, id=98801, defenseSkillIDList=[7]), [9])
+        self.assertEqual(h.focus_skills(unit), {1, 2, 7, 9})
+
     def test_an_enemy_with_a_pattern_keeps_it_when_focused(self):
         rec = dict(self.ENEMY, id=98801, patternID="PickByPattern_Enemy", patternList=[{"slotList": []}], hasMp=False, mp=0)
         unit, part = self.helpers.focused(rec)

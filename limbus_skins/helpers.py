@@ -1032,6 +1032,29 @@ def focused(enemy, later=()):
     return {new: unit}, {part: body}
 
 
+BODY_LINK = "EmptyBody"     # the game's own mark: this skill is used by the body part
+
+
+def body_linked(levels):
+    """A skill's levels, usable by a focused encounter's one part (BODY): the game drops a skill that names no
+    part (AddSkillToPart), so an ordinary enemy's skill needs its mark there. The first level holds it, and
+    any later one with a list of its own."""
+    for n, lv in enumerate(levels or []):
+        if n and "abilityScriptList" not in lv:
+            continue
+        have = lv.get("abilityScriptList") or []
+        if not any(a.get("scriptName") == BODY_LINK for a in have):
+            lv["abilityScriptList"] = list(have) + [{"scriptName": BODY_LINK}]
+    return levels
+
+
+def focus_skills(units):
+    """Every skill the focused units ("abnormality-unit" edits) use: dealt, held for a later form, or defending."""
+    return {i for u in units.values() if u.get("isOriginNormalEnemy")
+            for i in [a["skillId"] for a in u.get("attributeList") or []]
+            + (u["defenseSkillIDList"] if isinstance(u.get("defenseSkillIDList"), list) else [])}
+
+
 def coin_color(rec, color):
     """A skill record with every coin of every level drawn as `color` (the game's COIN_COLOR_TYPE:
     GOLD, GREY, GREEN - A Certain Sinclair's -, PURPLE - Muga Ryoshu's), its encoding kept."""
@@ -1101,6 +1124,7 @@ def rewrite_static(static_path, swaps, skill_swaps=None, clones=None, passive_sw
     passive_swaps = passive_swaps or {}
     stat_edits = stat_edits or {}
     record_edits = record_edits or {}
+    linked = focus_skills(record_edits.get("abnormality-unit", {}))
     done, done_skills = set(), set()
     added = set()                                   # (table, new id): the records "=clone" made
     appended = set()                                # tables whole records were added to (APPEND)
@@ -1162,7 +1186,7 @@ def rewrite_static(static_path, swaps, skill_swaps=None, clones=None, passive_sw
         kind = path.split("/static-data/")[1].split("/")[0] if "/static-data/" in path else ""
         is_pers = kind == "personality"
         cloned = bool(clones) and (kind in IDENTITY_KEYS or kind.startswith("illust-pivots-"))
-        keep = (bool(broken or level) and kind in ("personality", "skin", "skill")) or (bool(black) and kind == "skill")
+        keep = (bool(broken or level) and kind in ("personality", "skin", "skill")) or (bool(black or linked) and kind == "skill")
         if not (is_pers or cloned or (skill_swaps and kind == "skill") or kind in record_edits
                 or (passive_swaps and kind == "personality-passive") or keep):
             continue
@@ -1237,6 +1261,12 @@ def rewrite_static(static_path, swaps, skill_swaps=None, clones=None, passive_sw
                     hit = True
             if hit:
                 pending[id(obj)] = (obj, doc)
+    for kind, obj, doc in loaded if linked else ():
+        mine = [r for r in doc.get("list", []) if r.get("id") in linked] if kind == "skill" else []
+        for rec in mine:
+            _put(rec, "skillData", body_linked)
+        if mine:
+            pending[id(obj)] = (obj, doc)
     for obj, doc in pending.values():                # each changed table written once, at the end
         ta = obj.read()
         ta.m_Script = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
