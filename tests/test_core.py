@@ -5195,6 +5195,14 @@ class LocalFights(unittest.TestCase):
         self.assertEqual(kit["moves"]["4"]["defaultValue"], was["moves"]["4"]["defaultValue"])
         self.assertEqual(kit["moves"]["1"], was["moves"]["1"])
 
+    def test_a_unit_that_picks_by_pattern_deals_none(self):
+        from limbus_skins import helpers
+        rec = {"attributeList": [{"skillId": 1, "number": 0}, {"skillId": 2, "number": 0}]}
+        helpers.deal(rec, {"1": {"coins": [4]}})
+        self.assertEqual([a["number"] for a in rec["attributeList"]], [0, 0])
+        with self.assertRaises(ValueError):
+            helpers.deal(rec, {"1": {"dealt": 0}})
+
     def test_every_enemy_name_reaches_the_client(self):
         from limbus_skins import build
         for key, f in build.catalog().items():

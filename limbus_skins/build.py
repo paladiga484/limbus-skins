@@ -1734,6 +1734,8 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                     else:                               # an identity of our own (built above): its base's record
                         of_ = int(kit_["skills_of"])    # with its own skills - Argalia's pages, the Black Silence's
                         own_ = record_edits.get("personality", {}).get(of_, {})
+                        if "attributeList" not in own_:     # one in a boss's own body has them there
+                            own_ = swaps.get(of_, own_)
                         if of_ not in clones or "attributeList" not in own_:
                             raise KeyError(f"skills_of {of_}: no such identity, of the game's or ours")
                         base_rec = dict(pers[clones[of_]], id=of_, attributeList=list(own_["attributeList"]),

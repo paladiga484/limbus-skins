@@ -839,6 +839,8 @@ def deal(own_rec, moves):
     """A move's "dealt": n - that many of the skill in the identity's deck (the game's attributeList
     "number": 3, 2, 1 for S1-S3, 0 for a skill only a card turning brings), in place. A deck of
     one of each, as many as the unit has slots, puts every one of them in its hand every turn."""
+    if not any(str(n).isdigit() and "dealt" in (m or {}) for n, m in moves.items()):
+        return                                          # a unit that picks by its pattern may deal none
     attrs = lit(own_rec.get("attributeList"))
     for n, m in moves.items():
         if not (str(n).isdigit() and "dealt" in (m or {})):
