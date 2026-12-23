@@ -4601,6 +4601,15 @@ class Sturdy(unittest.TestCase):
             self.assertEqual(bodies, {"B1": "1" * 32, "B2": "2" * 32})
             self.assertIn("one at a time", said[-1])
 
+    def test_a_local_identity_keeps_its_own_numbers(self):
+        from limbus_skins import build
+        with tempfile.TemporaryDirectory() as tmp:
+            p = os.path.join(tmp, "local.json")
+            with open(p, "w") as f:
+                json.dump({"identities": {"r": {"identity": 10153, "buffs": {"balance": False, "coin": 0}}}}, f)
+            with mock.patch.dict(os.environ, {"LIMBUS_SKINS_LOCAL": p}):
+                self.assertEqual(build.broken_setting()["per"][10153], {"balance": False, "coin": 0})
+
     def test_a_voiceless_identity_is_muted_and_draws_its_own_icons(self):
         from PIL import Image
         from limbus_skins import build, client
