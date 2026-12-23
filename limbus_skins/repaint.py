@@ -1297,6 +1297,11 @@ def repaint(target, locate, source=None, clips=None, mapping=None, head=None, mi
                                  scale=lormod.stands(lor, stands) / stands if stands else 1.0))
     if not effects:
         notes.append(strip_effects(tenv, target))
+    if lor is not None and lor.get("eased", True):
+        from . import ease, lor as lormod
+        notes += ease.apply(tenv, target, {o.path_id: s.read().m_Name for o, s in plan if s.path_id != o.path_id},
+                            lormod.stands(lor, stands), share.foreign(tenv, target), slot_clips,
+                            {k for k, m in lor["map"].items() if ease.drawn_through(m)}, lor.get("idle_time"))
     scale_note = "" if scale == 1 else f" (scaled {scale:.2f} to fit)"
     notes.insert(0, f"{len(plan)} frames from {len(rendered)} drawings{scale_note}")
     return tenv.file.save(packer="none"), notes

@@ -2883,7 +2883,8 @@
     "slim": 0.35,
     "keep_head": true,
     "still": true
-   }
+   },
+   "level": false
   }
  },
  "identities": {
@@ -2936,7 +2937,8 @@
     "coin": 10,
     "resist": 1.0,
     "stagger": "normal"
-   }
+   },
+   "level": false
   },
   "dulcinea-id": {
    "identity": 10999,
@@ -3086,7 +3088,8 @@
     245,
     15,
     330
-   ]
+   ],
+   "level": false
   },
   "baral-id": {
    "identity": 10892,
@@ -4285,7 +4288,8 @@
     "coin": 10,
     "resist": 1.0,
     "stagger": "normal"
-   }
+   },
+   "level": false
   },
   "argalia-ruina": {
    "identity": 10630,
@@ -6568,7 +6572,8 @@
     "folder": "Little_Sinner_Heathcliff",
     "body": "10701_Heathclif_BaseAppearance"
    },
-   "credit": "LittleSinner set, ProjectLuna method"
+   "credit": "LittleSinner set, ProjectLuna method",
+   "own_skills": true
   },
   "little-sinner-ishmael": {
    "identity": 10850,
@@ -7609,7 +7614,8 @@
     40,
     0,
     420
-   ]
+   ],
+   "level": false
   },
   "faust-bari": {
    "identity": 10251,
@@ -8230,7 +8236,8 @@
      ],
      "super": true
     }
-   }
+   },
+   "level": false
   }
  },
  "kits": {
@@ -9584,6 +9591,39 @@
        ],
        "super": true,
        "weight": 3
+      },
+      "4": {
+       "copy": "1",
+       "motion": "S4",
+       "attributeType": "CRIMSON",
+       "atkType": "PENETRATE",
+       "defaultValue": 13,
+       "coins": [
+        8,
+        8
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Laceration",
+         "stack": 3,
+         "activeRound": 0,
+         "turn": 1
+        },
+        {
+         "buffKeyword": "Paralysis",
+         "stack": 1,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "dealt": 1
+      },
+      "defense": {
+       "attributeType": "CRIMSON",
+       "defaultValue": 11,
+       "coins": [
+        8
+       ]
       }
      },
      "texts": {
@@ -9595,6 +9635,12 @@
       },
       "3": {
        "name": "Goodbye"
+      },
+      "4": {
+       "name": "Manager?"
+      },
+      "defense": {
+       "name": "Wear It"
       }
      },
      "sounds": {
@@ -9603,7 +9649,11 @@
       "3": "NullThing_ver1_Meet"
      },
      "skills_of": 11005,
-     "own": true
+     "own": true,
+     "guards": 1,
+     "passives": [
+      9018101
+     ]
     },
     "98806": {
      "moves": {
@@ -9668,6 +9718,40 @@
          "activeRound": 0
         }
        ]
+      },
+      "4": {
+       "copy": "1",
+       "motion": "S4",
+       "attributeType": "CRIMSON",
+       "atkType": "SLASH",
+       "defaultValue": 18,
+       "coins": [
+        9,
+        9
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Vulnerable",
+         "stack": 2,
+         "activeRound": 0,
+         "turn": 1
+        },
+        {
+         "buffKeyword": "Laceration",
+         "stack": 4,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "weight": 2,
+       "dealt": 1
+      },
+      "defense": {
+       "attributeType": "CRIMSON",
+       "defaultValue": 15,
+       "coins": [
+        9
+       ]
       }
      },
      "texts": {
@@ -9679,6 +9763,12 @@
       },
       "3": {
        "name": "Mimicry"
+      },
+      "4": {
+       "name": "Manager"
+      },
+      "defense": {
+       "name": "Shell"
       }
      },
      "sounds": {
@@ -9687,7 +9777,12 @@
       "3": "Nullthing_Skill1_casting"
      },
      "skills_of": 11005,
-     "own": true
+     "own": true,
+     "guards": 1,
+     "passives": [
+      9018101,
+      9018702
+     ]
     }
    },
    "bodies": {
@@ -9701,7 +9796,8 @@
       "smear": [
        "move",
        "S1",
-       "S2"
+       "S2",
+       "S4"
       ],
       "idle_time": 1.1,
       "stands": 4.2,
@@ -9746,6 +9842,12 @@
         "AtkA2",
         "AtkB2",
         "AtkB3"
+       ],
+       "S4": [
+        "AtkB1",
+        "AtkB2",
+        "AtkB3",
+        "AtkA3"
        ]
       },
       "boss": true,
@@ -9753,6 +9855,9 @@
        "S1": "SCARLET",
        "S2": "VIOLET",
        "S3": "SCARLET"
+      },
+      "slots": {
+       "S4": "S1"
       }
      }
     },
@@ -9813,6 +9918,12 @@
         "Grab2",
         "Grab3",
         "Grab4"
+       ],
+       "S4": [
+        "Swing3",
+        "Swing5",
+        "Hook3",
+        "Hook4"
        ]
       },
       "boss": true,
@@ -9820,6 +9931,9 @@
        "S1": "VIOLET",
        "S2": "SCARLET",
        "S3": "SCARLET"
+      },
+      "slots": {
+       "S4": "S1"
       }
      }
     }
@@ -10629,6 +10743,33 @@
        "coins": [
         12
        ]
+      },
+      "4": {
+       "copy": "2",
+       "motion": "S2",
+       "attributeType": "AZURE",
+       "atkType": "PENETRATE",
+       "defaultValue": 13,
+       "coins": [
+        9,
+        9
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Vibration",
+         "stack": 3,
+         "activeRound": 0,
+         "turn": 1
+        },
+        {
+         "buffKeyword": "Binding",
+         "stack": 1,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "weight": 3,
+       "dealt": 1
       }
      },
      "texts": {
@@ -10643,6 +10784,9 @@
       },
       "defense": {
        "name": "Rest"
+      },
+      "4": {
+       "name": "Largo"
       }
      },
      "resist": {
@@ -10650,7 +10794,12 @@
       "INDIGO": 0.75,
       "SLASH": 0.75,
       "HIT": 1.25
-     }
+     },
+     "guards": 1,
+     "passives": [
+      9104503,
+      9013101
+     ]
     },
     "98811": {
      "skills_of": 10630,
@@ -10771,6 +10920,33 @@
        "coins": [
         14
        ]
+      },
+      "4": {
+       "copy": "2",
+       "motion": "S2",
+       "attributeType": "INDIGO",
+       "atkType": "HIT",
+       "defaultValue": 19,
+       "coins": [
+        11,
+        11
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Vibration",
+         "stack": 5,
+         "activeRound": 0,
+         "turn": 1
+        },
+        {
+         "buffKeyword": "Paralysis",
+         "stack": 1,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "weight": 4,
+       "dealt": 1
       }
      },
      "texts": {
@@ -10785,6 +10961,9 @@
       },
       "defense": {
        "name": "Fermata"
+      },
+      "4": {
+       "name": "Tutti"
       }
      },
      "resist": {
@@ -10793,7 +10972,12 @@
       "SLASH": 0.75,
       "PENETRATE": 0.75,
       "HIT": 1.25
-     }
+     },
+     "guards": 1,
+     "passives": [
+      9104503,
+      9101602
+     ]
     },
     "98812": {
      "moves": {
@@ -10860,6 +11044,48 @@
        ],
        "super": true,
        "weight": 3
+      },
+      "4": {
+       "copy": "1",
+       "motion": "S4",
+       "attributeType": "CRIMSON",
+       "atkType": "SLASH",
+       "defaultValue": 19,
+       "coins": [
+        9,
+        9
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Laceration",
+         "stack": 4,
+         "activeRound": 0,
+         "turn": 1
+        },
+        {
+         "buffKeyword": "Vulnerable",
+         "stack": 2,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "onUse": [
+        {
+         "buffKeyword": "AttackDmgUp",
+         "stack": 2,
+         "activeRound": 0,
+         "target": "Self"
+        }
+       ],
+       "weight": 2,
+       "dealt": 1
+      },
+      "defense": {
+       "attributeType": "INDIGO",
+       "defaultValue": 15,
+       "coins": [
+        8
+       ]
       }
      },
      "texts": {
@@ -10871,6 +11097,12 @@
       },
       "3": {
        "name": "Furioso"
+      },
+      "4": {
+       "name": "Durandal"
+      },
+      "defense": {
+       "name": "Gloved Hand"
       }
      },
      "skills_of": 11005,
@@ -10880,7 +11112,12 @@
       "INDIGO": 0.5,
       "VIOLET": 0.6,
       "CRIMSON": 0.8
-     }
+     },
+     "guards": 1,
+     "passives": [
+      9101606,
+      9012001
+     ]
     }
    },
    "enemy_names": {
@@ -10934,7 +11171,8 @@
        "move",
        "S1",
        "S2",
-       "S3"
+       "S3",
+       "S4"
       ],
       "map": {
        "idle": [
@@ -10981,19 +11219,28 @@
         "Durandal_S12",
         "Durandal_S13",
         "Durandal_S14"
+       ],
+       "S4": [
+        "Durandal_S12",
+        "Durandal_S13",
+        "Durandal_S14"
        ]
       },
       "ground": true,
-      "motion": false
+      "motion": false,
+      "slots": {
+       "S4": "S1"
+      }
      },
      "sins": {
       "S1": "INDIGO",
       "S2": "INDIGO",
-      "S3": "VIOLET"
+      "S3": "VIOLET",
+      "S4": "CRIMSON"
      }
     }
    },
-   "battlebg": "map_InvitationMap_ReverberationBand4.png"
+   "battlebg": "map_KETHER_Map.png"
   },
   "ayin": {
    "title": "Ayin (EXP Luxcavation, stage 19's tab, every day)",
@@ -11286,6 +11533,39 @@
        ],
        "super": true,
        "weight": 3
+      },
+      "4": {
+       "copy": "1",
+       "motion": "S4",
+       "attributeType": "INDIGO",
+       "atkType": "HIT",
+       "defaultValue": 12,
+       "coins": [
+        8,
+        8
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Sinking",
+         "stack": 3,
+         "activeRound": 0,
+         "turn": 1
+        },
+        {
+         "buffKeyword": "Binding",
+         "stack": 1,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "dealt": 1
+      },
+      "defense": {
+       "attributeType": "INDIGO",
+       "defaultValue": 10,
+       "coins": [
+        7
+       ]
       }
      },
      "texts": {
@@ -11297,6 +11577,12 @@
       },
       "3": {
        "name": "Ending in Tragedy"
+      },
+      "4": {
+       "name": "Again"
+      },
+      "defense": {
+       "name": "Turn Away"
       }
      },
      "pages": {
@@ -11309,7 +11595,11 @@
      "resist": {
       "SLASH": 1.2,
       "INDIGO": 0.7
-     }
+     },
+     "guards": 1,
+     "passives": [
+      9011801
+     ]
     },
     "98821": {
      "moves": {
@@ -11376,6 +11666,40 @@
        ],
        "super": true,
        "weight": 3
+      },
+      "4": {
+       "copy": "1",
+       "motion": "S4",
+       "attributeType": "AZURE",
+       "atkType": "PENETRATE",
+       "defaultValue": 13,
+       "coins": [
+        8,
+        8
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Sinking",
+         "stack": 4,
+         "activeRound": 0,
+         "turn": 1
+        },
+        {
+         "buffKeyword": "AttackDmgDown",
+         "stack": 1,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "weight": 2,
+       "dealt": 1
+      },
+      "defense": {
+       "attributeType": "AZURE",
+       "defaultValue": 11,
+       "coins": [
+        7
+       ]
       }
      },
      "texts": {
@@ -11387,6 +11711,12 @@
       },
       "3": {
        "name": "Ocean of Colors"
+      },
+      "4": {
+       "name": "Regret"
+      },
+      "defense": {
+       "name": "Turn Away"
       }
      },
      "pages": {
@@ -11399,7 +11729,11 @@
      "resist": {
       "HIT": 1.2,
       "AZURE": 0.6
-     }
+     },
+     "guards": 1,
+     "passives": [
+      9101606
+     ]
     },
     "98822": {
      "moves": {
@@ -11466,6 +11800,40 @@
        ],
        "super": true,
        "weight": 3
+      },
+      "4": {
+       "copy": "1",
+       "motion": "S4",
+       "attributeType": "VIOLET",
+       "atkType": "HIT",
+       "defaultValue": 14,
+       "coins": [
+        9,
+        9
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Burst",
+         "stack": 4,
+         "activeRound": 0,
+         "turn": 1
+        },
+        {
+         "buffKeyword": "Paralysis",
+         "stack": 1,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "weight": 2,
+       "dealt": 1
+      },
+      "defense": {
+       "attributeType": "VIOLET",
+       "defaultValue": 12,
+       "coins": [
+        8
+       ]
       }
      },
      "texts": {
@@ -11476,6 +11844,12 @@
        "name": "[CENSORED]"
       },
       "3": {
+       "name": "[CENSORED]"
+      },
+      "4": {
+       "name": "[CENSORED]"
+      },
+      "defense": {
        "name": "[CENSORED]"
       }
      },
@@ -11490,7 +11864,11 @@
       "PENETRATE": 0.8,
       "VIOLET": 0.5,
       "CRIMSON": 1.3
-     }
+     },
+     "guards": 1,
+     "passives": [
+      9104503
+     ]
     },
     "98823": {
      "moves": {
@@ -11557,6 +11935,40 @@
        ],
        "super": true,
        "weight": 3
+      },
+      "4": {
+       "copy": "1",
+       "motion": "S4",
+       "attributeType": "SCARLET",
+       "atkType": "PENETRATE",
+       "defaultValue": 16,
+       "coins": [
+        9,
+        9
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Combustion",
+         "stack": 4,
+         "activeRound": 0,
+         "turn": 1
+        },
+        {
+         "buffKeyword": "Binding",
+         "stack": 2,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "weight": 3,
+       "dealt": 1
+      },
+      "defense": {
+       "attributeType": "SCARLET",
+       "defaultValue": 14,
+       "coins": [
+        8
+       ]
       }
      },
      "texts": {
@@ -11568,6 +11980,12 @@
       },
       "3": {
        "name": "I am thy Saviour"
+      },
+      "4": {
+       "name": "Kneel"
+      },
+      "defense": {
+       "name": "Unbowed"
       }
      },
      "pages": {
@@ -11581,7 +11999,11 @@
       "AMBER": 0.5,
       "SCARLET": 0.7,
       "HIT": 1.3
-     }
+     },
+     "guards": 1,
+     "passives": [
+      9101602
+     ]
     },
     "98824": {
      "moves": {
@@ -11648,6 +12070,48 @@
        ],
        "super": true,
        "weight": 3
+      },
+      "4": {
+       "copy": "1",
+       "motion": "S4",
+       "attributeType": "INDIGO",
+       "atkType": "HIT",
+       "defaultValue": 18,
+       "coins": [
+        10,
+        10
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Laceration",
+         "stack": 4,
+         "activeRound": 0,
+         "turn": 1
+        },
+        {
+         "buffKeyword": "Vulnerable",
+         "stack": 2,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "onUse": [
+        {
+         "buffKeyword": "Protection",
+         "stack": 2,
+         "activeRound": 0,
+         "target": "Self"
+        }
+       ],
+       "weight": 3,
+       "dealt": 1
+      },
+      "defense": {
+       "attributeType": "INDIGO",
+       "defaultValue": 16,
+       "coins": [
+        9
+       ]
       }
      },
      "texts": {
@@ -11659,6 +12123,12 @@
       },
       "3": {
        "name": "Eden"
+      },
+      "4": {
+       "name": "Verdict"
+      },
+      "defense": {
+       "name": "Unbowed"
       }
      },
      "pages": {
@@ -11671,7 +12141,12 @@
      "resist": {
       "INDIGO": 0.5,
       "CRIMSON": 0.8
-     }
+     },
+     "guards": 1,
+     "passives": [
+      9101602,
+      9009803
+     ]
     }
    },
    "bodies": {
@@ -11686,7 +12161,8 @@
        "move",
        "S1",
        "S2",
-       "S3"
+       "S3",
+       "S4"
       ],
       "idle_time": 2.4,
       "map": {
@@ -11716,16 +12192,24 @@
        ],
        "S3": [
         "Hit"
+       ],
+       "S4": [
+        "Slash",
+        "Hit"
        ]
       },
       "measure": "figure",
-      "stands": 4.3
+      "stands": 4.3,
+      "slots": {
+       "S4": "S1"
+      }
      },
      "boss": true,
      "sins": {
       "S1": "INDIGO",
       "S2": "VIOLET",
-      "S3": "AZURE"
+      "S3": "AZURE",
+      "S4": "INDIGO"
      }
     },
     "98821_AyinAbramAppearance": {
@@ -11739,7 +12223,8 @@
        "move",
        "S1",
        "S2",
-       "S3"
+       "S3",
+       "S4"
       ],
       "idle_time": 2.4,
       "map": {
@@ -11769,16 +12254,24 @@
        ],
        "S3": [
         "Hit"
+       ],
+       "S4": [
+        "Penetrate",
+        "Hit"
        ]
       },
       "measure": "figure",
-      "stands": 4.35
+      "stands": 4.35,
+      "slots": {
+       "S4": "S1"
+      }
      },
      "boss": true,
      "sins": {
       "S1": "AZURE",
       "S2": "AZURE",
-      "S3": "SHAMROCK"
+      "S3": "SHAMROCK",
+      "S4": "AZURE"
      }
     },
     "98822_AyinXAppearance": {
@@ -11792,7 +12285,8 @@
        "move",
        "S1",
        "S2",
-       "S3"
+       "S3",
+       "S4"
       ],
       "idle_time": 2.4,
       "map": {
@@ -11822,16 +12316,24 @@
        ],
        "S3": [
         "S2"
+       ],
+       "S4": [
+        "S1",
+        "S2"
        ]
       },
       "measure": "figure",
-      "stands": 4.3
+      "stands": 4.3,
+      "slots": {
+       "S4": "S1"
+      }
      },
      "boss": true,
      "sins": {
       "S1": "VIOLET",
       "S2": "VIOLET",
-      "S3": "CRIMSON"
+      "S3": "CRIMSON",
+      "S4": "VIOLET"
      }
     },
     "98823_AyinAdamAppearance": {
@@ -11845,7 +12347,8 @@
        "move",
        "S1",
        "S2",
-       "S3"
+       "S3",
+       "S4"
       ],
       "idle_time": 2.4,
       "map": {
@@ -11875,16 +12378,24 @@
        ],
        "S3": [
         "Fire"
+       ],
+       "S4": [
+        "Penetrate",
+        "Fire"
        ]
       },
       "measure": "figure",
-      "stands": 5.1
+      "stands": 5.1,
+      "slots": {
+       "S4": "S1"
+      }
      },
      "boss": true,
      "sins": {
       "S1": "AMBER",
       "S2": "AMBER",
-      "S3": "SCARLET"
+      "S3": "SCARLET",
+      "S4": "SCARLET"
      }
     },
     "98824_AyinAppearance": {
@@ -11898,7 +12409,8 @@
        "move",
        "S1",
        "S2",
-       "S3"
+       "S3",
+       "S4"
       ],
       "idle_time": 2.4,
       "map": {
@@ -11928,16 +12440,24 @@
        ],
        "S3": [
         "Fire"
+       ],
+       "S4": [
+        "Slash",
+        "Fire"
        ]
       },
       "measure": "figure",
-      "stands": 5.48
+      "stands": 5.48,
+      "slots": {
+       "S4": "S1"
+      }
      },
      "boss": true,
      "sins": {
       "S1": "INDIGO",
       "S2": "CRIMSON",
-      "S3": "INDIGO"
+      "S3": "INDIGO",
+      "S4": "INDIGO"
      }
     }
    },
@@ -12329,6 +12849,40 @@
        ],
        "super": true,
        "weight": 3
+      },
+      "4": {
+       "copy": "1",
+       "motion": "S4",
+       "attributeType": "SCARLET",
+       "atkType": "HIT",
+       "defaultValue": 15,
+       "coins": [
+        8,
+        8
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Combustion",
+         "stack": 4,
+         "activeRound": 0,
+         "turn": 1
+        },
+        {
+         "buffKeyword": "Paralysis",
+         "stack": 1,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "weight": 2,
+       "dealt": 1
+      },
+      "defense": {
+       "attributeType": "SCARLET",
+       "defaultValue": 12,
+       "coins": [
+        8
+       ]
       }
      },
      "texts": {
@@ -12340,6 +12894,12 @@
       },
       "3": {
        "name": "Children's Wail"
+      },
+      "4": {
+       "name": "Don't Look"
+      },
+      "defense": {
+       "name": "Hold Hands"
       }
      },
      "skills_of": 11005,
@@ -12347,7 +12907,11 @@
      "resist": {
       "CRIMSON": 0.5,
       "AZURE": 1.5
-     }
+     },
+     "guards": 1,
+     "passives": [
+      9101606
+     ]
     },
     "98831": {
      "moves": {
@@ -12420,6 +12984,40 @@
        ],
        "super": true,
        "weight": 3
+      },
+      "4": {
+       "copy": "1",
+       "motion": "S4",
+       "attributeType": "SCARLET",
+       "atkType": "HIT",
+       "defaultValue": 16,
+       "coins": [
+        8,
+        8
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Combustion",
+         "stack": 5,
+         "activeRound": 0,
+         "turn": 1
+        },
+        {
+         "buffKeyword": "AttackDmgDown",
+         "stack": 1,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "weight": 2,
+       "dealt": 1
+      },
+      "defense": {
+       "attributeType": "SCARLET",
+       "defaultValue": 13,
+       "coins": [
+        8
+       ]
       }
      },
      "texts": {
@@ -12431,6 +13029,12 @@
       },
       "3": {
        "name": "Children's Wail"
+      },
+      "4": {
+       "name": "Don't Listen"
+      },
+      "defense": {
+       "name": "Hold Hands"
       }
      },
      "skills_of": 11005,
@@ -12438,7 +13042,11 @@
      "resist": {
       "CRIMSON": 0.5,
       "AZURE": 1.5
-     }
+     },
+     "guards": 1,
+     "passives": [
+      9101606
+     ]
     },
     "98832": {
      "moves": {
@@ -12511,6 +13119,40 @@
        ],
        "super": true,
        "weight": 3
+      },
+      "4": {
+       "copy": "1",
+       "motion": "S4",
+       "attributeType": "SCARLET",
+       "atkType": "HIT",
+       "defaultValue": 18,
+       "coins": [
+        9,
+        9
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Combustion",
+         "stack": 6,
+         "activeRound": 0,
+         "turn": 1
+        },
+        {
+         "buffKeyword": "Vulnerable",
+         "stack": 2,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "weight": 3,
+       "dealt": 1
+      },
+      "defense": {
+       "attributeType": "SCARLET",
+       "defaultValue": 14,
+       "coins": [
+        9
+       ]
       }
      },
      "texts": {
@@ -12522,6 +13164,12 @@
       },
       "3": {
        "name": "Children's Wail"
+      },
+      "4": {
+       "name": "Don't Speak"
+      },
+      "defense": {
+       "name": "Let Go"
       }
      },
      "skills_of": 11005,
@@ -12529,7 +13177,12 @@
      "resist": {
       "CRIMSON": 0.5,
       "AZURE": 1.5
-     }
+     },
+     "guards": 1,
+     "passives": [
+      9101606,
+      9009803
+     ]
     },
     "98840": {
      "moves": {
@@ -12784,17 +13437,25 @@
        ],
        "S3": [
         "S4"
+       ],
+       "S4": [
+        "S2",
+        "S1"
        ]
       },
       "stands": 5.0,
       "ground": true,
-      "motion": false
+      "motion": false,
+      "slots": {
+       "S4": "S1"
+      }
      },
      "boss": true,
      "sins": {
       "S1": "CRIMSON",
       "S2": "CRIMSON",
-      "S3": "SCARLET"
+      "S3": "SCARLET",
+      "S4": "SCARLET"
      }
     },
     "98831_CryingChildrenAppearance": {
@@ -12835,17 +13496,25 @@
        ],
        "S3": [
         "Damaged_1_S4"
+       ],
+       "S4": [
+        "Damaged_1_S2",
+        "Damaged_1_S1"
        ]
       },
       "stands": 5.0,
       "ground": true,
-      "motion": false
+      "motion": false,
+      "slots": {
+       "S4": "S1"
+      }
      },
      "boss": true,
      "sins": {
       "S1": "CRIMSON",
       "S2": "CRIMSON",
-      "S3": "SCARLET"
+      "S3": "SCARLET",
+      "S4": "SCARLET"
      }
     },
     "98832_CryingChildrenAppearance": {
@@ -12886,17 +13555,25 @@
        ],
        "S3": [
         "Damaged_2_S4"
+       ],
+       "S4": [
+        "Damaged_2_S2",
+        "Damaged_2_S1"
        ]
       },
       "stands": 5.0,
       "ground": true,
-      "motion": false
+      "motion": false,
+      "slots": {
+       "S4": "S1"
+      }
      },
      "boss": true,
      "sins": {
       "S1": "CRIMSON",
       "S2": "CRIMSON",
-      "S3": "SCARLET"
+      "S3": "SCARLET",
+      "S4": "SCARLET"
      }
     },
     "98840_UnhearingChildAppearance": {
@@ -13050,14 +13727,14 @@
      }
     }
    },
-   "enemy_names": [
-    "98830",
-    "98831",
-    "98832",
-    "98840",
-    "98841",
-    "98842"
-   ],
+   "enemy_names": {
+    "98830": "The Crying Children",
+    "98831": "The Crying Children",
+    "98832": "The Crying Children",
+    "98840": "Unhearing Child",
+    "98841": "Unseeing Child",
+    "98842": "Unspeaking Child"
+   },
    "music": {
     "request": "EnterExpDungeon",
     "dungeon": 20,
@@ -13351,6 +14028,39 @@
        ],
        "super": true,
        "weight": 3
+      },
+      "4": {
+       "copy": "1",
+       "motion": "S4",
+       "attributeType": "AZURE",
+       "atkType": "HIT",
+       "defaultValue": 16,
+       "coins": [
+        8,
+        8
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Sinking",
+         "stack": 3,
+         "activeRound": 0,
+         "turn": 1
+        },
+        {
+         "buffKeyword": "Binding",
+         "stack": 1,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "dealt": 1
+      },
+      "defense": {
+       "attributeType": "CRIMSON",
+       "defaultValue": 13,
+       "coins": [
+        8
+       ]
       }
      },
      "texts": {
@@ -13362,6 +14072,12 @@
       },
       "3": {
        "name": "Mountain of Bodies"
+      },
+      "4": {
+       "name": "Swallow"
+      },
+      "defense": {
+       "name": "Huddle"
       }
      },
      "skills_of": 11005,
@@ -13370,7 +14086,11 @@
       "VIOLET": 0.6,
       "SCARLET": 0.8,
       "AZURE": 1.4
-     }
+     },
+     "guards": 1,
+     "passives": [
+      9018101
+     ]
     },
     "98834": {
      "moves": {
@@ -13443,6 +14163,40 @@
        ],
        "super": true,
        "weight": 3
+      },
+      "4": {
+       "copy": "1",
+       "motion": "S4",
+       "attributeType": "AZURE",
+       "atkType": "HIT",
+       "defaultValue": 18,
+       "coins": [
+        8,
+        8
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Sinking",
+         "stack": 4,
+         "activeRound": 0,
+         "turn": 1
+        },
+        {
+         "buffKeyword": "Binding",
+         "stack": 2,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "weight": 2,
+       "dealt": 1
+      },
+      "defense": {
+       "attributeType": "CRIMSON",
+       "defaultValue": 14,
+       "coins": [
+        8
+       ]
       }
      },
      "texts": {
@@ -13454,6 +14208,12 @@
       },
       "3": {
        "name": "Mountain of Bodies"
+      },
+      "4": {
+       "name": "Swallow"
+      },
+      "defense": {
+       "name": "Huddle"
       }
      },
      "skills_of": 11005,
@@ -13462,7 +14222,12 @@
       "VIOLET": 0.6,
       "SCARLET": 0.8,
       "AZURE": 1.4
-     }
+     },
+     "guards": 1,
+     "passives": [
+      9018101,
+      9018702
+     ]
     },
     "98835": {
      "moves": {
@@ -13535,6 +14300,40 @@
        ],
        "super": true,
        "weight": 3
+      },
+      "4": {
+       "copy": "1",
+       "motion": "S4",
+       "attributeType": "AZURE",
+       "atkType": "HIT",
+       "defaultValue": 21,
+       "coins": [
+        9,
+        9
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Sinking",
+         "stack": 5,
+         "activeRound": 0,
+         "turn": 1
+        },
+        {
+         "buffKeyword": "Vulnerable",
+         "stack": 2,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "weight": 3,
+       "dealt": 1
+      },
+      "defense": {
+       "attributeType": "CRIMSON",
+       "defaultValue": 16,
+       "coins": [
+        9
+       ]
       }
      },
      "texts": {
@@ -13546,6 +14345,12 @@
       },
       "3": {
        "name": "Vomit of Corpses"
+      },
+      "4": {
+       "name": "Avalanche"
+      },
+      "defense": {
+       "name": "Huddle"
       }
      },
      "skills_of": 11005,
@@ -13554,7 +14359,12 @@
       "VIOLET": 0.6,
       "SCARLET": 0.8,
       "AZURE": 1.4
-     }
+     },
+     "guards": 1,
+     "passives": [
+      9018101,
+      9018702
+     ]
     },
     "98843": {
      "moves": {
@@ -13665,17 +14475,24 @@
        ],
        "S3": [
         "Penetrate"
+       ],
+       "S4": [
+        "Penetrate"
        ]
       },
       "stands": 4.5,
       "ground": true,
-      "motion": false
+      "motion": false,
+      "slots": {
+       "S4": "S1"
+      }
      },
      "boss": true,
      "sins": {
       "S1": "VIOLET",
       "S2": "AZURE",
-      "S3": "VIOLET"
+      "S3": "VIOLET",
+      "S4": "AZURE"
      }
     },
     "98834_MountainAppearance": {
@@ -13714,17 +14531,25 @@
        ],
        "S3": [
         "AreaAtkShout_S1"
+       ],
+       "S4": [
+        "AreaAtkShout_S1",
+        "Penetrate"
        ]
       },
       "stands": 6.5,
       "ground": true,
-      "motion": false
+      "motion": false,
+      "slots": {
+       "S4": "S1"
+      }
      },
      "boss": true,
      "sins": {
       "S1": "VIOLET",
       "S2": "AZURE",
-      "S3": "VIOLET"
+      "S3": "VIOLET",
+      "S4": "AZURE"
      }
     },
     "98835_MountainAppearance": {
@@ -13763,17 +14588,25 @@
        ],
        "S3": [
         "DownAtk_S2"
+       ],
+       "S4": [
+        "DownAtk_S2",
+        "Penetrate"
        ]
       },
       "stands": 8.5,
       "ground": true,
-      "motion": false
+      "motion": false,
+      "slots": {
+       "S4": "S1"
+      }
      },
      "boss": true,
      "sins": {
       "S1": "VIOLET",
       "S2": "AZURE",
-      "S3": "VIOLET"
+      "S3": "VIOLET",
+      "S4": "AZURE"
      }
     },
     "98843_MeltedCorpsesAppearance": {
@@ -13826,12 +14659,12 @@
      }
     }
    },
-   "enemy_names": [
-    "98833",
-    "98834",
-    "98835",
-    "98843"
-   ],
+   "enemy_names": {
+    "98833": "Mountain of Smiling Bodies",
+    "98834": "Mountain of Smiling Bodies",
+    "98835": "Mountain of Smiling Bodies",
+    "98843": "Melted Corpses"
+   },
    "music": {
     "request": "EnterExpDungeon",
     "dungeon": 21,
@@ -14018,6 +14851,48 @@
        ],
        "super": true,
        "weight": 3
+      },
+      "4": {
+       "copy": "1",
+       "motion": "S4",
+       "attributeType": "CRIMSON",
+       "atkType": "SLASH",
+       "defaultValue": 19,
+       "coins": [
+        10,
+        10
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Laceration",
+         "stack": 5,
+         "activeRound": 0,
+         "turn": 1
+        },
+        {
+         "buffKeyword": "Vulnerable",
+         "stack": 1,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "onUse": [
+        {
+         "buffKeyword": "AttackDmgUp",
+         "stack": 2,
+         "activeRound": 0,
+         "target": "Self"
+        }
+       ],
+       "weight": 2,
+       "dealt": 1
+      },
+      "defense": {
+       "attributeType": "CRIMSON",
+       "defaultValue": 16,
+       "coins": [
+        10
+       ]
       }
      },
      "texts": {
@@ -14029,6 +14904,12 @@
       },
       "3": {
        "name": "Greater Split: Vertical"
+      },
+      "4": {
+       "name": "Follow-Through"
+      },
+      "defense": {
+       "name": "Bared Blade"
       }
      },
      "skills_of": 11005,
@@ -14037,7 +14918,13 @@
       "CRIMSON": 0.4,
       "SCARLET": 0.6,
       "AZURE": 1.3
-     }
+     },
+     "guards": 1,
+     "passives": [
+      9017302,
+      9101606,
+      9003801
+     ]
     }
    },
    "bodies": {
@@ -14052,7 +14939,8 @@
        "move",
        "S1",
        "S2",
-       "S3"
+       "S3",
+       "S4"
       ],
       "idle_time": 2.0,
       "map": {
@@ -14086,22 +14974,30 @@
        ],
        "S3": [
         "A5"
+       ],
+       "S4": [
+        "Hit2",
+        "Slash2"
        ]
       },
       "ground": true,
-      "motion": false
+      "motion": false,
+      "slots": {
+       "S4": "S1"
+      }
      },
      "boss": true,
      "sins": {
       "S1": "CRIMSON",
       "S2": "CRIMSON",
-      "S3": "CRIMSON"
+      "S3": "CRIMSON",
+      "S4": "CRIMSON"
      }
     }
    },
-   "enemy_names": [
-    "98836"
-   ],
+   "enemy_names": {
+    "98836": "The Red Mist"
+   },
    "music": {
     "request": "EnterExpDungeon",
     "dungeon": 22,
@@ -14270,6 +15166,40 @@
        ],
        "super": true,
        "weight": 3
+      },
+      "4": {
+       "copy": "1",
+       "motion": "S4",
+       "attributeType": "AMBER",
+       "atkType": "PENETRATE",
+       "defaultValue": 19,
+       "coins": [
+        10,
+        10
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Vibration",
+         "stack": 4,
+         "activeRound": 0,
+         "turn": 1
+        },
+        {
+         "buffKeyword": "Binding",
+         "stack": 2,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "weight": 3,
+       "dealt": 1
+      },
+      "defense": {
+       "attributeType": "AMBER",
+       "defaultValue": 18,
+       "coins": [
+        10
+       ]
       }
      },
      "texts": {
@@ -14281,6 +15211,12 @@
       },
       "3": {
        "name": "Degraded Shockwave"
+      },
+      "4": {
+       "name": "Pillar"
+      },
+      "defense": {
+       "name": "Unmoved"
       }
      },
      "skills_of": 11005,
@@ -14291,7 +15227,12 @@
       "CRIMSON": 0.7,
       "SCARLET": 0.7,
       "AMBER": 0.7
-     }
+     },
+     "guards": 1,
+     "passives": [
+      9013101,
+      9012001
+     ]
     }
    },
    "bodies": {
@@ -14306,7 +15247,8 @@
        "move",
        "S1",
        "S2",
-       "S3"
+       "S3",
+       "S4"
       ],
       "idle_time": 2.0,
       "map": {
@@ -14340,22 +15282,30 @@
        "S3": [
         "S5",
         "Special"
+       ],
+       "S4": [
+        "S2",
+        "S5"
        ]
       },
       "ground": true,
-      "motion": false
+      "motion": false,
+      "slots": {
+       "S4": "S1"
+      }
      },
      "boss": true,
      "sins": {
       "S1": "AZURE",
       "S2": "INDIGO",
-      "S3": "AZURE"
+      "S3": "AZURE",
+      "S4": "AMBER"
      }
     }
    },
-   "enemy_names": [
-    "98837"
-   ],
+   "enemy_names": {
+    "98837": "Arbiter Garion"
+   },
    "music": {
     "request": "EnterExpDungeon",
     "dungeon": 23,
@@ -14543,6 +15493,40 @@
        ],
        "super": true,
        "weight": 3
+      },
+      "4": {
+       "copy": "1",
+       "motion": "S4",
+       "attributeType": "INDIGO",
+       "atkType": "HIT",
+       "defaultValue": 19,
+       "coins": [
+        10,
+        10
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Paralysis",
+         "stack": 2,
+         "activeRound": 0,
+         "turn": 1
+        },
+        {
+         "buffKeyword": "Burst",
+         "stack": 4,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "weight": 3,
+       "dealt": 1
+      },
+      "defense": {
+       "attributeType": "AZURE",
+       "defaultValue": 17,
+       "coins": [
+        10
+       ]
       }
      },
      "texts": {
@@ -14554,6 +15538,12 @@
       },
       "3": {
        "name": "Arbitration"
+      },
+      "4": {
+       "name": "Sentence"
+      },
+      "defense": {
+       "name": "Unmoved"
       }
      },
      "skills_of": 11005,
@@ -14561,7 +15551,12 @@
      "resist": {
       "AZURE": 0.6,
       "INDIGO": 0.6
-     }
+     },
+     "guards": 1,
+     "passives": [
+      9101602,
+      9012001
+     ]
     },
     "98839": {
      "moves": {
@@ -14642,6 +15637,47 @@
        ],
        "super": true,
        "weight": 3
+      },
+      "4": {
+       "copy": "1",
+       "motion": "S4",
+       "attributeType": "CRIMSON",
+       "atkType": "SLASH",
+       "defaultValue": 18,
+       "coins": [
+        10,
+        10
+       ],
+       "onHit": [
+        {
+         "buffKeyword": "Laceration",
+         "stack": 5,
+         "activeRound": 0,
+         "turn": 1
+        },
+        {
+         "buffKeyword": "Vulnerable",
+         "stack": 2,
+         "activeRound": 0,
+         "turn": 1
+        }
+       ],
+       "onUse": [
+        {
+         "buffKeyword": "Agility",
+         "stack": 1,
+         "activeRound": 0,
+         "target": "Self"
+        }
+       ],
+       "dealt": 1
+      },
+      "defense": {
+       "attributeType": "SCARLET",
+       "defaultValue": 15,
+       "coins": [
+        10
+       ]
       }
      },
      "texts": {
@@ -14653,6 +15689,12 @@
       },
       "3": {
        "name": "Serum: All"
+      },
+      "4": {
+       "name": "Tear Out"
+      },
+      "defense": {
+       "name": "Brace"
       }
      },
      "skills_of": 11005,
@@ -14661,7 +15703,12 @@
       "SCARLET": 0.5,
       "CRIMSON": 0.5,
       "VIOLET": 0.7
-     }
+     },
+     "guards": 1,
+     "passives": [
+      9104503,
+      9003801
+     ]
     }
    },
    "bodies": {
@@ -14674,7 +15721,8 @@
       "prefab": "TheHead",
       "smear": [
        "move",
-       "S3"
+       "S3",
+       "S4"
       ],
       "idle_time": 2.0,
       "map": {
@@ -14705,16 +15753,24 @@
        ],
        "S3": [
         "Area_S4"
+       ],
+       "S4": [
+        "Slash",
+        "S1_Binding"
        ]
       },
       "ground": true,
-      "motion": false
+      "motion": false,
+      "slots": {
+       "S4": "S1"
+      }
      },
      "boss": true,
      "sins": {
       "S1": "AZURE",
       "S2": "INDIGO",
-      "S3": "AZURE"
+      "S3": "AZURE",
+      "S4": "INDIGO"
      }
     },
     "98839_BaralAppearance": {
@@ -14728,7 +15784,8 @@
        "move",
        "S1",
        "S2",
-       "S3"
+       "S3",
+       "S4"
       ],
       "idle_time": 2.0,
       "map": {
@@ -14762,23 +15819,31 @@
        "S3": [
         "S10_GreenSerum",
         "S14_AllSerum"
+       ],
+       "S4": [
+        "S2_Pull",
+        "S1_SlashUp"
        ]
       },
       "ground": true,
-      "motion": false
+      "motion": false,
+      "slots": {
+       "S4": "S1"
+      }
      },
      "boss": true,
      "sins": {
       "S1": "SCARLET",
       "S2": "CRIMSON",
-      "S3": "CRIMSON"
+      "S3": "CRIMSON",
+      "S4": "CRIMSON"
      }
     }
    },
-   "enemy_names": [
-    "98838",
-    "98839"
-   ],
+   "enemy_names": {
+    "98838": "Arbiter Zena",
+    "98839": "The Claw Baral"
+   },
    "music": {
     "request": "EnterExpDungeon",
     "dungeon": 24,
@@ -15071,36 +16136,12 @@
       "chapterNumber": "07"
      },
      {
-      "subchapter": 210,
-      "company": "The Library",
-      "area": "The Library Entrance",
-      "chaptertitle": "Zena and Baral",
-      "timeline": "???",
-      "stages": [
-       {
-        "fight": "the-head",
-        "node": 21001,
-        "enter": "PG210A",
-        "exit": "PG210B",
-        "title": "Zena and Baral",
-        "place": "The Library Entrance",
-        "desc": "The Head sends its own to close the Library.",
-        "music": {
-         "file": "shanghaivania.ogg"
-        }
-       }
-      ],
-      "number": "8",
-      "chapter": "Canto VIII",
-      "chapterNumber": "08"
-     },
-     {
       "subchapter": 204,
-      "number": "9",
+      "number": "8",
       "company": "The Library",
       "area": "Floor of General Works",
-      "chapter": "Canto IX",
-      "chapterNumber": "09",
+      "chapter": "Canto VIII",
+      "chapterNumber": "08",
       "chaptertitle": "The Blue Reverberation",
       "timeline": "???",
       "stages": [
@@ -15153,11 +16194,11 @@
      },
      {
       "subchapter": 205,
-      "number": "10",
+      "number": "9",
       "company": "The Library",
       "area": "The Kether Floor",
-      "chapter": "Canto X",
-      "chapterNumber": "10",
+      "chapter": "Canto IX",
+      "chapterNumber": "09",
       "chaptertitle": "Ayin",
       "timeline": "???",
       "stages": [
@@ -15171,6 +16212,30 @@
         "desc": "One last book. He made her."
        }
       ]
+     },
+     {
+      "subchapter": 210,
+      "company": "The Library",
+      "area": "The Library Entrance",
+      "chaptertitle": "Zena and Baral",
+      "timeline": "???",
+      "stages": [
+       {
+        "fight": "the-head",
+        "node": 21001,
+        "enter": "PG210A",
+        "exit": "PG210B",
+        "title": "Zena and Baral",
+        "place": "The Library Entrance",
+        "desc": "The last book is closed. The Head sends its own to close the Library.",
+        "music": {
+         "file": "shanghaivania.ogg"
+        }
+       }
+      ],
+      "number": "10",
+      "chapter": "Canto X",
+      "chapterNumber": "10"
      }
     ],
     "card": "library.png",

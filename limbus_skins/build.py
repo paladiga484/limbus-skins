@@ -19,7 +19,7 @@ from . import art, audit, bundle, cards, covers, game, helpers, lor, lortext, ow
 FORMS = ".forms"  # built/<skin>.forms: another body a skin turns into, swapped in apart from it
 CARD = ".card"    # built/<skin>.card: the identity's card pictures, when they aren't in its body's file
 COVER = ".cover"  # built/<ally>.cover: an identity of our own's own card pictures (covers.py), not swapped in
-FORMAT = 101     # bump when built skins change shape: older builds are rebuilt on apply
+FORMAT = 102     # bump when built skins change shape: older builds are rebuilt on apply
 
 
 def _no_repeats(pairs):
@@ -52,6 +52,17 @@ def catalog():
     for kind, more in local_skins().items():        # the player's own, never shipped
         if isinstance(more, dict):
             doc.setdefault(kind, {}).update(more)
+    def merge(x, more):                             # a dict into a dict, key by key; null takes the key out
+        for k, v in more.items():
+            if v is None:
+                x.pop(k, None)
+            elif isinstance(v, dict) and isinstance(x.get(k), dict):
+                merge(x[k], v)
+            else:
+                x[k] = v
+    for key, more in (doc.pop("fight_changes", None) or {}).items():     # local-skins.json: a shipped fight, on this machine
+        if key in doc.get("fights", {}):
+            merge(doc["fights"][key], more)
     skins = {}
     for kind, one in (("helpers", "helper"), ("repaints", "repaint"), ("tints", "tint"), ("identities", "identity"),
                       ("bosses", "boss"), ("kits", "kit"), ("fights", "fight"), ("rules", "rule"), ("dresses", "dress")):
@@ -1126,6 +1137,23 @@ def skill_icons(s, icons, picture, out, colour=None):
     return names
 
 
+def buff_icons(icons, picture, out):
+    """Write a buff's own icons ({"<buff keyword>": a picture, found by picture()}) into a body's folder, for the client patch
+    (client.buff_icons). Returns their file names."""
+    from PIL import Image
+    os.makedirs(os.path.join(out, "bufficons"))
+    names = []
+    for kw, rel in sorted(icons.items()):
+        if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", kw):
+            raise ValueError(f"bufficons: {kw!r} isn't a buff keyword")
+        with Image.open(picture(rel)) as img:
+            pic = img.convert("RGBA")
+        with open(os.path.join(out, "bufficons", kw + ".dxt"), "wb") as f:
+            f.write(covers.dxt5_file(pic))
+        names.append(kw + ".dxt")
+    return names
+
+
 def mod_body(s, data_dir, built_root, log=print):
     """Build identity s's own body from a cache mod the player has ("mod": {"folder", "body"}):
     the mod's file holding `body` (the appearance it was made for), under the identity's own
@@ -1203,17 +1231,7 @@ def mod_body(s, data_dir, built_root, log=print):
         man["icons"] = skill_icons(s, m["icons"], picture, out, m.get("tint"))
         notes.append(f"{len(man['icons'])} skill icons of the mod's")
     if m.get("bufficons"):                              # the mod's buff icons: {"<buff keyword>": its picture}
-        from PIL import Image
-        os.makedirs(os.path.join(out, "bufficons"))
-        man["bufficons"] = []
-        for kw, rel in sorted(m["bufficons"].items()):
-            if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", kw):
-                raise ValueError(f"bufficons: {kw!r} isn't a buff keyword")
-            with Image.open(picture(rel)) as img:
-                pic = img.convert("RGBA")
-            with open(os.path.join(out, "bufficons", kw + ".dxt"), "wb") as f:
-                f.write(covers.dxt5_file(pic))
-            man["bufficons"].append(kw + ".dxt")
+        man["bufficons"] = buff_icons(m["bufficons"], picture, out)
         notes.append(f"{len(man['bufficons'])} buff icons of the mod's")
     with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as f:
         json.dump(man, f, indent=1)
@@ -1328,6 +1346,8 @@ def own_body(s, skins, game_dir, cache, data_dir, built_root, log=print):
             man["notes"] = notes + [f"on its first skill: {later} ({more[0] if more else 'drawn'})"]
     if s.get("icons"):                              # skill icons of its own: {"<nn>": "~art/..."}
         man["icons"] = skill_icons(s, s["icons"], lambda rel: art_picture(data_dir, rel), out)
+    if s.get("bufficons"):                          # and icons for its buffs: {"<buff keyword>": "~art/..."}
+        man["bufficons"] = buff_icons(s["bufficons"], lambda rel: art_picture(data_dir, rel), out)
     with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as f:
         json.dump(man, f, indent=1)
     log(f"  ok   {s['key']}: its own body {name} ({notes[0] if notes else 'drawn'})"
@@ -1725,6 +1745,13 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                         if old_ in texts:               # an identity of ours: its pages' words come with them
                             texts[new_] = texts[old_]
                     ident = helpers.kit_identity(base_rec, e_id, ids_, bool(kit_.get("skills_of")))
+                    came_ = {v_: k_ for k_, v_ in ids_.items()}
+                    for nn_, src_, new_ in helpers.extra_skills({"identity": e_id, "moves": kit_.get("moves") or {}}, ident,
+                                                                set(skills) | set(new_skills) | set(mine_)):
+                        mine_[new_] = helpers.own_skill(mine_.get(src_) or skills[src_], new_)      # a move past its base's
+                        came_[new_] = came_.get(src_, src_)
+                        ident["attributeList"].append({"skillId": new_, "number": 1})
+                    helpers.deal(ident, kit_.get("moves") or {})
                     moved = helpers.move_skills(ident, {**skills, **mine_}, kit_.get("moves") or {}, mine_)
                     mine_.update(moved)
                     if kit_.get("boost"):               # every skill of it, past the pages' own numbers
@@ -1746,14 +1773,16 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                     if new_ in said_ or new_ in texts:  # words of its own: not its base's text
                         rec_ = {k_: v_ for k_, v_ in rec_.items() if k_ != "textID"}
                     skills[new_] = skill_swaps[new_] = rec_
-                    ids_inv = {v_: k_ for k_, v_ in ids_.items()}[new_]
+                    ids_inv = came_[new_]
                     while ids_inv in new_skills:        # a copy of a skill of our own (skills_of one of our
                         ids_inv = new_skills[ids_inv]   # identities): the game's own skill it began as
                     new_skills[new_] = ids_inv
                     fight_skills.add(new_)
                     record_edits.setdefault("skill", {})[new_] = {helpers.CLONE: ids_inv}
                 texts.update(said_)
-                record_edits["enemy"][e_id]["attributeList"] = ident["attributeList"]
+                guard_ = [{"skillId": i_, "number": int(kit_["guards"])} for i_ in ident["defenseSkillIDList"][:1]
+                          if kit_.get("guards")]        # so many of its guard among the skills it draws
+                record_edits["enemy"][e_id]["attributeList"] = ident["attributeList"] + guard_
                 if kit_.get("skills_of"):               # its guard and evade: its own copies of the body's, not its unit's
                     own_def_ = helpers.with_own_skills(base_rec, ids_)["defenseSkillIDList"]
                     if own_def_:
@@ -1802,9 +1831,20 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
             broken_ = broken_setting()
             spare_ = {s_["identity"] for s_ in want + want_ids + want_boss if s_.get("broken") is False}
             spare_ |= {s_["identity"] for s_ in want_dress}     # a dress changes how he looks and sounds, nothing else
+            level_ = {"ids": (set(clones) | set(swaps)) - {s_["identity"] for s_ in want + want_ids + want_boss if s_.get("level") is False},
+                      "texts": set(texts)}
             raw, done, _ = helpers.rewrite_static(static_path, swaps, skill_swaps, clones, passives, stats, folders,
                                                   record_edits, {i_: m_ for i_, m_ in skill_maps.items() if i_ in clones},
-                                                  broken=broken_, black=black, **({"spare": spare_} if spare_ else {}))
+                                                  broken=broken_, black=black, level=level_, **({"spare": spare_} if spare_ else {}))
+            for new_, old_ in level_.get("copies", {}).items():     # an evened copy: its original's words, colour and page
+                new_skills[new_] = new_skills.get(old_, old_)
+                if old_ in texts:
+                    texts[new_] = texts[old_]
+                for set_ in (green, black):
+                    if old_ in set_:
+                        set_.add(new_)
+                if old_ in id_pages:
+                    id_pages[new_] = id_pages[old_]
             shutil.rmtree(out, ignore_errors=True)      # only now: a build that fails keeps the last good one
             os.makedirs(out)
             rel = _write(out, cache, static_path, raw)

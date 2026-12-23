@@ -265,8 +265,8 @@ def source_table(spec, height=2.6, shared=False):
     {kind: [motion, ...]}, "smear": [kind, ...], "sources": {name: {"bundle", "prefab"}},
     "head": {...} (see poses), "idle_time": seconds per idle cycle, "stands": units tall,
     "scale": times that, "measure": "figure" to measure from the feet to the drawn top (not the picture's), "ground": true to
-    stand a pose drawn above its origin on the floor (Ruina lifts its abnormalities), "motion": false for the poses as they are (motion.animate otherwise), "chain": [kind, ...] for skills whose every pose lands a blow of its own (Furioso),
-    "sins"/"attacks": {kind: sin / attack type} for the hits it draws}.
+    stand a pose drawn above its origin on the floor (Ruina lifts its abnormalities), "motion": false for the poses as they are (motion.beats otherwise), "eased": false to leave
+    its clips without ease.py's movement}.
     A motion written "name:Motion" comes from that extra source (e.g. the character's E.G.O.
     form for one skill). Each source's pixels per unit make its standing pose stands() units
     tall from the feet up, so every form stands as tall as the identity it replaces unless
@@ -310,23 +310,26 @@ def source_table(spec, height=2.6, shared=False):
     table, made = {}, {}
     for kind, motions in spec["map"].items():
         frames = []
-        if spec.get("motion", True):                       # Limbus's kind of motion from the still poses
+        if spec.get("motion", True):                       # Limbus's kind of motion: the poses, moved by ease.py
             from . import motion
             stills = []
             for m in motions:
                 (img, pv), ppu = pose(m)
                 stills.append((m, img, pv, ppu))
-            for name, img, pv, ppu in motion.animate(kind, stills, (spec.get("attacks") or {}).get(kind),
-                                                     (spec.get("sins") or {}).get(kind), bool(spec.get("boss")),
-                                                     chain=kind in set(spec.get("chain", ()))):
-                frames.append(Frame(name, img, pv, ppu))
+            for name, img, pv, ppu in motion.beats(kind, stills, bool(spec.get("boss"))):
+                key = (id(img), ppu)                       # one drawing however often it's shown
+                if key not in made:
+                    made[key] = (Frame(name, img, pv, ppu), img)
+                frames.append(made[key][0] if shared else Frame(name, img, pv, ppu))
             table[kind] = frames
             continue
-        for m in motions:
+        for m in motions[:1] if kind == "idle" and len(motions) <= 2 else motions:   # two stills are no loop
             (img, pv), ppu = pose(m)
             if kind in smear:                              # the run-up and swing get a smear first
                 s_img, s_pv = afterimage(img, pv, max(8, img.width // 14))
-                frames.append(Frame(f"{m}_smear", s_img, s_pv, ppu))
+                frames.append(Frame(f"{m}|smear", s_img, s_pv, ppu))
+                if kind == "move":                         # the dash is the smear: the two in turn would flicker
+                    continue
             if not shared or kind in smear:
                 frames.append(Frame(m, img, pv, ppu))
                 continue

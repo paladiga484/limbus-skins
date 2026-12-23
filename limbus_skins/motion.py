@@ -300,6 +300,35 @@ def flurry(poses, attack, rgb, boss=False):
     return out
 
 
+def beats(kind, poses, boss=False, smear=True):
+    """The drawings of a motion whose movement is eased on the clip itself (ease.py): the poses as they
+    are drawn, in the order and number animate() gives them, so every blow lands on the instant it did.
+    [(name, picture, pivot, tag)]: a pose by its name, its smear "<pose>|smear"."""
+    from .ease import drawn_through
+    if kind == "idle":
+        return list(poses) if len(poses) > 2 else poses[:1]
+    if kind in ("gud", "miss", "dmg"):
+        return poses[:1]
+    if kind == "move":
+        return [(f"{n}|smear", *Pose(img, pv).smear(4, 0.06).done(), k) for n, img, pv, k in poses] if smear else list(poses)
+    if kind == "dead":
+        if len(poses) >= 4:
+            return list(poses)
+        n, img, pv, k = poses[-1]
+        dark = (0, 0, 0.3, 0.6) if boss else (0, 0.12, 0.24)
+        return [(f"{n}|fall{i}", *Pose(img, pv).darken(d).done(), k) if d else (n, img, pv, k) for i, d in enumerate(dark)]
+    if not kind.startswith("S"):
+        return list(poses)
+    if drawn_through([p[0] for p in poses]):
+        return list(poses)
+    n, img, pv, k = poses[0]
+    out = [(n, img, pv, k)]
+    for n, img, pv, k in poses:
+        out.append((f"{n}|smear", *Pose(img, pv).smear().done(), k) if smear else (n, img, pv, k))
+        out += [(n, img, pv, k)] * (2 if boss else 1)
+    return out + [(n, img, pv, k)]
+
+
 def animate(kind, poses, attack=None, sin=None, boss=False, chain=False):
     """[(name, picture, pivot, tag)] for a motion kind ("idle", "move", "gud", "miss", "dmg", "dead",
     "S1"...) from its still poses [(name, picture, pivot, tag)] - the tag (the source's pixels per

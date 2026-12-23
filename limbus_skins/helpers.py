@@ -13,6 +13,7 @@ This changes skills, so it is a gameplay change: private servers only.
 """
 import copy
 import json
+import math
 import re
 
 from .game import _text, lit, unitypy
@@ -635,6 +636,103 @@ IDENTITY_KEYS = {"personality": "id", "skin": "skinId", "personality-passive": "
                  "personality-voice": "personalityId", "personality-cg-thumbnail": "personalityId"}
 
 
+# The range an identity's skills are held to: {copies in the deck: (lowest, highest) power with every
+# coin heads}, read off the game's own identities.
+LEVELS = {3: (8, 18), 2: (10, 22), 1: (12, 30)}
+GUARD_LEVELS = (8, 22)
+LEVEL_FROM = 60                             # an evened copy is <identity><nn>, nn counted on from here
+
+
+def top_power(rec):
+    """A skill's power with every coin heads at its last level, or None for one that deals none."""
+    base, coins, lit_ = 0, [], lit(rec.get("skillData")) or []
+    for lvl in lit_:                        # a level lists only what changes from the one before
+        base = lvl["defaultValue"] if lvl.get("defaultValue") is not None else base
+        if lvl.get("coinList"):
+            old = coins
+            coins = [(c.get("operatorType", "ADD"), c["scale"] if c.get("scale") is not None else (old[i][1] if i < len(old) else 0))
+                     for i, c in enumerate(lvl["coinList"])]
+    power = int(base) + sum(int(n) for op, n in coins if op == "ADD" and int(n) > 0)
+    return power if coins and power > 0 else None
+
+
+def scale_skill(rec, to):
+    """Skill record `rec` with its base and coin power scaled alike at every level, `to` its power with
+    every coin heads (top_power); coins, effects and colours as they were."""
+    by = to / top_power(rec)
+
+    def level(data):
+        rows = lit(data)
+        for lvl in rows:
+            for holder, key in [(lvl, "defaultValue")] + [(c, "scale") for c in lvl.get("coinList") or []
+                                                          if c.get("operatorType", "ADD") in ("ADD", "SUB")]:
+                n = holder.get(key)
+                if n:
+                    holder[key] = int(math.copysign(max(1, round(abs(int(n)) * by)), int(n)))
+        return rows
+    out = copy.deepcopy(rec)
+    out["skillData"] = level(out["skillData"])
+    off = to - top_power(out)               # what rounding left goes on the base
+    for lvl in out["skillData"]:
+        if lvl.get("defaultValue") is not None:
+            lvl["defaultValue"] = max(0, int(lvl["defaultValue"]) + off)
+    return out
+
+
+def level_kits(lists, ids, ours, own_text=()):
+    """Hold every skill the identities `ids` are dealt to LEVELS. lists: as break_records'; ours: skill
+    ids this build wrote (balanced already). A skill out of range becomes the identity's own copy,
+    scaled as a whole: the game's record stays as it is, other units fight with it. A hidden skill
+    (0 in the deck) is left: a script turns a card into it by its id. The identity and skin records
+    are pointed at the copies in place; the skin keeps the old ids too, for a script that names one.
+    A skill in ours that is too weak is scaled where it stands (and comes back as its own copy). Returns ([new skill records], {new id: old id})."""
+    skills = {r["id"]: r for r in lists.get("skill", [])}       # own_text: skills with words of our own
+    skins = {r[IDENTITY_KEYS["skin"]]: r for r in lists.get("skin", []) if IDENTITY_KEYS["skin"] in r}
+    made, came = [], {}
+    for rec in lists.get("personality", []):
+        if rec.get("id") not in ids:
+            continue
+        dealt = [(a["skillId"], a.get("number", 1)) for a in lit(rec.get("attributeList"))]
+        tops = {i: top_power(skills[i]) for i, _ in dealt if i in skills}
+        counts = {n for _, n in dealt if n}
+        if len(counts) == 1 and len(dealt) > 1:     # every skill once each: ranked by power instead
+            order = sorted((i for i, n in dealt if n and tops.get(i)), key=lambda i: tops[i])
+            half = (len(order) + 1) // 2
+            dealt = [(i, 0 if not n or i not in order else 3 if order.index(i) < half else 1 if i == order[-1] else 2)
+                     for i, n in dealt]
+        want = {i: LEVELS[min(n, 3)] for i, n in reversed(dealt) if n}
+        for i in lit(rec.get("defenseSkillIDList")):
+            if i in skills:
+                tops[i] = top_power(skills[i])
+                want[i] = GUARD_LEVELS
+        ids_, nn = {}, LEVEL_FROM
+        for i, (low, high) in sorted(want.items()):
+            top = tops.get(i)
+            if not top or low - 1 <= top <= high + 1:
+                continue
+            if i in ours:                           # its own already: only ever too weak (BALANCE caps it)
+                if top < low:
+                    skills[i]["skillData"] = scale_skill(skills[i], low)["skillData"]
+                    came.setdefault(i, i)
+                continue
+            while rec["id"] * 100 + nn in skills:
+                nn += 1
+            fresh = own_skill(scale_skill(skills[i], low if top < low else high), rec["id"] * 100 + nn, i in own_text)
+            ids_[i] = fresh["id"]
+            skills[fresh["id"]] = fresh
+            made.append(fresh)
+            came[fresh["id"]] = i
+        if ids_:
+            for k, v in with_own_skills(rec, ids_).items():
+                rec[k] = str(v) if isinstance(rec.get(k), str) else v
+            skin = skins.get(rec["id"])
+            if skin and skin.get("skillDataList"):
+                old = lit(skin["skillDataList"])
+                moved = old + [dict(d, skillId=ids_[d["skillId"]]) for d in old if d.get("skillId") in ids_]
+                skin["skillDataList"] = str(moved) if isinstance(skin["skillDataList"], str) else moved
+    return made, came
+
+
 def skin_skills(attrs, guard, skills):
     """An identity's skin record's skillDataList for these skills: the game deals a unit its
     skills from its skin's list, not from the identity record's - a kit written only into the
@@ -974,7 +1072,7 @@ def set_fields(record, fields):
 
 
 def rewrite_static(static_path, swaps, skill_swaps=None, clones=None, passive_swaps=None, stat_edits=None,
-                   folders=None, record_edits=None, skill_maps=None, broken=None, spare=(), black=()):
+                   folders=None, record_edits=None, skill_maps=None, broken=None, spare=(), black=(), level=None):
     """Rewrite identity records (and skill records) in the static-data bundle.
     swaps = {identity id: helper record}; skill_swaps = {skill id: new record};
     clones = {new identity id: base id}: cloned after the swaps, so a clone wears the base's, and
@@ -991,6 +1089,8 @@ def rewrite_static(static_path, swaps, skill_swaps=None, clones=None, passive_sw
     broken = BROKEN-shaped numbers (or None: off): every identity changed here, and its own skills,
     made overwhelming (break_records), after everything else - but the identities in spare (a skin
     that says "broken": false: as its mod made it).
+    level = a dict {"ids": the identities whose skills are held to LEVELS (level_kits)}; "texts": skills
+    with words of our own}; it gets "copies": {new skill id: the skill it is an evened copy of}.
     Returns (bundle bytes, [identity ids changed], [skill ids changed])."""
     UnityPy = unitypy()
     env = UnityPy.load(static_path)
@@ -1060,7 +1160,7 @@ def rewrite_static(static_path, swaps, skill_swaps=None, clones=None, passive_sw
         kind = path.split("/static-data/")[1].split("/")[0] if "/static-data/" in path else ""
         is_pers = kind == "personality"
         cloned = bool(clones) and (kind in IDENTITY_KEYS or kind.startswith("illust-pivots-"))
-        keep = (bool(broken) and kind in ("personality", "skin", "skill")) or (bool(black) and kind == "skill")
+        keep = (bool(broken or level) and kind in ("personality", "skin", "skill")) or (bool(black) and kind == "skill")
         if not (is_pers or cloned or (skill_swaps and kind == "skill") or kind in record_edits
                 or (passive_swaps and kind == "personality-passive") or keep):
             continue
@@ -1108,6 +1208,22 @@ def rewrite_static(static_path, swaps, skill_swaps=None, clones=None, passive_sw
             if any(r.get("id") in mine for r in doc.get("list", [])):
                 pending[id(obj)] = (obj, doc)
         broken_count[:] = [len(ids), len(skills)]
+    if level:
+        lists = {}
+        for kind, obj, doc in loaded:
+            lists.setdefault(kind, []).extend(doc.get("list", []))
+        made, level["copies"] = level_kits(lists, set(level["ids"]), {i for k, i in added if k == "skill"},
+                                           level.get("texts", ()))
+        owners = {i // 100 for i in level["copies"]}
+        fresh = made
+        for kind, obj, doc in loaded:
+            if kind == "skill" and (fresh or any(r.get("id") in level["copies"] for r in doc.get("list", []))):
+                doc["list"], fresh = list(doc.get("list", [])) + fresh, []
+                pending[id(obj)] = (obj, doc)
+            elif any(r.get(IDENTITY_KEYS.get(kind, "id")) in owners for r in doc.get("list", [])):
+                pending[id(obj)] = (obj, doc)
+        level["copies"] = {n: o for n, o in level["copies"].items() if n != o}
+        black = set(black) | {n for n, o in level["copies"].items() if o in black}
     if black:                                        # black coins: every coin of these skills at BLACK_GRADE
         for kind, obj, doc in loaded:
             if kind != "skill":

@@ -3,7 +3,7 @@
 - New identity: Saberspark (Gregor), "New Cartoon Crush", with his voice and his E.G.O form
 - Every Purgatorio stage is a focused encounter now
 - Purgatorio has its music on every machine now: "Was it worth it?" (Cynical, original by Solunary) and "SHANGHAIVANIA" (Inktale + We Finna Box) take turns. Roland's stages keep the game's own
-- Canto IX runs in Ruina's order: Argalia, the Black Silence, then Argalia distorted. EXP Luxcavation 15 too
+- Canto VIII runs in Ruina's order: Argalia, the Black Silence, then Argalia distorted. EXP Luxcavation 15 too
 - The invitation is rewritten: the Sinners know exactly what it is, and everyone has to sign
 - Twilight: Big Bird is Big Bird on every machine (his drawings were missing from the download)
 - The Priest of La Manchaland's card shows the Priest, not the Chaplain
