@@ -1,10 +1,10 @@
 # limbus-skins
 
-New characters, skins and boss fights for Limbus Company, for use on a **private server**.
+New characters, custom IDs and boss fights for Limbus Company, for use on a **private server**.
 
 - **New identities:** characters from Library of Ruina (the Sephirah, Binah, Roland, Argalia,
   Xiao and more), Canto X's bosses, and other bosses as allies. Each has its own body and skills.
-- **Skins:** turn an identity into another character, like Captain Ahab or Greencliff.
+- **Custom IDs:** turn an identity into another character, like Captain Ahab or Greencliff.
 - **Boss fights** in EXP Luxcavation: Nothing There, WhiteNight, and the Apocalypse Bird.
 
 It builds everything from your own copy of the game and never goes online.

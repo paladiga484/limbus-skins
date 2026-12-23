@@ -108,7 +108,7 @@ def check_copies(skins):
     """Raise ValueError for a "dupe_of" that names no skin, or one that loops."""
     for key, s in skins.items():
         if s.get("dupe_of") and s["dupe_of"] not in skins:
-            raise ValueError(f"skins.json: {key} is a copy of '{s['dupe_of']}', which is no skin")
+            raise ValueError(f"skins.json: {key} is a copy of '{s['dupe_of']}', which is no custom ID")
         character(skins, key)
 
 
@@ -174,7 +174,7 @@ def with_allies(skins):
             continue
         k = key + "-id"
         if k in skins:
-            raise ValueError(f"skins.json: {key}'s ally would be '{k}', which is another skin")
+            raise ValueError(f"skins.json: {key}'s ally would be '{k}', which is another custom ID")
         out[key] = dict(s, dupe_of=s.get("dupe_of") or k)
         a = {"key": k, "kind": "identity", "identity": s["ally"], "of": s["identity"], "folder": s["identity"],
              "becomes": f"{s.get('becomes') or key} - as an identity of its own", "tested": False}

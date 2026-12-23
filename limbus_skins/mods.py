@@ -297,7 +297,7 @@ class Session:
         doc = self.current()
         if doc is not None:
             if game_running():
-                raise ModError("Limbus is running - the session's skins go once it exits")
+                raise ModError("Limbus is running - the session's custom IDs go once it exits")
             for f in doc.get("folders") or []:
                 if isinstance(f, str):
                     shutil.rmtree(os.path.join(f, MODCACHE), ignore_errors=True)

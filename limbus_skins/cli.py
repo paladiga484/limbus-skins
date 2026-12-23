@@ -1,29 +1,29 @@
 """limbus-skins: dress Limbus Company identities as the characters they mirror.
 
   limbus-skins                         what is on, and whether the game is ready
-  limbus-skins list [all|on|<sinner>|--json]  every skin you can turn on (--json: for an app)
-  limbus-skins on <skin|id|sinner|helpers|repaints|bosses|kits|identities|tested|all>...   turn skins on (saved)
+  limbus-skins list [all|on|<sinner>|--json]  every custom ID you can turn on (--json: for an app)
+  limbus-skins on <name|id|sinner|helpers|repaints|bosses|kits|identities|tested|all>...   turn custom IDs on (saved)
                                         one per identity, one copy of a character: the newest wins
-  limbus-skins off <skin|id|sinner|helpers|repaints|bosses|kits|identities|all>...         turn skins off
-  limbus-skins boss on|off <skin|all>   a repaint of a boss becomes it: the boss's own body
-                                        and skills (boss skins always are)
-  limbus-skins run -- <launch command>  the skins for a private session (through its client
+  limbus-skins off <name|id|sinner|helpers|repaints|bosses|kits|identities|all>...         turn custom IDs off
+  limbus-skins boss on|off <name|all>   a repaint of a boss becomes it: the boss's own body
+                                        and skills (boss IDs always are)
+  limbus-skins run -- <launch command>  the custom IDs for a private session (through its client
                                         patch - the game's own files are never changed), start
                                         the game with your command, end the session when it exits
                                         (a private-server package's play.sh or app: its
                                         client patch also gets green coins, skill text
                                         and body changes for the session)
-  limbus-skins apply --client <folder> / restore   the two halves of `run`, by hand: the skins go
+  limbus-skins apply --client <folder> / restore   the two halves of `run`, by hand: the custom IDs go
                                         in that client patch's modcache folder for the session
                                         (the game's own files are never changed)
   limbus-skins watch                    restore as soon as the game exits
-  limbus-skins build [<skin>...]        rebuild (apply does this when needed)
-  limbus-skins audit [<skin>...]        check what is built against the game's own files
-                                        (build does it as it goes: a skin with a finding
+  limbus-skins build [<name>...]        rebuild (apply does this when needed)
+  limbus-skins audit [<name>...]        check what is built against the game's own files
+                                        (build does it as it goes: a custom ID with a finding
                                         isn't swapped in)
-  limbus-skins preview <skin> [file.png]  see a repaint's frames before playing it
-  limbus-skins sheet [file.png]         every skin that is on: its idle before -> after
-  limbus-skins art <skin> <picture> [--invert]   your own head art (art <skin> --reset)
+  limbus-skins preview <name> [file.png]  see a repaint's frames before playing it
+  limbus-skins sheet [file.png]         every custom ID that is on: its idle before -> after
+  limbus-skins art <name> <picture> [--invert]   your own head art (art <name> --reset)
   limbus-skins card <art> <id> <file>   draw an identity's card pictures into a bundle file
                                         (a body mod's): the card art in <data>/art/cards/<art>
   limbus-skins client [--off] <folder>...  set (or clear) those client patch settings
@@ -31,14 +31,14 @@
   limbus-skins title [<picture>] [--logo] [--stretch] [--off]   the title screen's background
                                         (or, with --logo, its logo) from your own picture;
                                         --stretch pulls it to the screen's edges; --off: the game's
-  limbus-skins buffs [set <key> <value>|reset] [--id <identity|skin>]   how far past the game's own
+  limbus-skins buffs [set <key> <value>|reset] [--id <identity|name>]   how far past the game's own
                                        numbers your identities go: hp, speed, power, coin, resist,
                                        stagger, balance - for all, or one identity
   limbus-skins doctor                   check paths, Python packages and the cache
   limbus-skins config --game DIR --cache DIR   set paths by hand
 
 Built only from your own installed game; no game art is downloaded or shipped.
-Private servers only: helper skins change skills, and any mod on official servers
+Private servers only: helper IDs change skills, and any mod on official servers
 breaks the game's terms of service and can get an account banned.
 """
 import argparse
@@ -54,7 +54,7 @@ from . import __version__, paths
 from .locks import Lock
 
 NOTICE = """\
-limbus-skins is for private servers only. Helper skins change identities' skills, and
+limbus-skins is for private servers only. Helper IDs change identities' skills, and
 any modded file on the official servers breaks the terms of service and can get your
 account banned. Run `limbus-skins apply --yes` (or `run --yes`) once to confirm you
 understand; it is remembered."""
@@ -119,7 +119,7 @@ def select(words, skins):
                or (n in GROUPS and s["kind"] == GROUPS[n])
                or str(s["identity"]) == w or (n in SINNER_IDS and s["identity"] // 100 % 100 == SINNER_IDS[n])]
         if not hit:
-            raise SystemExit(f"limbus-skins: no skin, identity or sinner called '{w}' (see `limbus-skins list`)")
+            raise SystemExit(f"limbus-skins: no custom ID, identity or sinner called '{w}' (see `limbus-skins list`)")
         keys += [k for k in hit if k not in keys]
     return keys
 
@@ -346,9 +346,9 @@ def _heal(data):
         _, c = paths.find()
         Session(c, data).heal()
     except ModError as e:
-        print(f"warning: an older limbus-skins left skins in the game's own files - {e}", file=sys.stderr)
+        print(f"warning: an older limbus-skins left custom IDs in the game's own files - {e}", file=sys.stderr)
     except SystemExit as e:
-        print(f"warning: an older limbus-skins left skins in the game's own files, and the game wasn't found ({e})",
+        print(f"warning: an older limbus-skins left custom IDs in the game's own files, and the game wasn't found ({e})",
               file=sys.stderr)
 
 
@@ -356,8 +356,8 @@ def buffs_cmd(args, skins):
     """limbus-skins buffs [set <key> <value> | reset] [--id <identity id or skin>] [--json]"""
     from . import buffs
     usage = ("usage: limbus-skins buffs                       what they are now\n"
-             "       limbus-skins buffs set <key> <value> [--id <identity or skin>]\n"
-             "       limbus-skins buffs reset [--id <identity or skin>]\n"
+             "       limbus-skins buffs set <key> <value> [--id <identity or name>]\n"
+             "       limbus-skins buffs reset [--id <identity or name>]\n"
              f"keys: {', '.join(buffs.KEYS)} (stagger: normal, low, none; balance: on, off)")
     ident = None
     if "--id" in args:
@@ -371,7 +371,7 @@ def buffs_cmd(args, skins):
         elif who in skins and skins[who].get("identity"):
             ident = int(skins[who]["identity"])
         else:
-            raise SystemExit(f"{who}: not an identity id or a skin with one")
+            raise SystemExit(f"{who}: not an identity id or a custom ID with one")
     as_json = "--json" in args
     args = [a for a in args if a != "--json"]
     try:
@@ -490,11 +490,11 @@ def _main(argv, held):
                 raise SystemExit(f"{f}: no myosotis.ini there - not a client patch folder")
             if not off and not client.wears_bosses(f) and any(
                     boss_form(k, skins[k], set(st["boss"])) for k in client.applied(data) if k in skins):
-                print(f"warning: {f}'s client patch can't load a boss's body on a sinner - a boss skin "
+                print(f"warning: {f}'s client patch can't load a boss's body on a sinner - a boss ID "
                       "swapped in will have no body (needs the Limbus Private Server's build 6)")
         return 0
     if cmd in ("status",):
-        print(f"limbus-skins {__version__} - {len(st['on'])} skin(s) on" + (": " + ", ".join(st["on"]) if st["on"] else ""))
+        print(f"limbus-skins {__version__} - {len(st['on'])} custom ID(s) on" + (": " + ", ".join(st["on"]) if st["on"] else ""))
         try:
             g, c = paths.find()
             s = Session(c, data, game=g)
@@ -526,7 +526,7 @@ def _main(argv, held):
         return 0
     if cmd in ("on", "off"):
         if not args:
-            raise SystemExit(f"usage: limbus-skins {cmd} <skin|id|sinner|tested|all>...")
+            raise SystemExit(f"usage: limbus-skins {cmd} <name|id|sinner|tested|all>...")
         if cmd == "on":
             refuse_locked(args, locked, allskins)
         keys = select(args, skins)
@@ -544,14 +544,14 @@ def _main(argv, held):
         _save_state(st)
         if copies:
             print(f"off now, the same character as one turned on: {', '.join(copies)}")
-        print(f"{len(st['on'])} skin(s) on. They are swapped in the next time you `run` or `apply`.")
+        print(f"{len(st['on'])} custom ID(s) on. They are swapped in the next time you `run` or `apply`.")
         return 0
     if cmd == "boss":
         if len(args) < 2 or args[0] not in ("on", "off"):
-            raise SystemExit("usage: limbus-skins boss on|off <skin|sinner|all>...")
+            raise SystemExit("usage: limbus-skins boss on|off <name|sinner|all>...")
         keys = [k for k in select(args[1:], skins) if skins[k]["kind"] == "repaint" and skins[k].get("source")]
         if not keys:
-            raise SystemExit("boss forms are for repaints of a boss (e.g. ahab, kromer); boss skins (bosses) always are one")
+            raise SystemExit("boss forms are for repaints of a boss (e.g. ahab, kromer); boss IDs (bosses) always are one")
         if args[0] == "on":
             st["boss"] = sorted(set(st["boss"]) | set(keys))
             print("boss form on (the boss's own body and skills): " + ", ".join(keys))
@@ -597,10 +597,10 @@ def _main(argv, held):
     if cmd == "art":
         from . import art
         if not args:
-            raise SystemExit("usage: limbus-skins art <skin> <picture> [--invert] | art <skin> --reset")
+            raise SystemExit("usage: limbus-skins art <name> <picture> [--invert] | art <name> --reset")
         key = select(args[:1], skins)[0]
         if not skins[key].get("head"):
-            raise SystemExit(f"{key} has no head recipe - art is for head skins (e.g. butterfly-yisang)")
+            raise SystemExit(f"{key} has no head recipe - art is for head IDs (e.g. butterfly-yisang)")
         if "--reset" in args:
             try:
                 os.remove(art.path_for(data, key))
@@ -650,7 +650,7 @@ def _main(argv, held):
         refuse_locked(args, locked, allskins)
         keys = select(args, skins) if args else st["on"]
         if not keys:
-            raise SystemExit("nothing to build - turn some skins on first")
+            raise SystemExit("nothing to build - turn some custom IDs on first")
         if sess.active():
             raise SystemExit("a modded session is live - `limbus-skins restore` first (with the game closed)")
         if game_running():                  # it reads these very files, and a build needs the memory
@@ -673,12 +673,12 @@ def _main(argv, held):
         bad = {k: v for k, v in res.items() if v}
         for k, found in sorted(bad.items()):
             print(f"  {k}: " + "; ".join(found))
-        print(f"audited {len(res)} built file(s) of {len(keys)} skin(s): "
+        print(f"audited {len(res)} built file(s) of {len(keys)} custom ID(s): "
               + (f"{len(bad)} with findings" if bad else "all sound"))
         return 1 if bad else 0
     if cmd == "preview":
         if not args:
-            raise SystemExit("usage: limbus-skins preview <skin> [file.png]")
+            raise SystemExit("usage: limbus-skins preview <name> [file.png]")
         refuse_locked(args[:1], locked, allskins)
         key = select(args[:1], skins)[0]
         from .build import boss_form
@@ -709,12 +709,12 @@ def _main(argv, held):
         from PIL import Image, ImageDraw
         keys = [k for k in st["on"] if k in skins] or list(skins)
         if not keys:
-            raise SystemExit("no skins")
+            raise SystemExit("no custom IDs")
         if sess.active():
             raise SystemExit("restore first (a modded session is live)")
         stale = _need_build(keys, skins, data, c, set(st["boss"]))
         if stale:
-            print(f"building {len(stale)} skin(s)...")
+            print(f"building {len(stale)} custom ID(s)...")
             build(stale, g, c, data, boss=set(st["boss"]))
         from .game import body_index
         ids, helper_units = identities(g, c)
@@ -753,7 +753,7 @@ def _main(argv, held):
                 sheet.paste(im, (x + 10 + i * 270 + (260 - im.width) // 2, y + 30 + 300 - im.height), im)
         out = args[0] if args else "limbus-skins-idles.png"
         sheet.save(out)
-        print(f"{len(cells)} skins -> {out} (left: as the game ships it, right: with the skin)")
+        print(f"{len(cells)} custom IDs -> {out} (left: as the game ships it, right: with the custom ID)")
         return 0
     if cmd in ("apply", "run"):
         given = []
@@ -777,7 +777,7 @@ def _main(argv, held):
             st["understood"] = True
             _save_state(st)
         if not st["on"] and cmd == "apply":
-            raise SystemExit("no skins are on - `limbus-skins list`, then `limbus-skins on <name>`")
+            raise SystemExit("no custom IDs are on - `limbus-skins list`, then `limbus-skins on <name>`")
         if game_running():
             raise SystemExit("Limbus is running - close it first")
         from . import client
@@ -800,12 +800,12 @@ def _main(argv, held):
             if bad:
                 raise SystemExit(f"{bad[0]}: no myosotis.ini there - not a client patch folder")
         if not clients:
-            raise SystemExit("skins go in through the private server's client patch, never the game's own files: "
+            raise SystemExit("custom IDs go in through the private server's client patch, never the game's own files: "
                              + ("`limbus-skins apply --client <its folder>`" if cmd == "apply" else
                                 "launch its play.sh or app (`limbus-skins run -- <it>`)"))
         old = [d for d in clients if not client.reads_modcache(d)]
         if old:
-            raise SystemExit(f"{old[0]}'s client patch is older than limbus-skins {__version__}: it can't read skins "
+            raise SystemExit(f"{old[0]}'s client patch is older than limbus-skins {__version__}: it can't read custom IDs "
                              "from its own modcache folder, and limbus-skins no longer changes the game's files - "
                              "update the Limbus Private Server package")
         bosses = [k for k in st["on"] if boss_form(k, skins[k], set(st["boss"]))]
@@ -818,13 +818,13 @@ def _main(argv, held):
         note_dresses(st["on"], skins, data)
         stale = _need_build(st["on"], skins, data, c, set(st["boss"]))
         if stale:
-            print(f"building {len(stale)} skin(s) for this game version...")
+            print(f"building {len(stale)} custom ID(s) for this game version...")
             build_for_session(stale, g, c, data, set(st["boss"]))
         try:
             done = sess.apply(built_dirs(data, st["on"], set(st["boss"])), clients)
         except ModError as e:
             raise SystemExit(str(e))
-        print(f"skins for this session: {', '.join(done) if done else 'nothing'} (the game's own files are untouched)")
+        print(f"custom IDs for this session: {', '.join(done) if done else 'nothing'} (the game's own files are untouched)")
         if cmd == "apply":
             print("start the game now through the private server; `limbus-skins restore` (or `watch`) ends the session")
             return 0
@@ -892,7 +892,7 @@ def doctor(skins, st, data):
         print(f"  FAIL {e}")
     from .mods import game_running
     print(f"  game running: {'yes' if game_running() else 'no'}")
-    print(f"  skins on: {len(st['on'])} of {len(skins)}; data folder: {data}")
+    print(f"  custom IDs on: {len(st['on'])} of {len(skins)}; data folder: {data}")
     return 0 if ok else 1
 
 

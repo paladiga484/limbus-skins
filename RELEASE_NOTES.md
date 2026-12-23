@@ -14,7 +14,7 @@
 
 # limbus-skins 1.13.1
 
-- Windows in a language other than English: skins go in again (the check for a running Limbus broke there)
+- Windows in a language other than English: custom IDs go in again (the check for a running Limbus broke there)
 - Windows: every command answers faster
 
 # limbus-skins 1.13.0
@@ -31,7 +31,7 @@ Changes
 
 Fixes
 - Windows: no window flashing every few seconds while the game runs.
-- Profile pictures for the Library of Ruina and Lobotomy Corporation identities come with the skins.
+- Profile pictures for the Library of Ruina and Lobotomy Corporation identities come with the custom IDs.
 - One unreadable stock card no longer stops the build.
 
 # limbus-skins 1.12.0
@@ -48,7 +48,7 @@ Fixes
 - Library of Ruina backgrounds are no longer zoomed in.
 - Paradiso's card fits its box.
 - Steam is found where the launcher found it.
-- With every skin off, the game plays as it ships.
+- With every custom ID off, the game plays as it ships.
 
 # limbus-skins 1.11.0
 
@@ -75,12 +75,12 @@ Fixes
 - No pale outline around redrawn characters.
 - Guard and evade poses for the bodies that had none.
 - Redrawn characters only show their own attack effects.
-- Closing the game and opening it again right away no longer loses your skins.
+- Closing the game and opening it again right away no longer loses your custom IDs.
 - Arayashiki Ryoshu is called MUGA.
 
 # limbus-skins 1.10.1
 
-- Skins made from someone else's mod (Roland's Black Silence mods, the Little Sinners, Verrrrity, Kira,
+- Custom IDs made from someone else's mod (Roland's Black Silence mods, the Little Sinners, Verrrrity, Kira,
   Lucio, Ayin's fight and others) appear only where that mod is: without it they showed the wrong body.
 - **Canto IV** (The Blue Reverberation) plays everywhere: its Black Silence is Library of Ruina's where
   the mod isn't. A fight whose characters aren't there is left out whole, and Purgatorio's Canto with it.
@@ -100,7 +100,7 @@ Purgatorio, balanced identities, and buffs you set yourself
 - **Greencliff:** green and very thin, every part of him kept, one still drawing for every motion (nothing clips).
 - **Ayin** stands as tall as a sinner, in all five forms.
 - **Roland** (both Black Silence mods): black coins, SP held at -45, his Ruina dice again.
-- **Sturdier:** one skin failing to build never stops the others or the launch, two commands at once
+- **Sturdier:** one custom ID failing to build never stops the others or the launch, two commands at once
   wait for each other, and nothing is rebuilt at every launch just to be refused again.
 - **One-line install:** see the app's release page.
 
@@ -135,11 +135,11 @@ The Library of Ruina roster
 
 - Kali (Gebura) and Roland's pages ship whole: Library of Ruina isn't needed.
 - `limbus-skins title <picture>` for your own title screen.
-- Skins show their character's name, and die properly.
+- Custom IDs show their character's name, and die properly.
 
 # limbus-skins 1.6
 
-- Skins never touch the game's own files: they only reach a private session. If you used skins
+- Custom IDs never touch the game's own files: they only reach a private session. If you used custom IDs
   before 1.6.0, run `limbus-skins restore` once with the game closed.
 
 # limbus-skins 1.5
@@ -148,7 +148,7 @@ The Library of Ruina roster
 
 # limbus-skins 1.4
 
-- Boss skins wear the real boss: Matthias, the Roach Emperor, Distorted Hohenheim.
+- Boss IDs wear the real boss: Matthias, the Roach Emperor, Distorted Hohenheim.
 - Allies, kits and ID cards.
 
 # limbus-skins 1.3
@@ -157,4 +157,4 @@ The Library of Ruina roster
 
 # limbus-skins 1.2 and earlier
 
-- Repaints, helper skins and the first boss skins.
+- Repaints, helper IDs and the first boss IDs.

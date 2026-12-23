@@ -194,7 +194,7 @@ def built(keys, game_dir, cache, data_dir, boss=()):
             elif label.endswith(b.FORMS):
                 with open(os.path.join(os.path.dirname(root), label[:-len(b.FORMS)], "manifest.json"), encoding="utf-8") as f:
                     target = (json.load(f).get("shift") or {}).get("to")
-                found += body(stock, mine, target) if target else ["its skin's manifest names no body to turn into"]
+                found += body(stock, mine, target) if target else ["its custom ID's manifest names no body to turn into"]
             elif skins[label]["kind"] == "fight":   # a fight's enemies: each file against the bodies of its it holds
                 from . import repaint
                 held = set(repaint.bundle_assets(game.unitypy().load(stock)))
