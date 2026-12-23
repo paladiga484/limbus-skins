@@ -327,6 +327,11 @@ class OneCopy(unittest.TestCase):
         with self.assertRaises(ValueError):
             check_copies(dict(self.SK, **{"starbuck-id": {"identity": 10196, "kind": "identity", "dupe_of": "starbuck"}}))
 
+    def test_two_identities_never_share_a_number(self):
+        from limbus_skins.build import check_copies
+        with self.assertRaisesRegex(ValueError, "both identity 10190"):
+            check_copies({"one": {"identity": 10190, "kind": "identity"}, "two": {"identity": 10190, "kind": "identity"}})
+
     def test_all_turns_on_one_copy_of_each_character(self):
         self.assertEqual(cli.one_each(list(self.SK), self.SK), ["starbuck-id", "jun-ishmael-id", "ahab"])
         self.assertEqual(cli.one_each(["jun-gregor", "jun-ishmael"], self.SK), ["jun-ishmael"])  # the newest

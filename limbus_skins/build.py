@@ -105,8 +105,11 @@ def character(skins, key):
 
 
 def check_copies(skins):
-    """Raise ValueError for a "dupe_of" that names no skin, or one that loops."""
+    """Raise ValueError for a "dupe_of" that names no skin or loops, or two identities of our own on one number."""
+    whose = {}
     for key, s in skins.items():
+        if s["kind"] == "identity" and whose.setdefault(s["identity"], key) != key:
+            raise ValueError(f"skins.json: {key} and {whose[s['identity']]} are both identity {s['identity']}")
         if s.get("dupe_of") and s["dupe_of"] not in skins:
             raise ValueError(f"skins.json: {key} is a copy of '{s['dupe_of']}', which is no custom ID")
         character(skins, key)
