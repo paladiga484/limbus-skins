@@ -279,7 +279,8 @@ def move_skills(identity, skills, moves, base=None):
     "scripts": [{"scriptName", ...}] - more of the game's own skill abilities, as its data writes them
     ("value": "@n" is this identity's own skill n); "coin_scripts": {"n" or "all": [the same]} on its
     coins; "level": its level over the unit's (skillLevelCorrection); "volley": true - its coins strike
-    at random among its targets."""
+    at random among its targets; "close": "FAR" - it strikes from where the unit stands ("NEAR": it steps in),
+    "range": 1-20, how far off; "duel": false - it can't clash."""
     mine = [a["skillId"] for a in lit(identity.get("attributeList"))]
     guard = list(lit(identity.get("defenseSkillIDList")))
     out = {}
@@ -310,6 +311,10 @@ def move_skills(identity, skills, moves, base=None):
             raise ValueError(f"skill {n}: weight is 1-9 targets")
         if "level" in m and (not isinstance(m["level"], int) or isinstance(m["level"], bool) or not -20 <= m["level"] <= 20):
             raise ValueError(f"skill {n}: level is -20..20")
+        if m.get("close", "NEAR") not in ("NEAR", "FAR"):
+            raise ValueError(f"skill {n}: close is NEAR or FAR")
+        if "range" in m and (not isinstance(m["range"], int) or isinstance(m["range"], bool) or not 1 <= m["range"] <= 20):
+            raise ValueError(f"skill {n}: range is 1-20")
         more = _raw_scripts(n, m.get("scripts"), mine)
         by_coin = {}
         for at, those in (m.get("coin_scripts") or {}).items():
@@ -323,11 +328,14 @@ def move_skills(identity, skills, moves, base=None):
             shell["skillLevelCorrection"] = m["level"]
         if "volley" in m:
             shell["isRandomAreaAttack"] = bool(m["volley"])
+        for k, field in (("close", "parryingCloseType"), ("range", "range"), ("duel", "canDuel")):
+            if k in m:
+                shell[field] = bool(m[k]) if k == "duel" else m[k]
         own = len(shell.get("coinList") or [])
         if own and len(coins) != own and not m.get("motion"):
             raise ValueError(f"skill {n}: {len(coins)} coins, but its animation has {own} - keep {own}")
         if m.get("motion"):                         # a motion of the body's own making: coin n plays its timeline n
-            if not re.fullmatch(r"S\d{1,2}|Default|Special[123]", m["motion"]):
+            if not re.fullmatch(r"S\d{1,2}|Default|Guard|Special[123]", m["motion"]):
                 raise ValueError(f"skill {n}: motion {m['motion']!r} isn't one of a body's")
             shell["skillMotion"] = m["motion"]
             if shell.get("specialDuelIndex"):       # a clash timeline of the body it was made for, not this one's

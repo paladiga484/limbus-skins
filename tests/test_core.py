@@ -1251,6 +1251,18 @@ class BossSkills(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.h.move_skills(self.ident, self.skills, {"3": dict({"coins": [5]}, **bad)})
 
+    def test_a_move_can_strike_from_afar(self):
+        out = self.h.move_skills(self.ident, self.skills, {"3": {"coins": [5], "close": "FAR", "range": 8, "duel": False}})[3]["skillData"][0]
+        self.assertEqual((out["parryingCloseType"], out["range"], out["canDuel"]), ("FAR", 8, False))
+        for bad in ({"close": "HERE"}, {"range": 0}, {"range": True}, {"range": 21}):
+            with self.assertRaises(ValueError):
+                self.h.move_skills(self.ident, self.skills, {"3": dict({"coins": [5]}, **bad)})
+
+    def test_a_guard_can_play_the_guard_of_a_body_of_its_own(self):
+        self.ident["defenseSkillIDList"] = [95]
+        out = self.h.move_skills(self.ident, self.skills, {"defense": {"motion": "Guard", "coins": [4]}})
+        self.assertEqual(out[95]["skillData"][0]["skillMotion"], "Guard")
+
     def test_moves_can_rewrite_the_guard(self):
         self.ident["defenseSkillIDList"] = [95]
         out = self.h.move_skills(self.ident, self.skills, {"defense": {"defaultValue": 8, "coins": [4]}})
