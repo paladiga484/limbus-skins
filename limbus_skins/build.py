@@ -1097,16 +1097,49 @@ def lacking(skins, data_dir):
     return out
 
 
+def art_picture(data_dir, rel):
+    """The file of a "~art/..." picture: one in the player's own art folder."""
+    if not rel.startswith("~art/"):
+        raise ValueError(f"{rel!r}: a picture of the art folder is \"~art/...\"")
+    return os.path.join(data_dir, "art", *rel.split("/")[1:])
+
+
+def skill_icons(s, icons, picture, out, colour=None):
+    """Write identity s's own skill icons ({"<nn>": a picture, found by picture()}) into its body's
+    folder, for the client patch (client.skill_icons). Returns their file names."""
+    from PIL import Image
+    os.makedirs(os.path.join(out, "icons"))
+    names = []
+    for nn, rel in sorted(icons.items()):
+        if not re.fullmatch(r"\d{2}", nn):
+            raise ValueError(f"icons: {nn!r} - a skill's last two digits (its own id is <identity><nn>)")
+        with Image.open(picture(rel)) as img:
+            pic = img.convert("RGBA")
+        if colour:
+            pic = tint.colorize(pic, colour)
+        names.append(f"{s['identity'] * 100 + int(nn)}.dxt")
+        with open(os.path.join(out, "icons", names[-1]), "wb") as f:
+            f.write(covers.dxt5_file(pic))
+    return names
+
+
 def mod_body(s, data_dir, built_root, log=print):
     """Build identity s's own body from a cache mod the player has ("mod": {"folder", "body"}):
     the mod's file holding `body` (the appearance it was made for), under the identity's own
     appearance name - beside the game's body, which stays as the game has it. The mod is read
     from the player's own mods folder, else the copy limbus-skins carries (mod_root). Returns the name.
-    "fit": ownbody.fit_kit's arguments, for a body playing another kit than its own. "forms":
+    "fit": ownbody.fit_kit's arguments, for a body playing another kit than its own. "tint":
+    tint.body_pages's spec - its drawings recolored. "forms":
     [{"body", "word", "hp", "fit"}] - more of the mod's bodies, each the identity's own too, that it
     turns into below hp% of its HP (the lowest one passed wins). "fallback": the game's body shown
     if one of ours won't load."""
     m = s["mod"]
+
+    def picture(rel):                                   # one of the mod's, or "~art/...": the player's own art folder
+        if rel.startswith("~art/"):
+            return art_picture(data_dir, rel)
+        return os.path.join(mod_root(mods_dir(data_dir), m["folder"]), *rel.split("/"))
+
     files = sorted(glob.glob(os.path.join(mod_root(mods_dir(data_dir), m["folder"]), "files", "*", "*", "__data")))
     if not files:
         raise OSError(f"the mod {m['folder']} isn't in {mods_dir(data_dir)}")
@@ -1151,6 +1184,9 @@ def mod_body(s, data_dir, built_root, log=print):
                                                               fit.get("redraw"), fit.get("timelines"), fit.get("paint"))
                              if fit else None, voiceless=silences_donor(s, data_dir))
         del raw
+        if m.get("tint"):                               # the same drawings in another colour
+            bundle, n_ = tint.body_pages(bundle, m["tint"])
+            notes.append(f"{n_} pages recolored")
         with open(os.path.join(out, name + ".bundle"), "wb") as f:
             f.write(bundle)
         bodies_.append({"appearance": name, "file": name + ".bundle", "fallback": fallback})
@@ -1161,19 +1197,7 @@ def mod_body(s, data_dir, built_root, log=print):
     if shifts_:
         man["shifts"] = shifts_
     if m.get("icons"):                                  # the mod's own skill icons: {"<nn>": its picture}
-        from PIL import Image
-        os.makedirs(os.path.join(out, "icons"))
-        man["icons"] = []
-        for nn, rel in sorted(m["icons"].items()):
-            if not re.fullmatch(r"\d{2}", nn):
-                raise ValueError(f"icons: {nn!r} - a skill's last two digits (its own id is <identity><nn>)")
-            src = os.path.join(mod_root(mods_dir(data_dir), m["folder"]), *rel.split("/"))
-            with Image.open(src) as img:
-                pic = img.convert("RGBA")
-            f_ = f"{s['identity'] * 100 + int(nn)}.dxt"
-            with open(os.path.join(out, "icons", f_), "wb") as f:
-                f.write(covers.dxt5_file(pic))
-            man["icons"].append(f_)
+        man["icons"] = skill_icons(s, m["icons"], picture, out, m.get("tint"))
         notes.append(f"{len(man['icons'])} skill icons of the mod's")
     if m.get("bufficons"):                              # the mod's buff icons: {"<buff keyword>": its picture}
         from PIL import Image
@@ -1182,7 +1206,7 @@ def mod_body(s, data_dir, built_root, log=print):
         for kw, rel in sorted(m["bufficons"].items()):
             if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", kw):
                 raise ValueError(f"bufficons: {kw!r} isn't a buff keyword")
-            with Image.open(os.path.join(mod_root(mods_dir(data_dir), m["folder"]), *rel.split("/"))) as img:
+            with Image.open(picture(rel)) as img:
                 pic = img.convert("RGBA")
             with open(os.path.join(out, "bufficons", kw + ".dxt"), "wb") as f:
                 f.write(covers.dxt5_file(pic))
@@ -1201,10 +1225,18 @@ def voice_pack(s, data_dir, built_root):
     voices.json: {"mute": true, "lines": {"<voice key, or the start of one>": ["a.ogg", ...]},
     "sp": {"at": -45, "files": [...]}, "skills": {"<skill id>": [...]}, "attacks": {the same: everyday skills,
     said only when it was quiet a while}} - several files: one at random each
-    time. "{id}" in a key is the identity's; a skill is said by the identity it belongs to (<identity><nn>)."""
+    time. "voiceless" without a folder: every line of its sinner's is silenced. "{id}" in a key is the identity's; a skill is said by the identity it belongs to (<identity><nn>)."""
     folder = s.get("voices")
-    if not folder:
-        return ""
+    if not folder or not voices_there(s, mods_dir(data_dir)):
+        if s.get("voiceless") is not True:
+            return ""
+        path = os.path.join(built_root, s["key"] + BODY, "manifest.json")
+        with open(path, encoding="utf-8") as f:
+            man = json.load(f)
+        man["voices"] = {"identity": s["identity"], "mute": True, "lines": {}, "skills": {}, "attacks": {}, "sp": None}
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(man, f, indent=1)
+        return "no voice"
     src = os.path.join(mod_root(mods_dir(data_dir), folder), "voices")
     with open(os.path.join(src, "voices.json"), encoding="utf-8") as f:
         doc = json.load(f)
@@ -1291,6 +1323,8 @@ def own_body(s, skins, game_dir, cache, data_dir, built_root, log=print):
         else:
             man["shifts"] = [{"from": name, "to": later, "skill": s["identity"] * 100 + n} for n in on]
             man["notes"] = notes + [f"on its first skill: {later} ({more[0] if more else 'drawn'})"]
+    if s.get("icons"):                              # skill icons of its own: {"<nn>": "~art/..."}
+        man["icons"] = skill_icons(s, s["icons"], lambda rel: art_picture(data_dir, rel), out)
     with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as f:
         json.dump(man, f, indent=1)
     log(f"  ok   {s['key']}: its own body {name} ({notes[0] if notes else 'drawn'})"
@@ -1331,7 +1365,7 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
         try:
             own_apps[s_["identity"]] = own_body(s_, skins, game_dir, cache, data_dir, built_root, log)
             made[s_["key"]] = body_names(built_root, s_["key"])
-            if s_.get("voices") and voices_there(s_, mods_dir(data_dir)):    # without them: no voice, as any of ours
+            if silences_donor(s_, data_dir):            # its own voice, or none
                 voice_pack(s_, data_dir, built_root)
         except Exception as e:                          # whatever one skin does, the rest still build
             shutil.rmtree(os.path.join(built_root, s_["key"] + BODY), ignore_errors=True)
@@ -1388,7 +1422,8 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
 
         def passive_ids():                          # every passive the game has, read once if needed
             if not known_passives:
-                known_passives.append({r["id"] for r in game.static_lists(game.find_static(cache)[1], ("passive",))["passive"]})
+                known_passives.append({r["id"] for r in game.static_lists(game.find_static(cache)[1], ("passive",))["passive"]}
+                                      | set(record_edits.get("passive", {})))
             return known_passives[0]
 
         dressed = want + [s for s in want_ids if s.get("helper")]   # helper skins, and helpers' allies
@@ -1413,7 +1448,7 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                 if s.get("own_skills"):             # its own copies of its base's skills
                     ids_ = helpers.own_skill_ids(pers[s["base"]], s["identity"], set(skills) | set(new_skills))
                     skill_maps[s["identity"]] = ids_
-                    own_icons = {f"{s['identity'] * 100 + int(nn)}" for nn in ((s.get("mod") or {}).get("icons") or {})}
+                    own_icons = {f"{s['identity'] * 100 + int(nn)}" for nn in {**((s.get("mod") or {}).get("icons") or {}), **(s.get("icons") or {})}}
                     for old_, new_ in ids_.items():
                         skills[new_] = helpers.own_skill(skills[old_], new_)
                         if str(new_) in own_icons:      # an icon of its own (the client patch draws it):
@@ -1444,6 +1479,11 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                         raise ValueError(f"record: {k_} is set by the build itself")
                     record_edits.setdefault("personality", {}).setdefault(s["identity"], {})[k_] = (
                         helpers.DROP if v_ is None else v_)
+                for table_, recs_ in (s.get("own_records") or {}).items():  # buffs and passives of its own
+                    if table_ not in ("buff", "passive"):
+                        raise ValueError(f"own_records: {table_} is no table an identity adds to")
+                    for id_, fields_ in recs_.items():
+                        record_edits.setdefault(table_, {})[int(id_) if id_.isdigit() else id_] = dict(fields_)
                 clones[s["identity"]] = s["base"]
                 if s.get("folder"):                 # the card art it shows: that identity's
                     folders[s["identity"]] = s["folder"]
@@ -1788,6 +1828,11 @@ def build(keys, game_dir, cache, data_dir, log=print, boss=(), static=True):
                                                **name_entry(s, s["key"], s.get("folder") or s["base"], text, ours=True),
                                                **({"unlock": s["unlock"]} if s.get("unlock") else {}))
                                           for s in want_ids if s["key"] not in bad],
+                           # the words of its own passives and buffs, and what only the client patch can do
+                           "words": [[s["key"], t_, id_, f_, w_] for s in want_ids if s["key"] not in bad
+                                     for t_, ids_ in sorted((s.get("words") or {}).items())
+                                     for id_, fs_ in sorted(ids_.items()) for f_, w_ in sorted(fs_.items())],
+                           "kits": {s["key"]: s["kit"] for s in want_ids if s.get("kit") and s["key"] not in bad},
                            "deaths": {k: v for k, v in sorted(deaths.items()) if k not in bad},
                            "pages": burning_,
                            # the broken pass: how many identities and own skills it made overwhelming

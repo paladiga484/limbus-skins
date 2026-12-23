@@ -244,6 +244,7 @@ def fight_stories(data_dir, live):
 
 SCENE_ID = re.compile(r"[A-Za-z0-9_-]{1,40}")
 TEXT_TABLES = ("part", "chapter", "node")
+OWN_TABLES = ("passive", "buf", "keyword")      # an identity's own passives and buffs: the helpers build's "words"
 
 
 APPEARANCE = re.compile(r"[A-Za-z0-9_]{0,80}")
@@ -299,6 +300,30 @@ def stage_scenes(data_dir, live):
                     and not any(c in x for x in t for c in "\t\n\r")):
                 texts.append(tuple(t))
     return files, texts
+
+
+def own_words(data_dir, live):
+    """[(table, id, field, value)]: what the game shows for the passives and buffs of the identities in
+    live (built/helpers' "words"), line breaks written \\n."""
+    out = []
+    for t in _manifest(data_dir, "helpers").get("words") or []:
+        if (isinstance(t, list) and len(t) == 5 and all(isinstance(x, str) for x in t) and t[0] in live and t[1] in OWN_TABLES
+                and re.fullmatch(r"[A-Za-z0-9_]{1,40}", t[2]) and t[3] in ("name", "desc", "summary", "flavor")):
+            out.append((t[1], t[2], t[3], t[4].replace("\t", " ").replace("\r", "").replace("\n", "\\n")))
+    return out
+
+
+def kit_file(data_dir, live):
+    """kit.txt: what the client patch does for the identities in live (KitPatch), one a line:
+    "key=value", separated by spaces."""
+    lines = []
+    for key, kit in sorted((_manifest(data_dir, "helpers").get("kits") or {}).items()):
+        if key not in live or not isinstance(kit, dict):
+            continue
+        if not all(re.fullmatch(r"[a-z]{1,20}", k) and re.fullmatch(r"[A-Za-z0-9_.]{1,64}", str(v)) for k, v in kit.items()):
+            continue
+        lines.append(" ".join(f"{k}={v}" for k, v in kit.items()))
+    return "".join(x + "\n" for x in lines)
 
 
 def standings(data_dir, live):
@@ -877,12 +902,12 @@ def _escape(text):
 
 
 def skilltext_file(texts):
-    """skilltext.txt: one line per field, <skill id> TAB <name|desc|flavor|coin1..coin5> TAB <text>,
+    """skilltext.txt: one line per field, <skill id> TAB <name|desc|flavor|coin1..coin10> TAB <text>,
     with \\n, \\t and \\\\ for line breaks, tabs and backslashes."""
     lines = []
     for sid, t in sorted(texts.items(), key=lambda kv: int(kv[0])):
         fields = [(k, t[k]) for k in ("name", "desc", "flavor") if k in t]
-        fields += [(f"coin{n}", line) for n, line in enumerate((t.get("coins") or [])[:5], 1)]
+        fields += [(f"coin{n}", line) for n, line in enumerate((t.get("coins") or [])[:10], 1)]
         lines += [f"{sid}\t{k}\t{_escape(v)}" for k, v in fields]
     return "".join(line + "\n" for line in lines)
 
@@ -1002,7 +1027,8 @@ def configure(folder, data_dir, on=True):
     _replace(os.path.join(folder, "voicepack.txt"), said)
     scenes, words_ = stage_scenes(data_dir, live) if on else ({}, [])
     _sync(os.path.join(folder, "stories"), scenes)
-    _replace(os.path.join(folder, "stagetext.txt"), "".join("\t".join(t) + "\n" for t in words_))
+    _replace(os.path.join(folder, "stagetext.txt"), "".join("\t".join(t) + "\n" for t in words_ + (own_words(data_dir, live) if on else [])))
+    _replace(os.path.join(folder, "kit.txt"), kit_file(data_dir, live) if on and "helpers" in done else "")
     _replace(os.path.join(folder, "enemies.txt"),
              "".join(f"{i}\t{n}\n" for i, n in sorted((enemy_names(data_dir, live) if on else {}).items())))
     bodies = own_bodies(data_dir, live) if on else []

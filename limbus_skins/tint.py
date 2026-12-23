@@ -12,7 +12,8 @@ from .game import unitypy
 
 def colorize(img, spec, pma=False):
     """Recolor to one hue, keeping each pixel's lightness and alpha. spec: {"hue": degrees,
-    optional "saturation" 0..1}. pma: the pixels are premultiplied by alpha (and stay so)."""
+    optional "saturation" 0..1}, or {"palette": [dark, middle, light]}, three [r, g, b]. pma: the
+    pixels are premultiplied by alpha (and stay so)."""
     from PIL import Image, ImageChops, ImageMath, ImageOps
     img = img.convert("RGBA")
     r, g, b, a = img.split()
@@ -20,12 +21,58 @@ def colorize(img, spec, pma=False):
     if pma:                                       # lightness of the straight colour
         light = ImageMath.lambda_eval(
             lambda e: e["convert"](e["min"](e["l"] * 255 / e["max"](e["a"], 1), 255), "L"), l=light, a=a)
+    if spec.get("palette"):
+        low, mid, hi = (tuple(c) for c in spec["palette"])
+        out = ImageOps.colorize(light, black=low, mid=mid, white=hi).split()
+        if pma:
+            out = [ImageChops.multiply(c, a) for c in out]
+        return Image.merge("RGBA", (*out, a))
     mid = tuple(int(c * 255) for c in colorsys.hls_to_rgb(spec["hue"] / 360, spec.get("lightness", 0.42), spec.get("saturation", 0.75)))
     hi = tuple(min(255, c + spec.get("highlight", 200)) for c in mid)
     out = ImageOps.colorize(light, black=(0, 0, 0), mid=mid, white=hi).split()
     if pma:
         out = [ImageChops.multiply(c, a) for c in out]
     return Image.merge("RGBA", (*out, a))
+
+
+def body_pages(bundle, spec):
+    """A built body's bundle with one character's pages recolored (colorize's spec): every texture a
+    sprite whose name starts with spec["frames"] is drawn from, and those named in spec["pages"].
+    Effects keep their colours: they sit on pages of their own; spec["along"] names the other sprites
+    that may be recolored with them. Returns (bundle bytes, pages changed)."""
+    import UnityPy
+    env = unitypy().load(bundle)
+    objs = {o.path_id: o for o in env.objects}
+    amap = {}
+    for o in env.objects:
+        if o.type.name == "SpriteAtlas":
+            for k, v in o.read_typetree()["m_RenderDataMap"]:
+                amap[(tuple(k[0].values()), k[1])] = v["texture"]["m_PathID"]
+    pages, others = set(), {}
+    for o in env.objects:
+        if o.type.name == "Texture2D" and o.peek_name() in (spec.get("pages") or []):
+            pages.add(o.path_id)
+        elif o.type.name == "Sprite" and spec.get("frames"):
+            t = o.read_typetree()
+            key = (tuple(t["m_RenderDataKey"][0].values()), t["m_RenderDataKey"][1])
+            for page in {amap.get(key), t["m_RD"]["texture"]["m_PathID"]} - {None, 0}:
+                if t["m_Name"].startswith(spec["frames"]):
+                    pages.add(page)
+                else:
+                    others.setdefault(page, []).append(t["m_Name"])
+    if not pages:
+        raise ValueError("tint: the body has none of those frames or pages")
+    shared = sorted(n for p in pages for n in others.get(p, []) if n not in (spec.get("along") or []))
+    if shared:
+        raise ValueError(f"tint: {', '.join(shared[:3])} lie on the same pages as {spec['frames']}*")
+    for pid in sorted(pages & set(objs)):
+        d = objs[pid].read()
+        img = d.image.convert("RGBA")
+        out = colorize(img, spec, pma=not spine.straight(img))
+        fits = out.width % 4 == 0 and out.height % 4 == 0           # DXT5 is written in blocks of 4
+        d.set_image(out, target_format=getattr(UnityPy.enums.TextureFormat, "DXT5" if fits else "RGBA32"))
+        d.save()
+    return env.file.save(packer="lz4"), len(pages)
 
 
 def _frame_rects(env, ids):

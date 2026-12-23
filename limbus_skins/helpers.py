@@ -241,6 +241,22 @@ def _on(effect, n):
     return effect.get("coins") or range(1, n + 1)
 
 
+def _raw_scripts(n, scripts, mine):
+    """A move's "scripts" as the skill record holds them; "@n" becomes the id of skill n."""
+    out = []
+    for one in scripts or []:
+        if not isinstance(one, dict) or not re.fullmatch(r"[A-Za-z0-9_]{1,120}", str(one.get("scriptName", ""))):
+            raise ValueError(f"skill {n}: every script needs a scriptName")
+        one = copy.deepcopy(one)
+        to = one.get("value")
+        if isinstance(to, str):
+            if not re.fullmatch(r"@[1-9]\d?", to) or int(to[1:]) > len(mine):
+                raise ValueError(f"skill {n}: {to!r} isn't one of its own skills (@1-@{len(mine)})")
+            one["value"] = mine[int(to[1:]) - 1]
+        out.append(one)
+    return out
+
+
 def move_skills(identity, skills, moves, base=None):
     """{skill id: new record}: skill n of the identity rewritten from plain data - sin,
     attack type, base power, coins, and the game's own buff abilities on use and on hit:
@@ -259,7 +275,11 @@ def move_skills(identity, skills, moves, base=None):
     "becomes": {"skill": m, "buff": keyword, "stack": k} - before a turn, with k or more of that
     buff on the unit, the card in hand turns into skill m (the game's own
     ChangeSkillOnBeforeTurnViaBuffCheck: a chain of skills, each one step on). "clears": [keyword...]
-    - those buffs are gone when the skill ends (ForceToDestroyBuffOnEndSkill: the chain starts over)."""
+    - those buffs are gone when the skill ends (ForceToDestroyBuffOnEndSkill: the chain starts over).
+    "scripts": [{"scriptName", ...}] - more of the game's own skill abilities, as its data writes them
+    ("value": "@n" is this identity's own skill n); "coin_scripts": {"n" or "all": [the same]} on its
+    coins; "level": its level over the unit's (skillLevelCorrection); "volley": true - its coins strike
+    at random among its targets."""
     mine = [a["skillId"] for a in lit(identity.get("attributeList"))]
     guard = list(lit(identity.get("defenseSkillIDList")))
     out = {}
@@ -288,8 +308,21 @@ def move_skills(identity, skills, moves, base=None):
             raise ValueError(f"skill {n}: clears is a list of buff keywords")
         if "weight" in m and (not isinstance(m["weight"], int) or isinstance(m["weight"], bool) or not 1 <= m["weight"] <= 9):
             raise ValueError(f"skill {n}: weight is 1-9 targets")
+        if "level" in m and (not isinstance(m["level"], int) or isinstance(m["level"], bool) or not -20 <= m["level"] <= 20):
+            raise ValueError(f"skill {n}: level is -20..20")
+        more = _raw_scripts(n, m.get("scripts"), mine)
+        by_coin = {}
+        for at, those in (m.get("coin_scripts") or {}).items():
+            if at != "all" and not (at.isdigit() and 1 <= int(at) <= len(coins)):
+                raise ValueError(f"skill {n}: coin_scripts are for coins 1-{len(coins)} or all")
+            for k in range(1, len(coins) + 1) if at == "all" else [int(at)]:
+                by_coin.setdefault(k, []).extend(_raw_scripts(n, those, mine))
         rec = _record(guard[0] if n == "defense" else mine[int(n) - 1], skills, base)
         shell = rec["skillData"][0]
+        if "level" in m:
+            shell["skillLevelCorrection"] = m["level"]
+        if "volley" in m:
+            shell["isRandomAreaAttack"] = bool(m["volley"])
         own = len(shell.get("coinList") or [])
         if own and len(coins) != own and not m.get("motion"):
             raise ValueError(f"skill {n}: {len(coins)} coins, but its animation has {own} - keep {own}")
@@ -314,6 +347,7 @@ def move_skills(identity, skills, moves, base=None):
         for kw in m.get("clears") or []:            # its chains start over
             shell["abilityScriptList"].append({"scriptName": "ForceToDestroyBuffOnEndSkill",
                                                "buffData": {"buffKeyword": kw, "target": "Self"}})
+        shell["abilityScriptList"].extend(more)
         cues = ([{"actionIndex": k} for k in range(1, len(coins) + 1)] if m.get("motion")
                 else _coin_cues(rec, len(coins)))   # which hit of the animation each coin plays
         unbreakable = set(_on({"coins": m["super"]} if isinstance(m.get("super"), list) else {}, len(coins))
@@ -321,7 +355,8 @@ def move_skills(identity, skills, moves, base=None):
         shell["coinList"] = [dict(cues[k - 1], operatorType="ADD", scale=c,
                                   **({"grade": 2, "color": "GREY"} if k in unbreakable else {}),
                                   abilityScriptList=([{"scriptName": "SuperCoin"}] if k in unbreakable else [])
-                                  + [_buff(h, "GiveBuffOnSucceedAttack", "Target") for h in hits if k in _on(h, len(coins))])
+                                  + [_buff(h, "GiveBuffOnSucceedAttack", "Target") for h in hits if k in _on(h, len(coins))]
+                                  + copy.deepcopy(by_coin.get(k, [])))
                              for k, c in enumerate(coins, 1)]
         if "weight" in m:
             shell["targetNum"] = m["weight"]

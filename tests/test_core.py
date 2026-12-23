@@ -1237,6 +1237,20 @@ class BossSkills(unittest.TestCase):
                           use["buffData"]["activeRound"]), ("GiveBuffOnUse", "Agility", "Self", 1))
         self.assertEqual(self.skills[2]["skillData"][0]["attributeType"], "VIOLET")            # inputs untouched
 
+    def test_a_move_takes_the_games_own_abilities_as_written(self):
+        hit = {"scriptName": "CriticalDmgUpByRatio50"}
+        out = self.h.move_skills(self.ident, self.skills, {"3": {
+            "coins": [5], "level": 4, "weight": 3, "volley": True, "scripts": [{"scriptName": "ChangeSkill", "value": "@1"}],
+            "coin_scripts": {"1": [hit], "all": [{"scriptName": "SuperCoin"}]}}})[3]["skillData"][0]
+        self.assertEqual((out["skillLevelCorrection"], out["isRandomAreaAttack"]), (4, True))
+        self.assertEqual([a["scriptName"] for a in out["abilityScriptList"]], ["DealRandomTargetAmongTargetsMTFirst", "ChangeSkill"])
+        self.assertEqual(out["abilityScriptList"][1]["value"], self.h.lit(self.ident["attributeList"])[0]["skillId"])
+        self.assertEqual([a["scriptName"] for a in out["coinList"][0]["abilityScriptList"]], ["CriticalDmgUpByRatio50", "SuperCoin"])
+        for bad in ({"scripts": [{}]}, {"scripts": [{"scriptName": "A b"}]}, {"scripts": [{"scriptName": "A", "value": "@99"}]},
+                    {"coin_scripts": {"2": [hit]}}, {"level": 99}):
+            with self.assertRaises(ValueError):
+                self.h.move_skills(self.ident, self.skills, {"3": dict({"coins": [5]}, **bad)})
+
     def test_moves_can_rewrite_the_guard(self):
         self.ident["defenseSkillIDList"] = [95]
         out = self.h.move_skills(self.ident, self.skills, {"defense": {"defaultValue": 8, "coins": [4]}})
@@ -2978,6 +2992,35 @@ class ClientPatch(unittest.TestCase):
         self.assertTrue(twice.startswith("[myosotis]\ntoken=my-save\n"))
         self.assertIn("hp_shift=x\r\n", client.set_key(self.INI.replace("\n", "\r\n"), "hp_shift", "x"))
 
+    def test_a_skill_of_ten_coins_has_a_line_for_each(self):
+        from limbus_skins import client
+        lines = client.skilltext_file({"1015325": {"coins": [str(n) for n in range(1, 12)]}}).splitlines()
+        self.assertEqual((len(lines), lines[-1]), (10, "1015325\tcoin10\t10"))
+
+    def test_an_identitys_own_passives_and_buffs_get_their_words_and_its_kit(self):
+        from limbus_skins import client
+        man = os.path.join(self.data, "built", "helpers", "manifest.json")
+        with open(man, encoding="utf-8") as f:
+            m = json.load(f)
+        me = "rustybob"
+        m["skins"] = [me]
+        m["words"] = [[me, "passive", "1015301", "desc", "one\ntwo"], [me, "buf", "Fog", "name", "Green\tFog"],
+                      ["gone", "buf", "Fog", "name", "x"], [me, "node", "1", "title", "x"], [me, "buf", "../a", "name", "x"],
+                      [me, "buf", "Fog", "id", "x"]]
+        m["kits"] = {me: {"mark": "Fog", "crit": 0.25}, "gone": {"mark": "Fog"}}
+        with open(man, "w", encoding="utf-8") as f:
+            json.dump(m, f)
+        self.applied("helpers")
+        client.configure(self.client, self.data)
+        self.assertEqual(self.read("client", "stagetext.txt"), "passive\t1015301\tdesc\tone\\ntwo\nbuf\tFog\tname\tGreen Fog\n")
+        self.assertEqual(self.read("client", "kit.txt"), "mark=Fog crit=0.25\n")
+        client.configure(self.client, self.data, on=False)
+        self.assertEqual((self.read("client", "stagetext.txt"), self.read("client", "kit.txt")), ("", ""))
+        m["kits"] = {me: {"mark": "Fog\nmark=B"}}           # never a second line of its own
+        with open(man, "w", encoding="utf-8") as f:
+            json.dump(m, f)
+        self.assertEqual(client.kit_file(self.data, {me}), "")
+
     def test_configure_sets_what_was_applied_and_off_clears_it(self):
         from limbus_skins import client
         self.applied("helpers", "greencliff", "broken")
@@ -3757,6 +3800,15 @@ class Auras(unittest.TestCase):
 
 
 class Tints(unittest.TestCase):
+    def test_a_palette_maps_dark_middle_and_light(self):
+        from PIL import Image
+        from limbus_skins import tint
+        img = Image.new("RGBA", (3, 1))
+        for x, px in enumerate([(0, 0, 0, 255), (127, 127, 127, 255), (255, 255, 255, 90)]):
+            img.putpixel((x, 0), px)
+        out = tint.colorize(img, {"palette": [[5, 14, 5], [14, 112, 16], [70, 225, 55]]})
+        self.assertEqual([out.getpixel((x, 0)) for x in range(3)], [(5, 14, 5, 255), (14, 112, 16, 255), (70, 225, 55, 90)])
+
     def test_colorize_goes_green_and_keeps_alpha_and_light(self):
         from PIL import Image
         from limbus_skins import tint
@@ -4548,6 +4600,26 @@ class Sturdy(unittest.TestCase):
                 bodies, _ = game.body_index("g", os.path.join(tmp, "c"), os.path.join(tmp, "d", "bodies.json"), log=said.append)
             self.assertEqual(bodies, {"B1": "1" * 32, "B2": "2" * 32})
             self.assertIn("one at a time", said[-1])
+
+    def test_a_voiceless_identity_is_muted_and_draws_its_own_icons(self):
+        from PIL import Image
+        from limbus_skins import build, client
+        s = {"key": "r", "identity": 10153, "kind": "identity", "voiceless": True}
+        with tempfile.TemporaryDirectory() as tmp:
+            body = os.path.join(tmp, "built", "r.body")
+            os.makedirs(body)
+            os.makedirs(os.path.join(tmp, "art", "skillicons"))
+            Image.new("RGBA", (64, 64), (200, 20, 20, 255)).save(os.path.join(tmp, "art", "skillicons", "01.png"))
+            names = build.skill_icons(s, {"01": "~art/skillicons/01.png"}, lambda rel: build.art_picture(tmp, rel), body)
+            self.assertEqual(names, ["1015301.dxt"])
+            with open(os.path.join(body, "manifest.json"), "w") as f:
+                json.dump({"kind": "body", "skins": ["r"], "bodies": [], "icons": names}, f)
+            self.assertTrue(build.silences_donor(s, tmp))
+            self.assertEqual(build.voice_pack(s, tmp, os.path.join(tmp, "built")), "no voice")
+            self.assertEqual(client.voice_packs(tmp, {"r"}), ("mute\t10153\n", {}))
+            self.assertEqual(list(client.skill_icons(tmp, {"r"})), names)
+            with self.assertRaises(ValueError):
+                build.art_picture(tmp, "../x.png")
 
     def test_a_dress_brings_its_voices(self):
         from limbus_skins import build, client
