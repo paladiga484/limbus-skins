@@ -8,6 +8,7 @@ into a single "helpers" folder.
 import copy
 import glob
 import json
+import math
 import re
 import os
 import shutil
@@ -333,6 +334,9 @@ def fight_scene_ids(fight):
     return out
 
 
+FOCUS_SCRIPTS = {"Refill": "Refill_Abnormality"}   # a stage script's own kind for focused encounters
+
+
 def purgatorio_records(spec, fights):
     """Purgatorio - a Part of the map of its own (the game's own map, beside Inferno), made of
     Cantos as Inferno is, each Canto a chapter of stages: its records, {table: {record id: fields}}.
@@ -370,7 +374,7 @@ def purgatorio_records(spec, fights):
             waves = [dict(w, unitList=[dict(u, unitID=helpers.focus_id(u["unitID"])) for u in w["unitList"]]) for w in waves]
             stages[node] = dict({helpers.CLONE: PG_BASE_STAGE, "waveList": waves,
                                  "stageType": "Abnormality", "isBatonPassOn": "TRUE",
-                                 "stageScriptList": exp.get("stageScriptList") or (["Normal"] if scenes else []),
+                                 "stageScriptList": [FOCUS_SCRIPTS.get(x, x) for x in exp.get("stageScriptList") or (["Normal"] if scenes else [])],
                                  "participantInfo": exp.get("participantInfo", {"min": 1, "max": 7}),
                                  "staminaCost": 0, "rewardList": [], "questlist": [], "stageLevel": st.get("level", 60),
                                  "recommendedLevel": st.get("level", 60), "turnLimit": 99},
@@ -813,13 +817,44 @@ def battle_lines(s):
     return out
 
 
+def box_sheet(path):
+    """An animated box (a .gif) as one sheet: (picture, frames, columns, ms a frame). Its frames at their own
+    pixels (a gif saved 4x is shrunk back), left to right and top to bottom, at one steady pace - a frame
+    held longer is there again and again, the last one once: it stays."""
+    from PIL import Image, ImageChops
+    frames, times = [], []
+    with Image.open(path) as gif:
+        for k in range(getattr(gif, "n_frames", 1)):
+            gif.seek(k)
+            frames.append(gif.convert("RGBA"))
+            times.append(max(10, int(gif.info.get("duration") or 0)))
+    w, h = frames[0].size
+    for k in range(8, 1, -1):
+        if w % k == 0 and h % k == 0 and all(
+                ImageChops.difference(f.resize((w // k, h // k), Image.NEAREST).resize((w, h), Image.NEAREST), f).getbbox(alpha_only=False) is None
+                for f in (frames[0], frames[-1])):
+            frames = [f.resize((w // k, h // k), Image.NEAREST) for f in frames]
+            break
+    step = math.gcd(*times[:-1]) if len(times) > 1 else times[0]
+    played = [f for f, t in zip(frames[:-1], times) for _ in range(t // step)] + frames[-1:]
+    if len(played) > 255:
+        raise ValueError(f"{os.path.basename(path)}: {len(played)} frames at {step} ms - 255 at most")
+    w, h = frames[0].size
+    columns = min(8, len(played))
+    sheet = Image.new("RGBA", (w * columns, h * -(-len(played) // columns)))
+    for k, f in enumerate(played):
+        sheet.paste(f, (k % columns * w, k // columns * h))
+    return sheet, len(played), columns, step
+
+
 def prayer_lines(s, out=None, data_dir=None):
     """A fight's prayers ("prayers": {"unit", "after", "damage", "kill_at_ms", "sinners": [name, or
-    {"name", "says", "picture"}]}): a boss that falls only to them - once it has lost "after" HP, each
+    {"name", "says", "picture", "box"}]}): a boss that falls only to them - once it has lost "after" HP, each
     sinner prays in turn, each "damage" HP off it, the last one ending it "kill_at_ms" after the first.
     A sinner with a "picture" (under <data dir>/art) gets a card, "<NAME> CASTED PRAYER" on it, written
-    into out/story/ and shown in place of the spoken line. Returns the manifest's
-    [{"unit", "after", "damage", "who", "says", "gap"[, "file"]}]."""
+    into out/story/ and shown in place of the spoken line; with a "box" (a .gif there), the gif plays at the
+    middle right of the screen as the damage lands. Returns the manifest's
+    [{"unit", "after", "damage", "who", "says", "gap"[, "file"[, "box": [frames, columns, ms a frame]]]}]."""
     p = s.get("prayers")
     if not p:
         return []
@@ -833,15 +868,20 @@ def prayer_lines(s, out=None, data_dir=None):
         name = clean(who["name"], 64)
         line = {"unit": unit, "after": after, "damage": damage, "who": name,
                 "says": clean(who.get("says") or "...", 400), **({"gap": gap} if gap else {})}
-        rel = str(who.get("picture") or "")
+        rel = str(who.get("box") or who.get("picture") or "")
         path = os.path.join(data_dir, "art", *rel.replace("\\", "/").split("/")) if rel and data_dir and out else ""
         if path and ".." not in rel and os.path.isfile(path):
             from PIL import Image
             from . import intros
             file = f"prayer-{unit}-{k}.pic"
             os.makedirs(os.path.join(out, "story"), exist_ok=True)
-            with Image.open(path) as art, open(os.path.join(out, "story", file), "wb") as f:
-                f.write(covers.rgba_file(intros.prayer_card(name, art)))
+            if who.get("box"):
+                card, *line["box"] = box_sheet(path)
+            else:
+                with Image.open(path) as art:
+                    card = intros.prayer_card(name, art)
+            with open(os.path.join(out, "story", file), "wb") as f:
+                f.write(covers.rgba_file(card))
             line["file"] = file
         lines.append(line)
     return lines

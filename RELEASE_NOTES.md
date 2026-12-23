@@ -10,6 +10,7 @@
 - Profile pictures: a dozen that showed a weapon, a cloak or a patch of hair now show the face
 - Alyssa has her own card and pfp (she showed Faust's)
 - New pfps by NishikujiC for the Knight of Despair Rodion
+- A prayer can play a small animated box as its damage lands; focused stages use the game's own stage script for them
 
 # limbus-skins 1.13.1
 

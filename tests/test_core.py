@@ -4162,7 +4162,7 @@ class Purgatorio(unittest.TestCase):
         st = r["battle-story"]
         self.assertEqual(st[20101]["stageScriptList"], ["Normal"])           # the EXP stage had none: CallStory needs one
         self.assertEqual(st[20101]["story"]["others"], [{"phase": "AFTER_ROUND_END", "storyIndex": 0, "storyID": "WI302P"}])
-        self.assertEqual(st[20201]["stageScriptList"], ["Refill"])           # its own kept
+        self.assertEqual(st[20201]["stageScriptList"], ["Refill_Abnormality"])   # its own, the focused encounters' kind
         self.assertEqual(st[20301]["stageScriptList"], [])                   # no scenes: none added
 
     ENEMY = {"id": 90143, "appearance": "Body", "associationList": ["T_CORP"], "unitKeywordList": ["SMALL"], "level": 3,
@@ -4849,7 +4849,7 @@ class Prayers(unittest.TestCase):
                 json.dump({"kind": "fight", "skins": ["giygas"], "prayers": lines + [{"unit": 1, "after": 1, "damage": 1,
                                                                                      "who": "x", "says": "<y>"}]}, f)
             got = client.fight_prayers(d, {"giygas"})
-            self.assertEqual([(u, a, w, n) for u, a, _, w, _, _, n, _ in got], [(98851, 4000, n, "") for n in ("Yi Sang", "Faust", "Gregor")])
+            self.assertEqual([(u, a, w, n) for u, a, _, w, _, _, n, *_ in got], [(98851, 4000, n, "") for n in ("Yi Sang", "Faust", "Gregor")])
             self.assertEqual(client.fight_prayers(d, {"other"}), [])
             self.assertEqual(build.prayer_lines({}), [])
             self.assertEqual(len(build.prayer_lines({"prayers": {"unit": 7, "after": 1, "damage": 1}})), 12)
@@ -4881,6 +4881,36 @@ class Prayers(unittest.TestCase):
             card = intros.prayer_card("Yi Sang", Image.new("RGB", (380, 690), (200, 30, 30)))
             self.assertEqual(card.size, intros.SIZE)
             self.assertEqual(card.getpixel((intros.SIZE[0] // 5, intros.SIZE[1] // 2))[:3], (200, 30, 30))   # the Canto's picture, whole
+
+    def test_a_sinner_with_a_box_plays_a_gif(self):
+        import json
+        import tempfile
+        from PIL import Image
+        from limbus_skins import build, client
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "art", "prayers"))
+            small = []
+            for k in range(10):
+                f = Image.new("RGB", (19, 8), (0, 0, 0))
+                f.putpixel((k + 3, 3), (255, 255, 255))
+                small.append(f)
+            path = os.path.join(d, "art", "prayers", "faust.gif")
+            big = [f.resize((76, 32), Image.NEAREST) for f in small]
+            big[0].save(path, save_all=True, append_images=big[1:], duration=[20, 60] + [20] * 7 + [1500], loop=0)
+            sheet, frames, columns, ms = build.box_sheet(path)
+            self.assertEqual((sheet.size, frames, columns, ms), ((19 * 8, 8 * 2), 12, 8, 20))    # its own pixels; the held frame three times
+            for at, k in ((0, 0), (1, 1), (3, 1), (4, 2), (11, 9)):
+                cell = sheet.crop((at % 8 * 19, at // 8 * 8, at % 8 * 19 + 19, at // 8 * 8 + 8)).convert("RGB")
+                self.assertEqual(cell.tobytes(), small[k].tobytes(), at)
+            out = os.path.join(d, "built", "giygas")
+            lines = build.prayer_lines({"prayers": {"unit": 98851, "after": 4000, "damage": 245000, "kill_at_ms": 25400, "sinners": [
+                {"name": "Faust", "box": "prayers/faust.gif"}, {"name": "Outis", "box": "prayers/none.gif"}]}}, out, d)
+            self.assertEqual([(l.get("file"), l.get("box")) for l in lines], [("prayer-98851-0.pic", [12, 8, 20]), (None, None)])
+            for box, want in (([12, 8, 20], (12, 8, 20)), ([12, 13, 20], None), ("x", None)):
+                with open(os.path.join(out, "manifest.json"), "w") as f:
+                    json.dump({"kind": "fight", "skins": ["giygas"], "prayers": [dict(lines[0], box=box)]}, f)
+                got = client.fight_prayers(d, {"giygas"})[0]
+                self.assertEqual((got[8], bool(got[6])), (want, want is not None))
 
 
 class Openings(unittest.TestCase):
