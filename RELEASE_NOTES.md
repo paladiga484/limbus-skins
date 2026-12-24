@@ -1,7 +1,8 @@
 # limbus-skins 1.14.0
 
 - New identity: Saberspark (Gregor), "New Cartoon Crush", with his voice and his E.G.O form
-- Every Purgatorio stage is a focused encounter now
+- Every Purgatorio stage is a focused encounter now, every boss has moves of its own, and Canto X (Zena and Baral) follows Ayin
+- Drawn bodies move on eased curves instead of straight lines, and the kits are levelled against each other
 - Purgatorio has its music on every machine now: "Was it worth it?" (Cynical, original by Solunary) and "SHANGHAIVANIA" (Inktale + We Finna Box) take turns. Roland's stages keep the game's own
 - Canto VIII runs in Ruina's order: Argalia, the Black Silence, then Argalia distorted. EXP Luxcavation 15 too
 - The invitation is rewritten: the Sinners know exactly what it is, and everyone has to sign
